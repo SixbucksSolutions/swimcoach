@@ -3,7 +3,44 @@
 First written 2026-11-13 and kept current since, so the next session starts exactly here. RFC 2119
 keywords; the capitals are load-bearing. **Read this first, then `AGENTS.md`.**
 
-## Resume here (2026-11-20; cards #0052 to #0062)
+## Next: swimcoach moves to a keeper on the laptop and an architect on EC2 (2026-11-30)
+
+- **Terry approved, relayed by the agentspace keeper:** swimcoach is to run like agentspace and
+  ItineraryWatch (agentspace D126). The laptop session in `C:\Projects\swimcoach` becomes swimcoach's
+  keeper. It starts a swimcoach architect on swimcoach's own EC2 host, and the architect runs the
+  dev leads there.
+- **The host starts fresh:** a new `agentspace-host-swimcoach`, operator alias
+  `agentspace-host.swimcoach`, stable alias `agentspace-project.swimcoach`. The old box (`agentbox`)
+  is retired with nothing carried over. Nothing of swimcoach's was on it: every swimcoach commit is
+  on GitHub, and no swimcoach agent worked there.
+- **Blocked on agentspace:** its rename story, which removes the old box's special cases, has to
+  land before the host can be made. Agentspace's keeper (`Agentspace Inception keeper (laptop)`)
+  messages this session when it does. Nothing on swimcoach's side starts before then.
+- **Then, in order** (K is agentspace's keeper, S is swimcoach's, T is Terry):
+  1. S: the architect's long-lived lease, from the laptop:
+     `%USERPROFILE%\.agentspace\bin\agentspace.exe lease create --project swimcoach --size s`.
+     Renew it before it expires. A lease ID or alias MUST NOT be printed. If the CLI refuses
+     project `swimcoach` (agentspace D54), adding it takes Terry's yes.
+  2. K: sync the host, and grow its disk for Node, workerd and Playwright, bringing Terry the sizes.
+  3. T, walked through by S one step per message: `agentspace-operator status -Host swimcoach`, ssh
+     in, `claude` (the URL-and-code option), `gh auth login` (agentspace README, "Signing in on a
+     new host").
+  4. S or K: clone `SixbucksSolutions/swimcoach` to `/home/ubuntu/swimcoach` and set git's identity
+     to `main`'s, without printing it.
+  5. T: an SSH connection in the Claude app, host `agentspace-project.swimcoach`, folder
+     `/home/ubuntu/swimcoach`. S first checks
+     `ssh -o BatchMode=yes agentspace-project.swimcoach true` from the laptop.
+  6. S: start the architect with `start_session`, target ssh, named with the project prefix:
+     `swimcoach Architect (EC2)`, and dev leads `swimcoach <release> <turn> dev lead (EC2)`.
+  7. S: write a keeper handoff, an architect handoff, and an AGENTS.md roles section. The models are
+     ItineraryWatch's `docs/handoff-start.md` and `docs/handoff-architect.md`, and agentspace's
+     `docs/handoff-v1.0-keeper.md` and `docs/handoff-v1.0-architect.md`. A session MUST NOT open
+     `SixbucksSolutions/ItineraryWatch-legacy` or anything else of the earlier ItineraryWatch
+     project (a clean-room rule).
+- **Sessions talk by cross-session messaging** (Terry's global CLAUDE.md, 2026-11-30), not the
+  webdis queue. Anything that matters MUST also be written in a repository or on a card.
+
+## Earlier resume point (2026-11-20; cards #0052 to #0062)
 
 - **Nine cards shipped since 2026-11-15, and Terry completed every one.** Code went card, branch,
   PR, two review votes (the lead's and an independent `Opus 5.5/high` subagent's), auto-merge, deploy;
