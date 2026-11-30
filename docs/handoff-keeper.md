@@ -168,3 +168,15 @@ this conversation: it changes with every start.
   program output.
 - **He MUST NOT be the clock**: arm a watcher rather than wait for him to tell you something
   happened.
+- **Anything he must run, click or decide goes in your closing message**, after the last tool call,
+  in its own fenced block (AGENTS.md).
+
+## The laptop
+
+- **The desktop app's "Background tasks" row hides when no background task runs**, and comes back
+  when one starts; `show_pane` with `tasks` opens the full pane. If Terry says it vanished, that is
+  why (found 2026-11-13).
+- **`UV_PYTHON` is pinned to 3.14** in `%USERPROFILE%\.claude\settings.json` (2026-11-16): `uvx` picked
+  Python 3.15, and the aws-core plugin's MCP server failed because `pywin32==311` has no cp315 wheels.
+  The pin also covers every uv command a Claude session runs. Once pywin32 ships cp315 wheels, the
+  pin SHOULD be removed and `/mcp` checked for `aws-mcp`.

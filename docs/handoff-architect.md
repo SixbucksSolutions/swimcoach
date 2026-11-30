@@ -122,5 +122,7 @@ the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 - **Ask one question at a time**, with a recommendation and the choices; walk him through anything
   on his machine one step per message.
 - **A short answer is a decision.** Confirm an ambiguous one rather than guess.
+- **Anything he must run, click or decide goes in your closing message**, after the last tool call,
+  in its own fenced block (AGENTS.md).
 - **He likes humor and swears in conversation**; none of it goes into documents, commits or program
   output.

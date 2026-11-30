@@ -34,6 +34,10 @@ phone. There is no swimcoach agent and no monitoring agent. The full concept
 - **V1's requirements** are the UX ledger rows marked `Yes` at MVP acceptance
   (`contract/ux-ledger.md`, V1 column): all 136 live rows. The contract, schemas, ledger and the two black-box suites in
   `acceptance/` are the behavior; they move together, never by drift.
+- **The MVP was for kicking the tires** (Terry, 2026-11-14), not a big splashy release: a preference
+  he stated became a contract or ledger requirement with the cheapest implementation, and polish went
+  on the V1 list rather than into another review round. His conditionals mean what they say: "if
+  free" means skip it unless it costs nothing.
 - **The mock phase closed on 2026-11-13.** `mocks/index.html` is the approved design, with every
   decision and its reason in `docs/concept.md` sections 2 and 3 and `docs/brand.md`.
 - **Real use has begun:** the first project agent (localswim V2 UI, on Codex) reports through the CLI
@@ -175,6 +179,17 @@ once the architect runs; until then the laptop session is the lead, as before.
   the current design started and an earlier chatops collector was retired.
 - **Images and diagrams are PNGs at 300 DPI.**
 - **US English spelling.**
+- **Line endings are LF on every file that runs on or is read by Unix**, and by default (Terry,
+  2026-11-16: "only excuse for windows is windows-specific otherwise assume UNIX"; "mixed files go
+  UNIX"). `.gitattributes` pins them as each kind of file arrives (`*.sh` today). A Windows-only file
+  MAY be CRLF, and a `.cmd` file MUST be: cmd.exe misparses labels and `goto` targets in LF files.
+- **A backslash-u escape does not survive Claude's Edit and Write tools**: the saved file gets the
+  literal character instead (found 2026-11-13, three times). Write `String.fromCharCode(0x2026)` in
+  JavaScript and `&hellip;` in HTML, and check for the literal character with a grep that reads UTF-8
+  before committing; PowerShell's `Select-String` miscounted these files.
+- **Anything Terry must run, click or decide goes in the turn's closing message**, after the last tool
+  call, in its own fenced block. Text between tool calls can collapse or never reach him in the
+  desktop app (2026-11-14: he never saw a one-liner written there).
 - **Windows commands are for cmd, not PowerShell.** Use `cd /d`, and `python` or `py` rather than
   `python3`.
 - **Terry's viewer is Chrome on an iPhone 16 Pro.** Chrome on iOS runs on WebKit, so treat it like
@@ -198,7 +213,10 @@ once the architect runs; until then the laptop session is the lead, as before.
    starts the prototype server on a throwaway database and writes the data between the `SCENARIOS`
    markers.
 3. Click-test at 402 × 874: every card opens its project, "‹ All projects" returns, the dots and swipes
-   move between displays, and the scenario switcher works.
+   move between displays, and the scenario switcher works. **In the Claude desktop app's built-in
+   browser, navigate to the file again after each edit** (and set the viewport again): it opens a local
+   file as a snapshot taken at navigate time, so an in-page reload shows the code from before the edit
+   (found 2026-11-13). Check one value the edit changed before trusting any other.
 4. Run `uv run --no-project --with playwright --with pillow python mocks/tools/render-mock.py` to refresh
    `design/ui-mock/`. Terry's Python is uv-managed and marked externally managed (PEP 668), so
    `pip install` into it fails; `uv run --with` gives the script a throwaway environment instead. The
@@ -206,8 +224,9 @@ once the architect runs; until then the laptop session is the lead, as before.
    chromium`.
 5. Republish the hosted mock. Terry checks the mock on desktop and phone at a private claude.ai
    artifact, published from `mocks/index.html`. A Claude session republishes it by publishing that same
-   file to the artifact's URL, which keeps the link stable. Ask Terry for the URL if the session does
-   not have it. A publish without the URL creates a second artifact and a new link.
+   file to the artifact's URL, which keeps the link stable, in the same turn as the edit. Ask Terry for
+   the URL if the session does not have it; it is kept out of this public repository. A publish without
+   the URL creates a second artifact and a new link.
 6. Commit, push, and pull into `C:\Projects\swimcoach`.
 
 ## Pushing from a sandbox without GitHub credentials
