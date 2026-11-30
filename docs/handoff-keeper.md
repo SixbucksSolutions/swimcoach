@@ -54,6 +54,12 @@ calls.
     `--board/--epic/--turn`), and released when the architect says the turn's work is merged.
   - **A lease ID, an alias, an account ID or a host address MUST NOT be printed**, in conversation
     or in any file.
+- **swimcoach's own release and turn milestones**, which every agentspace project MUST report
+  ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md), "Releases and turns in an
+  agentspace project", card #0064). **swimcoach has no reporter yet**: before its first release
+  under the architect, one is built on a card, modeled on ItineraryWatch's and agentspace's
+  `scripts/report-milestones.ps1` and `scripts/milestones.json`. You run it on the laptop, never as
+  a silent background task, and check it is running in "Start here".
 - **Terry's board changes**: the watcher's `Board swimcoach: Terry, ...` lines are his own actions,
   confirmed against the board's log. **Pass each one the architect needs to the architect** with
   `SendMessage`, such as a card he moved to Ready For Work or a comment he left. A line MUST NOT be

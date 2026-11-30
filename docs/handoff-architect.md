@@ -55,6 +55,11 @@ auto-merge, and push docs-only changes straight to `main`.
   once merged and deployed, with the pull request and commit commented. Bot cannot move a card out
   of Backlog or into Completed; those are Terry's.
 - **Dev leads**, when a change is big enough to split ([Dev leads](#dev-leads)).
+- **swimcoach's own milestones**: every release and turn MUST be a milestone
+  ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md), "Releases and turns in an
+  agentspace project"). You change the milestone file and push it, and tell the keeper about every
+  change; the keeper runs the reporter. swimcoach has no reporter yet; one is built on a card before
+  the first release you run.
 - **This file**: bring [Where it stands](#where-it-stands) up to date and push it before your
   session ends or Terry clears it.
 
