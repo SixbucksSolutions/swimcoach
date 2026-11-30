@@ -155,14 +155,18 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-11-30, 1:00pm Eastern.** If a line here is stale, `git log` and the board are right.
+**As of 2026-11-30, 1:07pm Eastern, just before Terry's first `/clear` on this session.** If a line
+here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
-| Setup | Step 0: blocked on agentspace's rename story. Steps 1 to 7 not started |
+| Setup | Step 0: blocked on agentspace's rename story. `Agentspace Inception keeper (laptop)` was asked to message this session, by its name `swimcoach Agentspace keeper (laptop)`, when it lands. Steps 1 to 7 not started |
 | swimcoach's host | Does not exist yet. The old box, `agentbox`, is stopped and to be retired by agentspace |
 | The architect | Not started |
-| The board | Every card through #0062 completed by Terry; #0063 (these handoffs) in Ready For Review for Terry to complete |
+| The board | Every card through #0062 completed by Terry. #0063 (these handoffs, and the private memories folded into the repo and deleted) and #0064 (mandatory release and turn milestones) are in Ready For Review for him to complete |
+| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064) and sent to agentspace's and ItineraryWatch's keepers, whose architects adopt it in their own AGENTS.md. swimcoach has no reporter of its own yet |
+| The board watcher | Not armed: Terry had it stopped. Arm it in "Start here" |
+| Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`; nothing in flight |
 
 ## Terry

@@ -113,7 +113,7 @@ the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access |
-| The board | Every card through #0062 completed by Terry; #0063 (these handoffs) in Ready For Review for Terry to complete |
+| The board | Every card through #0062 completed by Terry; #0063 (these handoffs) and #0064 (mandatory release and turn milestones) in Ready For Review for him to complete |
 | The UX ledger | 213 rows, 60 superseded; UX-213, the newest, checked on Terry's phone 2026-11-20 |
 | In flight | Nothing |
 | Still open from before | The fake-data motion test (RESUME, "Next") |
