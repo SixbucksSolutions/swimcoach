@@ -28,6 +28,32 @@ You MUST report:
 3. **As a heartbeat at least every 10 minutes while you work**, even when nothing changed. Silence for 25
    minutes turns the milestone gray and marks it STALE.
 
+### Releases and turns in an agentspace project
+
+**A project run through agentspace MUST report every release and every turn** (Terry, 2026-11-30,
+swimcoach card #0064; agreed with agentspace's and ItineraryWatch's keepers and ItineraryWatch's
+architect). Such a project has a keeper session on the laptop, and an architect and dev leads on its
+agentspace host.
+
+1. **Every release (epic) MUST be a milestone**, `v<release>`, from when its epic card enters In
+   Progress on Terry's approval until the epic card leaves In Progress. It leaves only on Terry's
+   word, such as his acceptance of its demo, and never by itself when its last turn merges. Stories
+   laid out but not yet approved are a proposal, and start no milestone.
+2. **Every turn MUST be a milestone**, `v<release>-T<nn>`, from when its dev lead is confirmed
+   running until that dev lead is archived (Terry, 2026-11-18 and 2026-11-30). It is ended with
+   `stop` when the dev lead is archived, without waiting for Terry to complete the turn's cards.
+3. **A milestone MUST be removed from the project's milestone file before `stop` is sent.** A
+   running reporter re-reads the file, and would put a stopped milestone back on Terry's phone.
+4. **The keeper runs the reporter, on the laptop**, which is the only place the CLI and its
+   configuration exist. The architect changes the milestone file in the repository, and it is
+   committed and pushed by whoever may push to `main`. **The architect MUST tell the keeper with
+   `SendMessage` about every change to the file**; the keeper pulls it, keeps the reporter running,
+   and sends `stop`.
+5. **The reporter MUST NOT stop silently.** It SHOULD be started at Windows logon by a scheduled
+   task, as the board watcher's relay is. The keeper's "Start here" MUST check that it is running.
+   If it exits, the exit MUST reach the keeper as a notification, for example by running it under
+   the Monitor tool rather than as a plain background task, and the keeper MUST restart it.
+
 ### What to send
 
 - **Every report is complete.** Send all fields every time. You MUST NOT send only what changed. The CLI refuses
@@ -93,7 +119,9 @@ Success prints one line on stdout. Errors print to stderr. The CLI makes one att
 
 - **Run `stop` only after Terry tells you the milestone is complete.** The server deletes the milestone
   and its history, and the card leaves his phone.
-- **The one other use:** removing a stray card that a mistyped name created. Stop that exact mistyped
+- **The one exception: a turn's milestone in an agentspace project** ends with `stop` when its dev
+  lead is archived ([Releases and turns in an agentspace project](#releases-and-turns-in-an-agentspace-project)).
+- **One other use:** removing a stray card that a mistyped name created. Stop that exact mistyped
   pair, then report again with the correct names.
 - You MUST NOT run `stop` because your own work is finished. Finished work sits in Ready For Review and
   Completed until Terry says it is done.
