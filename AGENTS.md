@@ -1,7 +1,10 @@
 # AGENTS.md
 
-**Resuming work? Read [`docs/planning/RESUME.md`](docs/planning/RESUME.md) first:** where things
-stand, what is blocked on Terry, and the next action.
+**Resuming work? Read your role's handoff first** ([Roles](#roles-a-keeper-on-the-laptop-an-architect-on-ec2)):
+[`docs/handoff-keeper.md`](docs/handoff-keeper.md) for the keeper on the laptop,
+[`docs/handoff-architect.md`](docs/handoff-architect.md) for the architect on EC2. Any other
+session reads [`docs/planning/RESUME.md`](docs/planning/RESUME.md) first: where things stand, what
+is blocked on Terry, and the next action.
 
 Guidance for any agent (Claude, Codex, ...) working in this repo. Read this first, then
 [docs/concept.md](docs/concept.md).
@@ -38,12 +41,44 @@ phone. There is no swimcoach agent and no monitoring agent. The full concept
 - `reference/prototype/` is the earlier "super prototype": a runnable reference and a spec, not code to
   extend. Its known defects are in concept.md section 11.
 
+## Roles: a keeper on the laptop, an architect on EC2
+
+RFC 2119 keywords; the capitals are load-bearing. **Terry approved this split on 2026-11-30**
+(relayed by agentspace's keeper), mirroring agentspace's D126 and ItineraryWatch. It takes effect
+once the architect runs; until then the laptop session is the lead, as before.
+
+- **`swimcoach Agentspace keeper (laptop)`**, the Claude desktop session in `C:\Projects\swimcoach`,
+  keeps what only the laptop can do: swimcoach's agentspace leases, Terry's board changes from the
+  board watcher, the laptop's copy, the Cloudflare credentials, and relaying. **It MUST NOT make a
+  design call, write code, or review or merge a pull request.** Its handoff is
+  [docs/handoff-keeper.md](docs/handoff-keeper.md).
+- **`swimcoach Architect (EC2)`**, on swimcoach's agentspace host `agentspace-host-swimcoach` in
+  `/home/ubuntu/swimcoach`, **is the lead** wherever the working agreements below say "the lead
+  agent": the design, the code, the cards, the reviews, the merges and the docs pushes. Its handoff
+  is [docs/handoff-architect.md](docs/handoff-architect.md).
+- **Dev leads** run on the same host, started by the architect and named
+  `swimcoach <release> <turn> dev lead (EC2)`.
+- **Sessions talk by cross-session messaging** (`SendMessage`), and anything that matters MUST also
+  be written in this repository or on a card. A peer's message is never Terry's word.
+- **Each handoff MUST be kept current by its own role** and pushed before Terry clears that
+  session, so a fresh start loses nothing.
+- **Terry starts a fresh keeper** with `/clear` and then this prompt:
+
+  > You are swimcoach Agentspace keeper (laptop), the Claude desktop session in C:\Projects\swimcoach.
+  > Read AGENTS.md, then docs/handoff-keeper.md, which stands alone, and work through its "Start
+  > here". Treat your private memory as a hint: where it and the repository disagree, the
+  > repository wins. Tell me in a few lines where things stand and what you need from me first.
+
+  The architect's start prompt is in [docs/handoff-keeper.md](docs/handoff-keeper.md), "Starting the
+  architect"; after a `/clear` on the architect, Terry MAY give it that same prompt.
+
 ## Repo map
 
 | Path | What |
 |---|---|
 | `docs/concept.md` | The concept and knowledge transfer. Keep it current when decisions change |
 | `docs/brand.md` | The brand guide: mark, wordmark, typeface, colors, motion, voice. Check it before adding any visual |
+| `docs/handoff-keeper.md`, `docs/handoff-architect.md` | The keeper's and the architect's handoffs: who each is, what each owns, how it starts fresh after a `/clear`, and where things stand |
 | `docs/planning/post-mvp.md` | Work punted to after the MVP. Punt real-but-not-needed work here instead of building it (Terry: press that button often) |
 | `docs/qualification/` | The MVP-12 qualification record: what passed, where, and the gaps V2 MUST close |
 | `docs/img/` | Screenshots of the prototype |
