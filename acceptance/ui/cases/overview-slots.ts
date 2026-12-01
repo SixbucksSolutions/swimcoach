@@ -217,6 +217,9 @@ const slotCases: UiCase[] = [
     ids: ["UX-153"],
     title:
       "On a desktop browser the page is a centered 402 x 874 column with no bezel and no side panel",
+    // A desktop browser has a fine pointer. On the phone's touch context resized to 1280 x 960, the
+    // page would rightly take the screen for a tablet's (UX-216, #0069) and lay out at 960 px.
+    device: "laptop",
     async run(ctx) {
       await ctx.page.setViewportSize({ width: 1280, height: 960 });
       await openWith(ctx, ctx.example("afternoon"));
