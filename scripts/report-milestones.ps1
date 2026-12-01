@@ -119,7 +119,13 @@ function Get-Time($v) { if ($v -is [DateTime]) { $v.ToUniversalTime() } else { (
 while ($true) {
   # The file can be half-written for a moment while the keeper pulls it. A pass that cannot read it
   # MUST NOT end a watching reporter, as a pass that cannot read the board does not.
-  try { $milestones = @((Get-Content $Config -Raw -ErrorAction Stop | ConvertFrom-Json).milestones) }
+  # An empty file (git truncates before it writes), `{}` or a null list is a failed read too: @() of
+  # $null is one $null, which would end the reporter at the first milestone.
+  try {
+    $parsed = Get-Content $Config -Raw -ErrorAction Stop | ConvertFrom-Json
+    if ($null -eq $parsed -or $null -eq $parsed.milestones) { throw 'it holds no milestones list' }
+    $milestones = @($parsed.milestones)
+  }
   catch {
     $stamp = Get-ClockStamp
     Write-Output "$stamp The milestone file could not be read ($($_.Exception.Message)); no report this pass."
