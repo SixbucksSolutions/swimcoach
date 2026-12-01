@@ -7,7 +7,8 @@
    The overview has 3 equal slots, or 6 half-height slots once there are 4 or more. GO TO KEYBOARD takes
    one slot; red projects leave the list. fitCards() sets --slot from the screen height before the
    browser paints, never below the height a card's content needs, so more than 6 slots scroll instead
-   of squeezing. */
+   of squeezing. On a tablet the grid is 4/8 (UX-214; device.js): 4 equal slots, or 8 half-height
+   slots once there are 5 or more. */
 .cards {
   flex: 1 0 auto;
   display: grid;

@@ -14,11 +14,20 @@ import {
 } from "playwright";
 import { expectSchema } from "../api/schema.ts";
 import { STATE_PATH } from "../api/transport.ts";
-import type { Answer, UiContext } from "./types.ts";
+import type { Answer, Device, UiContext } from "./types.ts";
 
 const EXAMPLES = new URL("../../contract/schemas/examples/", import.meta.url);
-const VIEWPORT = { width: 402, height: 874 } as const;
-const DEVICE_SCALE = 3;
+/** Each device's browser context (types.ts, Device). The screen is the viewport unless it says. */
+const DEVICES = {
+  phone: { viewport: { width: 402, height: 874 }, scale: 3, mobile: true },
+  ipad: { viewport: { width: 820, height: 1180 }, scale: 2, mobile: true },
+  "ipad-app": { viewport: { width: 820, height: 1136 }, scale: 2, mobile: true },
+  "ipad-landscape": { viewport: { width: 1180, height: 820 }, scale: 2, mobile: true },
+  laptop: { viewport: { width: 1280, height: 800 }, scale: 2, mobile: false },
+} as const satisfies Record<
+  Device,
+  { viewport: { width: number; height: number }; scale: number; mobile: boolean }
+>;
 const REVEAL_STEP_MS = 100;
 const REVEAL_STEPS = 60;
 const PAUSE_AHEAD_MS = 1000;
@@ -43,7 +52,7 @@ type CaseContext = UiContext & {
 };
 
 interface UiRun {
-  newContext: () => Promise<CaseContext>;
+  newContext: (device?: Device) => Promise<CaseContext>;
   close: () => Promise<void>;
 }
 
@@ -85,12 +94,17 @@ async function launch(name: BrowserName): Promise<Browser> {
   return await webkit.launch();
 }
 
-async function contextFor(browser: Browser, target: Target): Promise<BrowserContext> {
+async function contextFor(
+  browser: Browser,
+  target: Target,
+  device: Device,
+): Promise<BrowserContext> {
+  const { viewport, scale, mobile } = DEVICES[device];
   return await browser.newContext({
-    viewport: VIEWPORT,
-    deviceScaleFactor: DEVICE_SCALE,
-    isMobile: true,
-    hasTouch: true,
+    viewport,
+    deviceScaleFactor: scale,
+    isMobile: mobile,
+    hasTouch: mobile,
     // biome-ignore lint/style/useNamingConvention: Playwright's own option name.
     extraHTTPHeaders: { ...target.headers },
   });
@@ -162,8 +176,9 @@ async function newCaseContext(
   browser: Browser,
   target: Target,
   browserName: BrowserName,
+  device: Device,
 ): Promise<CaseContext> {
-  const context = await contextFor(browser, target);
+  const context = await contextFor(browser, target, device);
   const page = await context.newPage();
   const state: CaseState = {
     answer: { fail: "abort" },
@@ -204,7 +219,7 @@ async function newCaseContext(
 async function startUi(target: Target, browserName: BrowserName): Promise<UiRun> {
   const browser = await launch(browserName);
   return {
-    newContext: () => newCaseContext(browser, target, browserName),
+    newContext: (device = "phone") => newCaseContext(browser, target, browserName, device),
     close: () => browser.close(),
   };
 }

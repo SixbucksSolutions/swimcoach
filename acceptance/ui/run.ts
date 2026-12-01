@@ -23,6 +23,7 @@ const USAGE =
   "Usage: node acceptance/ui/run.ts (--config <file> | --local <dir>) [--browser webkit|chrome]\n";
 const USAGE_ERROR = 2;
 const UX_ID = /^UX-\d{3}$/u;
+const DEVICES: readonly unknown[] = ["phone", "ipad", "ipad-app", "ipad-landscape", "laptop"];
 /**
  * A case that has not finished in two minutes fails instead of hanging the run (the MVP-11 A
  * author saw runs against the test Worker hang for over ten minutes). The slowest case waits a real
@@ -91,6 +92,7 @@ function checkUiCases(value: unknown): UiCase[] {
       c.ids.length > 0 &&
       c.ids.every((id) => typeof id === "string" && UX_ID.test(id)) &&
       typeof c.title === "string" &&
+      (c.device === undefined || DEVICES.includes(c.device)) &&
       typeof c.run === "function";
     if (!ok) {
       throw new TypeError(`The cases entry at index ${index} does not match the UiCase format.`);
@@ -131,7 +133,7 @@ let ui: UiRun | undefined;
 
 /** Runs one case in a fresh browser context, closing it whatever happens. */
 async function runCase(entry: UiCase): Promise<void> {
-  const ctx = await (ui as UiRun).newContext();
+  const ctx = await (ui as UiRun).newContext(entry.device);
   try {
     await entry.run(ctx);
     const [failure] = ctx.failures();

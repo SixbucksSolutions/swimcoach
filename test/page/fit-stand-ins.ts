@@ -113,13 +113,17 @@ export interface Dom {
   measured: number;
 }
 
-/** Installs the globals fitCards reads, with a probe that measures at the stylesheet size. */
-export function installDom(): Dom {
+/**
+ * Installs the globals fitCards reads, with a probe that measures at the stylesheet size. `tablet`
+ * puts the tablet mark on <html>, as device.js does on the iPad (UX-216).
+ */
+export function installDom(tablet = false): Dom {
   const dom: Dom = { appended: 0, removed: 0, measured: 0 };
   let lastProbe = { className: "" };
   vi.stubGlobal("HTMLElement", FakeHtmlElement);
   vi.stubGlobal("getComputedStyle", () => ({ paddingTop: "0px", paddingBottom: "0px" }));
   vi.stubGlobal("document", {
+    documentElement: { classList: { contains: (c: string): boolean => tablet && c === "tablet" } },
     body: {
       append: (): void => {
         dom.appended += 1;
