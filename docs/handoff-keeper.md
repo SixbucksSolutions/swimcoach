@@ -168,7 +168,7 @@ here is stale, `git log` and the board are right.
 | Setup | Steps 0 to 6 done 2026-12-01: lease requested 10:52am Eastern, ready 11:36am; Terry signed the host in (Claude Code and gh) and added the app's SSH connection; repository cloned; architect started |
 | swimcoach's host | `agentspace-host-swimcoach`, ready. Disk grown from 8 to 20 GiB on 2026-12-01 after the toolchain filled it (36% used before Node, Wrangler and Playwright; report what they take to agentspace's keeper; next EBS change after about 5:35pm that day). The old box, `agentbox`, is deleted |
 | The architect | Started 2026-12-01 about 11:44am Eastern and raised to Opus/high, confirmed with `get_session`; its first turn ran on the keeper's model, Sonnet/medium |
-| The board | #0065 (models by role) in Ready For Review; #0066 (this record) open until pushed |
+| The board | Every card through #0066 completed by Terry (#0065 and #0066 on 2026-12-01) |
 | Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064) and sent to agentspace's and ItineraryWatch's keepers, whose architects adopt it in their own AGENTS.md. swimcoach has no reporter of its own yet |
 | The board watcher | Armed by the keeper after its first `/clear`; re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
