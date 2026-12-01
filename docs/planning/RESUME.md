@@ -13,9 +13,9 @@ keywords; the capitals are load-bearing. **Read this first, then `AGENTS.md`.**
   `agentspace-host.swimcoach`, stable alias `agentspace-project.swimcoach`. The old box (`agentbox`)
   is retired with nothing carried over. Nothing of swimcoach's was on it: every swimcoach commit is
   on GitHub, and no swimcoach agent worked there.
-- **Blocked on agentspace:** its rename story, which removes the old box's special cases, has to
-  land before the host can be made. Agentspace's keeper (`Agentspace Inception keeper (laptop)`)
-  messages this session when it does. Nothing on swimcoach's side starts before then.
+- **2026-12-01:** the host is made, signed in and cloned, the app's SSH connection is added, and the
+  architect is running at Opus/high. [docs/handoff-keeper.md](../handoff-keeper.md) holds the details.
+- **Agentspace's blocker (D128) cleared on 2026-12-01.**
 - **The steps after it, the roles and how each starts fresh after a `/clear`** are in
   [docs/handoff-keeper.md](../handoff-keeper.md) ("Setting up") and
   [docs/handoff-architect.md](../handoff-architect.md) (#0063), with the roles in AGENTS.md,
