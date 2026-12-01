@@ -1,9 +1,9 @@
 // @ts-check
 // Which device the page is on (localswim #0069). Terry's primary display is an iPad Air 11 inch in
 // portrait (820 x 1180 CSS px), and the phone stays supported. On the iPad the page is the phone's
-// approved design scaled up by 4/3: the viewport meta tells the browser to lay the page out at the
-// screen's shorter side divided by 4/3 (615 CSS px on the Air) and show it at 4/3 scale, so every
-// phone rule holds unchanged and the desktop column's (min-width: 760px) query does not match.
+// approved design scaled up by 1.19: the viewport meta tells the browser to lay the page out at the
+// screen's shorter side divided by 1.19 (689 x 991 CSS px on the Air) and show it at that scale, so
+// every phone rule holds unchanged and the desktop column's (min-width: 760px) query does not match.
 //
 // The page marks a tablet once, at start-up and before the first render, with the `tablet` class on
 // <html>: the stylesheet keeps the desktop column off it, the overview's grid reads it through
@@ -16,8 +16,15 @@ const TABLET_CLASS = "tablet";
 /** A coarse pointer and a screen whose shorter side is at least this many CSS px make a tablet. */
 const TABLET_MIN_SIDE = 760;
 
-/** How much larger than the phone the tablet shows the page: 4/3, about 1.33x (Terry, 2026-12-01). */
-const TABLET_SCALE = 4 / 3;
+/**
+ * How much larger than the phone the tablet shows the page (UX-215). Terry, 2026-12-01: "Shrink to fit
+ * all 8". It is the largest scale, to two decimals, at which eight half slots fit with no scrolling in
+ * the overview's tightest state: the STALE warning line, the GO CODE REVIEW line, and GO TO KEYBOARD
+ * plus seven more slots, in the home-screen app (the iPad Air's screen less about 24 pt of status bar
+ * and 20 pt of home bar). Measured in WebKit at 820 x 1136: 11 CSS px to spare at 1.19, 2 at 1.20. He
+ * had first checked a render at 4/3 by eye; at 4/3 that state scrolls by 92 px.
+ */
+const TABLET_SCALE = 1.19;
 
 /**
  * The slot grid, by device: up to `full` slots are full height; more flip every slot to half height,
@@ -52,8 +59,9 @@ export function isTablet(win) {
 }
 
 /**
- * The tablet's viewport meta content: the page laid out at the screen's shorter side divided by 4/3,
- * and the scale that fills the screen's width with it. On the iPad Air that is 615 CSS px at 1.333333.
+ * The tablet's viewport meta content: the page laid out at the screen's shorter side divided by
+ * TABLET_SCALE, and the scale that fills the screen's width with it. On the iPad Air that is 689 CSS
+ * px at 1.190131.
  * The shorter side holds in landscape too, so turning the iPad leaves the scale alone.
  * @param {{ width: number, height: number }} screen
  * @returns {string}

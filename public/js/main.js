@@ -7,7 +7,7 @@
 //   alerts.js   the bell and the chime
 //   dom.js      shared DOM helpers and the breathing sync
 //   wakelock.js the screen wake lock that keeps the phone from dimming or locking, 30 min at most untouched
-//   device.js   the tablet mark and its 4/3 viewport, set before anything renders
+//   device.js   the tablet mark and its scaled viewport, set before anything renders
 // The wiring runs only when this module loads into public/index.html, which carries no test hook.
 
 import { alertOnNewAsk, onBell, paintBell } from "./alerts.js";
@@ -148,7 +148,7 @@ function reveal() {
 }
 
 function start() {
-  // First, so the 4/3 viewport and the tablet's grid are in place before the first render (UX-215).
+  // First, so the scaled viewport and the tablet's grid are in place before the first render (UX-215).
   const tablet = markTablet(globalThis, document);
   listen();
   paintBell();

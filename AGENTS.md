@@ -206,8 +206,9 @@ RFC 2119 keywords; the capitals are load-bearing.
 - **Terry's primary viewer is his iPad Air 11 inch (M2) in portrait** (Terry, 2026-12-01, card
   #0069): Chrome on iPadOS, opened from the home screen as a web app. Chrome on iPadOS and iOS runs on
   WebKit, so treat it like Safari: no vibration API, and audio needs a tap first. Design and test at
-  820 × 1180 CSS px (1640 × 2360 at 2×); the page lays itself out there at 615 CSS px wide and the
-  browser shows it at 4/3 (UX-215), so it is the phone's design, larger. RFC 2119 keywords; the
+  820 × 1180 CSS px (1640 × 2360 at 2×); the page lays itself out there at 689 × 991 CSS px and the
+  browser shows it at about 1.19 (UX-215; Terry: "Shrink to fit all 8"), so it is the phone's design,
+  larger. RFC 2119 keywords; the
   capitals are load-bearing. **The iPhone 16 Pro stays supported** at 402 × 874 CSS px (1206 × 2622 at 3×), and every change MUST still work there. Earlier
   docs said iPhone 16 at 393 × 852; Terry corrected the model on 2026-11-13.
 - **Colors come from the palette tokens in `docs/brand.md` section 5, never a new hex.** RFC 2119

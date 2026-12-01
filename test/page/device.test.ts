@@ -69,26 +69,26 @@ describe("the page tells a tablet from a phone and a laptop (UX-216)", () => {
   });
 });
 
-describe("on a tablet the page lays itself out at the screen's shorter side over 4/3 (UX-215)", () => {
-  it("lays the iPad Air out at 615 CSS px at 4/3 scale, keeping viewport-fit=cover", () => {
+describe("on a tablet the page lays itself out at the screen's shorter side over 1.19 (UX-215)", () => {
+  it("lays the iPad Air out at 689 CSS px at about 1.19, keeping viewport-fit=cover", () => {
     expect(tabletViewport({ width: 820, height: 1180 })).toBe(
-      "width=615, initial-scale=1.333333, viewport-fit=cover",
+      "width=689, initial-scale=1.190131, viewport-fit=cover",
     );
   });
 
   it("keeps the same width turned sideways", () => {
     expect(tabletViewport({ width: 1180, height: 820 })).toBe(
-      "width=615, initial-scale=1.333333, viewport-fit=cover",
+      "width=689, initial-scale=1.190131, viewport-fit=cover",
     );
   });
 
-  it("fills the width exactly when the side does not divide by 4/3", () => {
-    // 1032 / (4/3) = 774; 834 / (4/3) = 625.5, which rounds to 626, shown at 834 / 626.
+  it("fills the width exactly whatever the side", () => {
+    // 1032 / 1.19 = 867.2, which rounds to 867, shown at 1032 / 867; 834 / 1.19 = 700.8, so 701.
     expect(tabletViewport({ width: 1032, height: 1376 })).toBe(
-      "width=774, initial-scale=1.333333, viewport-fit=cover",
+      "width=867, initial-scale=1.190311, viewport-fit=cover",
     );
     expect(tabletViewport({ width: 834, height: 1210 })).toBe(
-      "width=626, initial-scale=1.332268, viewport-fit=cover",
+      "width=701, initial-scale=1.189729, viewport-fit=cover",
     );
   });
 });
@@ -98,7 +98,7 @@ describe("the page marks a tablet once, at start-up (UX-215, UX-216)", () => {
     const { doc, classes, meta } = fakeDocument();
     expect(markTablet(fakeWindow(true, 820, 1180), doc as unknown as Document)).toBe(true);
     expect([...classes]).toEqual([TABLET_CLASS]);
-    expect(meta.content).toBe("width=615, initial-scale=1.333333, viewport-fit=cover");
+    expect(meta.content).toBe("width=689, initial-scale=1.190131, viewport-fit=cover");
   });
 
   it("leaves the phone and the laptop unmarked, with the phone's viewport", () => {

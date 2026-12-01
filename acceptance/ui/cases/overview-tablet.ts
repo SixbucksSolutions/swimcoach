@@ -1,64 +1,23 @@
-// The iPad and the laptop (localswim #0069): the page on Terry's iPad Air 11 inch in portrait, turned
-// sideways, and in a laptop's browser. Each case names its device (types.ts, Device). Measured
-// figures carry about 1 px of room.
+// The iPad and the laptop (localswim #0069): the page on Terry's iPad Air 11 inch in portrait, and in
+// a laptop's browser. Each case names its device (types.ts, Device). Turning the iPad and the
+// overview's tightest state are in overview-tablet-fit.ts. Measured figures carry about 1 px of room.
 import assert from "node:assert/strict";
 import type { UiCase, UiContext } from "../types.ts";
-import { at, board, near, openWith, type Pick, pick } from "./overview-kit.ts";
-import { type Area, areaOf, boxOf, type CardInfo, cardsOf, probe } from "./overview-probe.ts";
-
-const GAP = 10;
-const FULL_SLOTS = 4;
-const HALF_SLOTS = 8;
-const HALF_SLOT_FLOOR = 83.5;
-/** The iPad Air's portrait width, 820 CSS px, divided by 4/3. */
-const TABLET_WIDTH = 615;
-const TABLET_SCALE = 4 / 3;
-
-/** What the page's viewport and device mark read. */
-interface Viewport {
-  readonly width: number;
-  readonly height: number;
-  readonly clientWidth: number;
-  readonly scale: number;
-  readonly tablet: boolean;
-  readonly meta: string;
-  readonly half: boolean;
-  /** env(safe-area-inset-bottom) in CSS px: the home bar's clearance. */
-  readonly inset: number;
-  readonly pageOverflowsX: boolean;
-}
-
-const VIEWPORT_PROBE = `(() => {
-  const gauge = document.createElement('div');
-  gauge.style.cssText = 'position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom)';
-  document.body.append(gauge);
-  const inset = gauge.getBoundingClientRect().height;
-  gauge.remove();
-  const cards = q('#pages .cards');
-  return {
-    width: innerWidth, height: innerHeight, clientWidth: document.documentElement.clientWidth,
-    scale: visualViewport.scale, tablet: document.documentElement.classList.contains('tablet'),
-    meta: q('meta[name="viewport"]').getAttribute('content'),
-    half: cards ? cards.classList.contains('half') : false, inset,
-    pageOverflowsX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-  };
-})()`;
-
-function viewportOf(ctx: UiContext): Promise<Viewport> {
-  return probe<Viewport>(ctx.page, VIEWPORT_PROBE);
-}
-
-/** `n` quiet green Cards in server order. */
-function quiet(n: number): Pick[] {
-  return Array.from({ length: n }, (_, i) =>
-    pick("green", `slot-${String(i + 1).padStart(2, "0")}`),
-  );
-}
-
-async function show(ctx: UiContext, picks: readonly Pick[]): Promise<CardInfo[]> {
-  await openWith(ctx, board(ctx, picks));
-  return await cardsOf(ctx.page);
-}
+import { at, near, openWith } from "./overview-kit.ts";
+import { type Area, areaOf, boxOf, cardsOf } from "./overview-probe.ts";
+import {
+  FULL_SLOTS,
+  GAP,
+  HALF_SLOT_FLOOR,
+  HALF_SLOTS,
+  quiet,
+  show,
+  TABLET_HEIGHT,
+  TABLET_META,
+  TABLET_SCALE,
+  TABLET_WIDTH,
+  viewportOf,
+} from "./overview-tablet-kit.ts";
 
 /** A full slot is a quarter of the area less its gaps; a half slot an eighth. */
 function slotOf(a: Area, rows: number): number {
@@ -84,7 +43,9 @@ async function expectHalf(ctx: UiContext, n: number): Promise<void> {
   const cards = await show(ctx, quiet(n));
   const area = await areaOf(ctx.page);
   assert.equal((await viewportOf(ctx)).half, true, `${n} slots are half height.`);
-  assert.equal(new Set(cards.map((c) => c.box.h.toFixed(1))).size, 1, "Every slot is as tall.");
+  const heights = cards.map((c) => c.box.h);
+  // At a fractional scale the browser snaps each slot to device pixels, so heights differ by a hair.
+  assert.ok(Math.max(...heights) - Math.min(...heights) <= 0.5, "Every slot is as tall.");
   near(at(cards, 0).box.h, slotOf(area, HALF_SLOTS), 0.6, `${n} slots: a half slot is an eighth`);
   assert.ok(area.scrollHeight <= area.clientHeight + 1, `${n} half slots fit without scrolling.`);
 }
@@ -92,17 +53,17 @@ async function expectHalf(ctx: UiContext, n: number): Promise<void> {
 const scaleCases: UiCase[] = [
   {
     ids: ["UX-215", "UX-216"],
-    title: "On the iPad the page lays out at 615 CSS px and shows at 4/3 scale",
+    title: "On the iPad the page lays out at 689 x 991 CSS px and shows at about 1.19",
     device: "ipad",
     async run(ctx) {
       await openWith(ctx, ctx.example("afternoon"));
       const v = await viewportOf(ctx);
       assert.equal(v.tablet, true, "The page marks the iPad as a tablet.");
-      assert.equal(v.meta, "width=615, initial-scale=1.333333, viewport-fit=cover");
+      assert.equal(v.meta, TABLET_META);
       near(v.width, TABLET_WIDTH, 0.5, "layout width");
       near(v.clientWidth, TABLET_WIDTH, 0.5, "the root's width");
       near(v.scale, TABLET_SCALE, 0.001, "the browser's scale");
-      near(v.height, 1180 / TABLET_SCALE, 1, "layout height");
+      near(v.height, TABLET_HEIGHT, 1, "layout height");
       const phone = await boxOf(ctx.page, "#phone");
       near(phone.w, TABLET_WIDTH, 0.5, "the page fills the width: no desktop column");
       near(phone.x, 0, 0.5, "the page starts at the left edge");
@@ -192,26 +153,6 @@ const gridCases: UiCase[] = [
       );
       assert.ok(dot.b <= v.height - v.inset, "The dots clear the home bar.");
       assert.ok(dots.y >= v.height - 60, "The dots are at the bottom.");
-    },
-  },
-  {
-    ids: ["UX-218"],
-    title: "Turned sideways, the iPad keeps the full-screen page and eight half slots scroll",
-    device: "ipad-landscape",
-    async run(ctx) {
-      const cards = await show(ctx, quiet(8));
-      const v = await viewportOf(ctx);
-      assert.equal(v.tablet, true);
-      const phone = await boxOf(ctx.page, "#phone");
-      near(phone.w, v.width, 0.5, "the page fills the width: no desktop column");
-      near(phone.h, v.height, 0.5, "the page fills the height");
-      assert.equal(v.pageOverflowsX, false, "Nothing scrolls sideways.");
-      assert.equal(cards.length, 8);
-      const area = await areaOf(ctx.page);
-      assert.ok(at(cards, 0).box.h >= HALF_SLOT_FLOOR - 0.1, "A slot never shrinks below 83.5.");
-      assert.ok(area.scrollHeight > area.clientHeight, "The slots scroll rather than squeeze.");
-      const dots = await boxOf(ctx.page, "#dots");
-      assert.ok(dots.b <= v.height + 0.5, "The dots stay on screen.");
     },
   },
 ];

@@ -16,10 +16,13 @@ export type Answer =
  * - "phone": Terry's iPhone 16 Pro, 402 x 874 CSS px, device scale 3, mobile and touch on (the default).
  * - "ipad": Terry's iPad Air 11 inch (M2) in portrait, 820 x 1180 CSS px, device scale 2, mobile and
  *   touch on.
+ * - "ipad-app": the same iPad as a home-screen app, modeled as a screen 44 px shorter, 820 x 1136:
+ *   Playwright cannot emulate safe-area insets, so the status bar (about 24 pt) and the home bar
+ *   (about 20 pt) come off the screen's height instead.
  * - "ipad-landscape": the same iPad turned sideways, 1180 x 820.
  * - "laptop": a desktop browser, 1280 x 800, device scale 2, mobile and touch off (a fine pointer).
  */
-export type Device = "phone" | "ipad" | "ipad-landscape" | "laptop";
+export type Device = "phone" | "ipad" | "ipad-app" | "ipad-landscape" | "laptop";
 
 export interface UiContext {
   /** The page on the case's device (402 x 874 CSS px on the phone), Playwright's clock installed. */

@@ -222,22 +222,24 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   can still push the overview into half slots is finished milestones, which stay listed until their
   agent sends `stop`; if that happens, the fix is keeping done cards off the overview (section 8, item
   13), not a denser grid.
-- **On the iPad the grid is 4/8, and the page is the phone's design at 4/3** (Terry, 2026-12-01,
+- **On the iPad the grid is 4/8, and the page is the phone's design at 1.19** (Terry, 2026-12-01,
   localswim #0069; UX-214 to UX-218). Terry's primary display is now his iPad Air 11 inch (M2) in
   portrait, 820 × 1180 CSS px, opened from the home screen; the iPhone 16 Pro stays supported. He chose
-  portrait, and on the grid: "6 cards is readable, I think 8 would work"; he then checked an 8-card
-  render at 1.33x on the iPad itself. So on the iPad the page is the phone's approved design scaled up
-  in proportion by 4/3: at start-up the page rewrites its viewport meta so it lays itself out at the
-  screen's shorter side divided by 4/3 (615 CSS px on the Air, about 885 tall) and the browser shows it
-  at about 1.33x. Every phone rule holds unchanged at that size. The overview there has four equal
-  slots, or eight half-height slots once there are five or more things to show; more than eight scroll,
-  and the content minimums stay 101.7 px full and 83.5 px half, so eight half slots need 738 px of the
-  roughly 790 the iPad gives the cards. The phone keeps 3/6. The page tells the iPad apart by a coarse
-  pointer and a screen whose shorter side is at least 760 CSS px, and marks it with the `tablet` class
-  on `<html>`; a laptop browser has a fine pointer and keeps its centered 402 × 874 column. On the iPad
-  the screen wake lock has no 30-minute cap, because its LCD cannot burn in; the phone keeps its cap
-  for its OLED (UX-213). Landscape is not designed: turned sideways the iPad keeps the same full-screen layout and
-  scale, and the slots scroll.
+  portrait, and on the grid: "6 cards is readable, I think 8 would work". The overview there has four
+  equal slots, or eight half-height slots once there are five or more things to show; more than eight
+  scroll, and the content minimums stay 101.7 px full and 83.5 px half. On the iPad the page is the
+  phone's approved design scaled up in proportion: at start-up the page rewrites its viewport meta so
+  it lays itself out at the screen's shorter side divided by the scale and the browser shows it at that
+  scale. Terry first checked a render at 4/3 (1.33x) by eye, but at 4/3 the tightest overview (the
+  STALE warning line, the GO CODE REVIEW line, GO TO KEYBOARD and seven more slots, in the home-screen
+  app) scrolls by about 92 px. His call: "Shrink to fit all 8". So the scale is 1.19, the largest to two
+  decimals at which that state fits with at least 4 px to spare (11 px measured; 1.20 leaves 2): the
+  Air lays the page out at 689 × 991 CSS px. Every phone rule holds unchanged at that size. The page
+  tells the iPad apart by a coarse pointer and a screen whose shorter side is at least 760 CSS px, and
+  marks it with the `tablet` class on `<html>`; a laptop browser has a fine pointer and keeps its
+  centered 402 × 874 column. On the iPad the screen wake lock has no 30-minute cap, because its LCD
+  cannot burn in; the phone keeps its cap for its OLED (UX-213). Landscape is not designed: turned
+  sideways the iPad keeps the same full-screen layout and scale (about 991 × 689), and the slots scroll.
 - **A 4/8 slot grid (superseded for the MVP by the 3/6 grid above).** Terry, 2026-11-13. The overview has four equal slots, or eight half-height slots
   once there are five or more things to show. Slot height comes from the screen height, so eight half
   slots fill exactly the space of four full ones; it never drops below the height a card's content
@@ -656,7 +658,7 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
    worker-chat context are not on the board.
 5. **Per-ticket detail.** The API accepts `cards`, but the current page no longer lists tickets anywhere.
 6. **Tablet layout.** Decided 2026-12-01 (localswim #0069): on the iPad the page is the phone's design
-   at 4/3 with a 4/8 grid, in portrait; see section 3.2. A laptop browser still centers a phone-width
+   at 1.19 with a 4/8 grid, in portrait; see section 3.2. A laptop browser still centers a phone-width
    column. An earlier two-column layout was dropped.
 7. **Screen staying awake.** Not handled; Terry would set auto-lock himself. The Wake Lock API needs
    HTTPS.

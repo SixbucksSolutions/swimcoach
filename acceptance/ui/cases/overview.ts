@@ -17,6 +17,7 @@ import { slotCases } from "./overview-slots.ts";
 import { smallCases } from "./overview-small.ts";
 import { statusCases } from "./overview-status.ts";
 import { tabletCases } from "./overview-tablet.ts";
+import { tabletFitCases } from "./overview-tablet-fit.ts";
 import { warnCases } from "./overview-warn.ts";
 import { statusMotionCases } from "./status-motion.ts";
 
@@ -37,6 +38,7 @@ const overviewCases: UiCase[] = [
   ...motionCases,
   ...motionEdgeCases,
   ...tabletCases,
+  ...tabletFitCases,
 ];
 
 export { overviewCases };

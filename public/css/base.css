@@ -403,7 +403,7 @@ header h1 .word span {
 /* ---------- desktop: one centered phone-sized column ----------
    The one layout change from the mock (t4-interfaces.md, MVP-08 "Desktop"): the column keeps the
    402 x 874 phone size but drops the bezel border, shadow and notch, and the mock's side panel.
-   Never on a tablet (device.js; UX-216): in portrait the iPad lays out at 615 px and this query does
+   Never on a tablet (device.js; UX-216): in portrait the iPad lays out at 689 px and this query does
    not match, but turned sideways, or on a larger iPad, it can, and the tablet keeps the phone's
    full-screen layout there too, scrolling if it must (UX-218). */
 @media (min-width: 760px) {

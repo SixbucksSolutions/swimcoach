@@ -21,6 +21,7 @@ const EXAMPLES = new URL("../../contract/schemas/examples/", import.meta.url);
 const DEVICES = {
   phone: { viewport: { width: 402, height: 874 }, scale: 3, mobile: true },
   ipad: { viewport: { width: 820, height: 1180 }, scale: 2, mobile: true },
+  "ipad-app": { viewport: { width: 820, height: 1136 }, scale: 2, mobile: true },
   "ipad-landscape": { viewport: { width: 1180, height: 820 }, scale: 2, mobile: true },
   laptop: { viewport: { width: 1280, height: 800 }, scale: 2, mobile: false },
 } as const satisfies Record<

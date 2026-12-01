@@ -23,7 +23,7 @@ const USAGE =
   "Usage: node acceptance/ui/run.ts (--config <file> | --local <dir>) [--browser webkit|chrome]\n";
 const USAGE_ERROR = 2;
 const UX_ID = /^UX-\d{3}$/u;
-const DEVICES: readonly unknown[] = ["phone", "ipad", "ipad-landscape", "laptop"];
+const DEVICES: readonly unknown[] = ["phone", "ipad", "ipad-app", "ipad-landscape", "laptop"];
 /**
  * A case that has not finished in two minutes fails instead of hanging the run (the MVP-11 A
  * author saw runs against the test Worker hang for over ten minutes). The slowest case waits a real
