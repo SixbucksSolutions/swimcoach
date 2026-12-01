@@ -175,16 +175,16 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-12-01, 11:45am Eastern, after the architect started.** If a line
+**As of 2026-12-01, 5:30pm Eastern, after the lease was released.** If a line
 here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Steps 0 to 6 done 2026-12-01: lease requested 10:52am Eastern, ready 11:36am; Terry signed the host in (Claude Code and gh) and added the app's SSH connection; repository cloned; architect started |
-| swimcoach's host | `agentspace-host-swimcoach`, ready. Disk grown from 8 to 20 GiB on 2026-12-01 after the toolchain filled it (36% used before Node, Wrangler and Playwright; report what they take to agentspace's keeper; next EBS change after about 5:35pm that day). The old box, `agentbox`, is deleted |
-| The architect | Started 2026-12-01 about 11:44am Eastern and raised to Opus/high, confirmed with `get_session`; its first turn ran on the keeper's model, Sonnet/medium |
-| The board | Every card through #0066 completed by Terry (#0065 and #0066 on 2026-12-01) |
-| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064) and sent to agentspace's and ItineraryWatch's keepers, whose architects adopt it in their own AGENTS.md. swimcoach's own reporter, `scripts/report-milestones.ps1`, is built on card #0068; the keeper has not run it yet |
+| swimcoach's host | `agentspace-host-swimcoach`, signed in and cloned. Terry said "Release it" and the keeper released the lease at 5:24pm Eastern on 2026-12-01; the guard stops the host within about 25 minutes. Its disk is 20 GiB (41% used after `npm ci`; Playwright's size was never reported to agentspace's keeper). The next lease (`lease create --project swimcoach --size s`) starts it again |
+| The architect | Idle, session ended with the host; start a fresh one as in "Starting the architect" and raise it to Opus/high. Its handoff, `docs/handoff-architect.md`, is current as of v0.6 |
+| The board | Every card through #0070 completed by Terry on 2026-12-01 (v0.6 shipped: the iPad Air in portrait); #0071 (this record) open until pushed |
+| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). swimcoach's reporter, `scripts/report-milestones.ps1` (#0068), ran 2026-12-01 for v0.6 and v0.6-T01, both stopped; `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
 | The board watcher | Armed by the keeper after its first `/clear`; re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`; nothing in flight |
