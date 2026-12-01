@@ -66,7 +66,9 @@ function New-Report($m, $cards, [double]$active) {
   }
   $waiting = @($mine | Where-Object Lane -eq 'needs_terry_action' | Sort-Object Ticket)
   if ($waiting) {
-    $label = ($waiting[0].Title -split ':')[0]
+    # swimcoach's titles carry no story ID before a colon, as agentspace's do, so the ask names the
+    # card by its ticket: short, exact, and always inside the CLI's 200-character limit.
+    $label = 'Card #{0:D4}' -f $waiting[0].Ticket
     $more = if ($waiting.Count -gt 1) { " and $($waiting.Count - 1) more" } else { '' }
     $report.needs_me = "$label$more on the swimcoach board waits on you; see its card."
   }
@@ -90,10 +92,20 @@ function Send-Report($report) {
 #   running is never counted.
 $StateFile = Join-Path $env:USERPROFILE '.swimcoach\milestones-state.json'
 $state = @{}
-if (Test-Path $StateFile) { $state = Get-Content $StateFile -Raw | ConvertFrom-Json -AsHashtable }
+if (Test-Path $StateFile) {
+  # A state file that is empty or not JSON MUST NOT stop every later start: the reporter starts
+  # afresh, which at worst reports once more and recounts active hours from each milestone's start.
+  try { $loaded = Get-Content $StateFile -Raw | ConvertFrom-Json -AsHashtable } catch { $loaded = $null }
+  if ($loaded -is [hashtable]) { $state = $loaded }
+  else { Write-Output "The state file $StateFile could not be read; starting afresh." }
+}
 function Save-State {
+  # Written beside the file and moved into place, so a reporter killed mid-write (a Monitor that
+  # expires, for one) never leaves a truncated state file.
   New-Item -ItemType Directory -Force (Split-Path $StateFile) | Out-Null
-  $state | ConvertTo-Json -Compress | Set-Content -NoNewline $StateFile
+  $temp = "$StateFile.tmp"
+  $state | ConvertTo-Json -Compress | Set-Content -NoNewline $temp
+  Move-Item -Force $temp $StateFile
 }
 # The laptop's clock time, h:mmam, in the zone the system has now. .NET caches the local zone for the
 # life of a process, so a reporter started before Terry's laptop changed zone would otherwise print
@@ -105,7 +117,16 @@ function Get-ClockStamp {
 }
 function Get-Time($v) { if ($v -is [DateTime]) { $v.ToUniversalTime() } else { ([DateTimeOffset]::Parse("$v")).UtcDateTime } }
 while ($true) {
-  $milestones = (Get-Content $Config -Raw | ConvertFrom-Json).milestones
+  # The file can be half-written for a moment while the keeper pulls it. A pass that cannot read it
+  # MUST NOT end a watching reporter, as a pass that cannot read the board does not.
+  try { $milestones = @((Get-Content $Config -Raw -ErrorAction Stop | ConvertFrom-Json).milestones) }
+  catch {
+    $stamp = Get-ClockStamp
+    Write-Output "$stamp The milestone file could not be read ($($_.Exception.Message)); no report this pass."
+    if (-not $Watch) { exit 1 }
+    Start-Sleep -Seconds 60
+    continue
+  }
   try { $cards = @(Get-Cards) }
   catch [System.IO.IOException] {
     $stamp = Get-ClockStamp

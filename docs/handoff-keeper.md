@@ -37,7 +37,8 @@ calls.
    with the 30-minute timeout. Re-arm it each time it expires.
 4. **Pull `main`** in `C:\Projects\swimcoach` and check it is clean (`git status -sb`).
 5. **Check the milestone reporter is running** under the Monitor tool, and start it if it is not
-   ([What you own](#what-you-own), swimcoach's own release and turn milestones).
+   ([What you own](#what-you-own), swimcoach's own release and turn milestones), with the
+   30-minute timeout. Re-arm it each time it expires.
 6. **Check [Where it stands](#where-it-stands).** If any setup step is not done, carry on from
    [Setting up](#setting-up), one step at a time. If all are done, run `ListAgents`: if
    `swimcoach Architect (EC2)` is listed, send it one line with `SendMessage` saying the keeper is
@@ -65,9 +66,11 @@ calls.
   never agentspace's file. You run it on the laptop, never as a silent background task:
   - **Check it once** with `pwsh -NoProfile -File C:\Projects\swimcoach\scripts\report-milestones.ps1 -DryRun`,
     which prints each report it would send and sends nothing.
-  - **Then run it with `-Watch` under the Monitor tool**, so its exit reaches you as a
-    notification, and check it is running in "Start here". If it exits, you MUST restart it once
-    the cause is fixed; exit 5 or 6 is a swimcoach authentication or configuration failure, which
+  - **Then run it with `-Watch` under the Monitor tool**, with the 30-minute timeout, so its exit
+    reaches you as a notification, and check it is running in "Start here". **You MUST re-arm it
+    each time the Monitor expires**, as you do the board watcher: an expired Monitor has stopped
+    the reporter, and 25 minutes later every milestone goes STALE on Terry's phone. If it exits on
+    its own, you MUST restart it once the cause is fixed; exit 5 or 6 is a swimcoach authentication or configuration failure, which
     is Terry's to fix. A pass that cannot read the board prints one line and does not end it.
   - **Pull `C:\Projects\swimcoach` after every change to `scripts/milestones.json`**, which the
     architect tells you about. The running reporter re-reads the file each minute, so a pull is all

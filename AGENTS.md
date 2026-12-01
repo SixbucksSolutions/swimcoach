@@ -85,6 +85,8 @@ once the architect runs; until then the laptop session is the lead, as before.
 
 ## Repo map
 
+RFC 2119 keywords; the capitals are load-bearing.
+
 | Path | What |
 |---|---|
 | `docs/concept.md` | The concept and knowledge transfer. Keep it current when decisions change |
@@ -109,7 +111,7 @@ once the architect runs; until then the laptop session is the lead, as before.
 | `scripts/wrangler.ps1` | Runs Wrangler with the Cloudflare token and account ID read from files in `%USERPROFILE%\.secrets\swimcoach`. Every local Wrangler command MUST use it; Terry keeps these credentials out of environment variables |
 | `scripts/localswim.ps1` | Runs the shared localswim service's CLI as Bot, for swimcoach's own work cards (board `swimcoach`). Every localswim call on Windows MUST use it; RESUME says where the service and credentials live |
 | `scripts/localswim.sh` | The same for agentspace (Linux), Terry's EC2 agent host (`github.com/SixbucksSolutions/agentspace`): runs the box's `localswim` wrapper as Bot. Every localswim call on agentspace MUST use it; the board is reachable only while Terry is connected, and an agent MUST stop and report when it is not (card #0054) |
-| `scripts/report-milestones.ps1` | Reports swimcoach's own release and turn milestones to swimcoach, counting each milestone's cards on the `swimcoach` board through `scripts/localswim.ps1` (card #0068). The keeper runs it on the laptop with `-Watch` under the Monitor tool; `-DryRun` prints what it would send |
+| `scripts/report-milestones.ps1` | Reports swimcoach's own release and turn milestones to swimcoach, counting each milestone's cards on the `swimcoach` board through `scripts/localswim.ps1` (card #0068). The keeper runs it on the laptop with `-Watch` under the Monitor tool and MUST re-arm it each time the Monitor expires; `-DryRun` prints what it would send |
 | `scripts/milestones.json` | The milestones `scripts/report-milestones.ps1` reports: name, start, cap hours and the tickets each counts. The architect changes it and tells the keeper; a milestone MUST be removed from it before `stop` is sent |
 
 ## Working agreements
