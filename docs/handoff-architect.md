@@ -113,7 +113,7 @@ auto-merge, and push docs-only changes straight to `main`.
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access |
-| The board | Every card through #0064 completed by Terry; #0065 (models by role) and #0066 (the EC2 setup) in Ready for review for him; Backlog holds his #0021 to #0031 and #0041 |
+| The board | Every card through #0066 completed by Terry (#0065 and #0066 on 2026-12-01); Backlog holds his #0021 to #0031 and #0041; nothing else open |
 | The UX ledger | 213 rows, 60 superseded; UX-213, the newest, checked on Terry's phone 2026-11-20 |
 | In flight | Nothing |
 | Still open from before | The fake-data motion test (RESUME, "Next") |
