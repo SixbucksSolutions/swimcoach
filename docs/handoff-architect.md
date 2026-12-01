@@ -107,17 +107,19 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Where it stands
 
-**As of 2026-11-30, 1:00pm Eastern, before the host exists.** If a line here is stale, `git log`,
-the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
+**As of 2026-12-01, 11:50am Eastern, the first architect's first turn.** If a line here is stale,
+`git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access |
-| The board | Every card through #0062 completed by Terry; #0063 (these handoffs) and #0064 (mandatory release and turn milestones) in Ready For Review for him to complete |
+| The board | Every card through #0064 completed by Terry; #0065 (models by role) and #0066 (the EC2 setup) in Ready for review for him; Backlog holds his #0021 to #0031 and #0041 |
 | The UX ledger | 213 rows, 60 superseded; UX-213, the newest, checked on Terry's phone 2026-11-20 |
 | In flight | Nothing |
 | Still open from before | The fake-data motion test (RESUME, "Next") |
-| The host | Being set up by the keeper ([docs/handoff-keeper.md](handoff-keeper.md), "Setting up") |
+| The host | Running the architect at Opus 5.5/high since 2026-12-01. `npm ci` and `npm run check` pass; `gh` is signed in; `uv` is installed; Playwright's Chromium is not yet. Root disk 19 GiB, 41% used after `npm ci`; 2 vCPU, 7.5 GiB |
+| The board from the host | `scripts/localswim.sh` answers. `card list` returns only its first 50 cards and refused the `--cursor` it returned (HTTP 400); `board get --view lanes <board>` returns every card with its lane, and is the one to use |
+| The keeper | Not listed by `ListAgents` from the host (Remote Control off); reachable by its session id, which the architect's start prompt gives |
 
 ## Terry
 
