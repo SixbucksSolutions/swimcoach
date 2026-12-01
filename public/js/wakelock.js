@@ -5,6 +5,10 @@
 // screen is not left lit for hours by a page nobody is looking at; the phone then locks on its own
 // schedule. A touch, a key press or a return to view starts the 30 minutes again.
 //
+// On a tablet (device.js) there is no 30-minute cap: the page holds the lock for as long as it is in
+// view, as UX-212 did on the phone (localswim #0069; UX-217). The iPad Air's LCD cannot burn in, and it
+// is a display Terry leaves up to watch; the phone's OLED keeps its cap.
+//
 // The browser drops the lock whenever the page leaves view, so the page takes it again each time it
 // returns, and on a tap, which covers a browser that grants it only after a tap. A browser that lacks
 // wake locks or refuses one (iOS Low Power Mode, for one) gets the page unchanged and no message.
@@ -17,10 +21,12 @@ class ScreenHold {
   /**
    * @param {WakeLock} locks
    * @param {Document} doc
+   * @param {number|null} idleMs   the cap with no touch, or null for none (the tablet)
    */
-  constructor(locks, doc) {
+  constructor(locks, doc, idleMs) {
     this.locks = locks;
     this.doc = doc;
+    this.idleMs = idleMs;
     /** @type {WakeLockSentinel|null} */
     this.held = null;
     this.asking = false;
@@ -37,9 +43,11 @@ class ScreenHold {
   nudge() {
     this.resting = false;
     clearTimeout(this.idle);
-    this.idle = setTimeout(() => {
-      this.rest();
-    }, IDLE_MS);
+    if (this.idleMs !== null) {
+      this.idle = setTimeout(() => {
+        this.rest();
+      }, this.idleMs);
+    }
     this.take();
   }
 
@@ -104,16 +112,22 @@ class ScreenHold {
 
 /**
  * Holds a screen wake lock while the page is visible and recently touched, for the life of the page.
+ * On a tablet, while it is visible, touched or not.
  * @param {Navigator} nav
  * @param {Document} doc
+ * @param {{ tablet?: boolean }} [device]   `tablet: true` drops the 30-minute cap (UX-217)
  * @returns {boolean}   whether the browser offers wake locks at all
  */
-export function keepAwake(nav, doc) {
+export function keepAwake(nav, doc, device = {}) {
   const locks = /** @type {WakeLock|undefined} */ (nav.wakeLock);
   if (locks === undefined) {
     return false;
   }
-  const hold = new ScreenHold(locks, doc);
+  let idleMs = /** @type {number|null} */ (IDLE_MS);
+  if (device.tablet === true) {
+    idleMs = null;
+  }
+  const hold = new ScreenHold(locks, doc, idleMs);
   function nudge() {
     hold.nudge();
   }

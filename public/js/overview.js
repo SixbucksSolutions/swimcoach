@@ -1,27 +1,23 @@
 // @ts-check
 // Display 1, all projects: the port of overview() and fitCards()/fitNames() from the approved mock
-// (mocks/index.html lines 337-351 and 442-464). renderOverview is pure: it reads one View and returns
-// HTML. fitCards is the only function here that touches the DOM, and it writes only what changed.
+// (mocks/index.html lines 337-351 and 442-464). renderOverview reads one View, and the device mark for
+// its grid (device.js), and returns HTML. fitCards is the only function here that touches the DOM, and
+// it writes only what changed.
 
 /** @import { CardView, View } from "./view.js" */
 
+import { slotGrid } from "./device.js";
 import { clockRtr, esc, hoursOfCap } from "./format.js";
 
 /** The gap between slots in px; the same 10px as `.cards{gap}` in overview.css. */
 const SLOT_GAP = 10;
 
 /**
- * The content minimum of one slot in px, by slot count: 101.7 for a full slot, 83.5 for a half slot
- * (UX-028; the minimums are unchanged by the 3/6 grid, UX-141).
- * @type {Readonly<Record<3|6, number>>}
+ * The content minimum of one slot in px: 101.7 for a full slot, 83.5 for a half slot (UX-028; the
+ * minimums are unchanged by the phone's 3/6 grid, UX-141, and by the tablet's 4/8 grid, UX-214).
+ * @type {Readonly<{full: number, half: number}>}
  */
-const SLOT_MIN = Object.freeze({ 3: 101.7, 6: 83.5 });
-
-/**
- * More than this many slots flips the overview from three full slots to six half slots (UX-141, which
- * supersedes the 4/8 grid of UX-025 for the MVP: Terry, 2026-11-14, "three is plenty").
- */
-const FULL_SLOTS = 3;
+const SLOT_MIN = Object.freeze({ full: 101.7, half: 83.5 });
 
 /**
  * The Title line's font size in px, as the stylesheet sets it: 24 in a full slot, 20 in a half slot.
@@ -296,12 +292,13 @@ function fitNames(cards, half, basePx) {
 }
 
 /**
- * True when the overview has more slots than three full ones; the GO TO KEYBOARD slot counts as one.
+ * True when the overview has more slots than its grid's full ones (three on the phone, four on the
+ * tablet); the GO TO KEYBOARD slot counts as one.
  * @param {number} slots
  * @returns {boolean}
  */
 function isHalf(slots) {
-  return slots > FULL_SLOTS;
+  return slots > slotGrid().full;
 }
 
 /**
@@ -375,9 +372,10 @@ export function fontsLoaded() {
 }
 
 /**
- * The 3/6 slot grid (concept.md 3.2, UX-141). Up to three slots: three equal slots, two Detail blurb
- * lines. Four or more: six half-height slots, one blurb line. Slot height comes from the screen but
- * never goes below the content minimum, so more than six slots scroll. Runs synchronously after the page is
+ * The slot grid (concept.md 3.2): 3/6 on the phone (UX-141), 4/8 on the tablet (UX-214). Up to three
+ * slots (four on the tablet): that many equal slots, two Detail blurb lines. More: six (eight)
+ * half-height slots, one blurb line. Slot height comes from the screen but never goes below the
+ * content minimum, so more than six (eight) slots scroll. Runs synchronously after the page is
  * rendered, so nothing paints twice. Writes a style or class only when its value changes (UX-110).
  * @param {HTMLElement} page  the overview's `<section class="page">`
  * @returns {void}
@@ -388,12 +386,14 @@ export function fitCards(page) {
   if (!(cards instanceof HTMLElement)) {
     return;
   }
+  const grid = slotGrid();
   const half = isHalf(cards.children.length);
-  /** @type {3|6} */
-  let rows = 3;
+  let rows = grid.full;
+  let floor = SLOT_MIN.full;
   let basePx = NAME_PX.full;
   if (half) {
-    rows = 6;
+    rows = grid.half;
+    floor = SLOT_MIN.half;
     basePx = NAME_PX.half;
   }
   if (cards.classList.contains("half") !== half) {
@@ -411,7 +411,7 @@ export function fitCards(page) {
     Number.parseFloat(computed.paddingTop) -
     Number.parseFloat(computed.paddingBottom) -
     reserved;
-  const slot = Math.max(SLOT_MIN[rows], (available - (rows - 1) * SLOT_GAP) / rows);
+  const slot = Math.max(floor, (available - (rows - 1) * SLOT_GAP) / rows);
   setPropertyIfChanged(cards.style, "--slot", `${slot.toFixed(2)}px`);
   fitNames(cards, half, basePx);
 }

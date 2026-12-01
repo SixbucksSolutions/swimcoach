@@ -78,8 +78,9 @@ export function stage(visibility: Visibility = "visible") {
   const nav = { wakeLock: { request: service.request } };
   return {
     ...service,
-    start() {
-      return keepAwake(nav as unknown as Navigator, doc as unknown as Document);
+    /** Starts keeping the screen on; `{ tablet: true }` as on the iPad (UX-217). */
+    start(device?: { tablet?: boolean }) {
+      return keepAwake(nav as unknown as Navigator, doc as unknown as Document, device);
     },
     show(state: Visibility) {
       doc.visibilityState = state;
