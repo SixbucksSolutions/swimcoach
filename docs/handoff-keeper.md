@@ -36,12 +36,14 @@ calls.
    `pwsh -NoProfile -File "C:/Projects/claude-localswim-watcher/watch.ps1" -Board swimcoach -Reader swimcoach`,
    with the 30-minute timeout. Re-arm it each time it expires.
 4. **Pull `main`** in `C:\Projects\swimcoach` and check it is clean (`git status -sb`).
-5. **Check [Where it stands](#where-it-stands).** If any setup step is not done, carry on from
+5. **Check the milestone reporter is running** under the Monitor tool, and start it if it is not
+   ([What you own](#what-you-own), swimcoach's own release and turn milestones).
+6. **Check [Where it stands](#where-it-stands).** If any setup step is not done, carry on from
    [Setting up](#setting-up), one step at a time. If all are done, run `ListAgents`: if
    `swimcoach Architect (EC2)` is listed, send it one line with `SendMessage` saying the keeper is
    back with fresh context; if it is not, ask Terry whether to start it ([Starting the
    architect](#starting-the-architect)).
-6. **Tell Terry in a few lines where things stand** and what you need from him first.
+7. **Tell Terry in a few lines where things stand** and what you need from him first.
 
 ## What you own
 
@@ -56,10 +58,20 @@ calls.
     or in any file.
 - **swimcoach's own release and turn milestones**, which every agentspace project MUST report
   ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md), "Releases and turns in an
-  agentspace project", card #0064). **swimcoach has no reporter yet**: before its first release
-  under the architect, one is built on a card, modeled on ItineraryWatch's and agentspace's
-  `scripts/report-milestones.ps1` and `scripts/milestones.json`. You run it on the laptop, never as
-  a silent background task, and check it is running in "Start here".
+  agentspace project", card #0064). **The reporter is `scripts/report-milestones.ps1`** (card
+  #0068, modeled on agentspace's): it counts each milestone's cards in
+  `scripts/milestones.json` from the swimcoach board, through `scripts/localswim.ps1`, and reports
+  them with `bin\swimcoach.cmd`. Its state is `%USERPROFILE%\.swimcoach\milestones-state.json`,
+  never agentspace's file. You run it on the laptop, never as a silent background task:
+  - **Check it once** with `pwsh -NoProfile -File C:\Projects\swimcoach\scripts\report-milestones.ps1 -DryRun`,
+    which prints each report it would send and sends nothing.
+  - **Then run it with `-Watch` under the Monitor tool**, so its exit reaches you as a
+    notification, and check it is running in "Start here". If it exits, you MUST restart it once
+    the cause is fixed; exit 5 or 6 is a swimcoach authentication or configuration failure, which
+    is Terry's to fix. A pass that cannot read the board prints one line and does not end it.
+  - **Pull `C:\Projects\swimcoach` after every change to `scripts/milestones.json`**, which the
+    architect tells you about. The running reporter re-reads the file each minute, so a pull is all
+    a change needs.
 - **Terry's board changes**: the watcher's `Board swimcoach: Terry, ...` lines are his own actions,
   confirmed against the board's log. **Pass each one the architect needs to the architect** with
   `SendMessage`, such as a card he moved to Ready For Work or a comment he left. A line MUST NOT be
@@ -169,7 +181,7 @@ here is stale, `git log` and the board are right.
 | swimcoach's host | `agentspace-host-swimcoach`, ready. Disk grown from 8 to 20 GiB on 2026-12-01 after the toolchain filled it (36% used before Node, Wrangler and Playwright; report what they take to agentspace's keeper; next EBS change after about 5:35pm that day). The old box, `agentbox`, is deleted |
 | The architect | Started 2026-12-01 about 11:44am Eastern and raised to Opus/high, confirmed with `get_session`; its first turn ran on the keeper's model, Sonnet/medium |
 | The board | Every card through #0066 completed by Terry (#0065 and #0066 on 2026-12-01) |
-| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064) and sent to agentspace's and ItineraryWatch's keepers, whose architects adopt it in their own AGENTS.md. swimcoach has no reporter of its own yet |
+| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064) and sent to agentspace's and ItineraryWatch's keepers, whose architects adopt it in their own AGENTS.md. swimcoach's own reporter, `scripts/report-milestones.ps1`, is built on card #0068; the keeper has not run it yet |
 | The board watcher | Armed by the keeper after its first `/clear`; re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`; nothing in flight |
