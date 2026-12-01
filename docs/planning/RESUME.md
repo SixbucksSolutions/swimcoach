@@ -16,6 +16,11 @@ keywords; the capitals are load-bearing. **Read this first, then `AGENTS.md`.**
 - **2026-12-01:** the host is made, signed in and cloned, the app's SSH connection is added, and the
   architect is running at Opus/high. [docs/handoff-keeper.md](../handoff-keeper.md) holds the details.
 - **Agentspace's blocker (D128) cleared on 2026-12-01.**
+- **v0.6 shipped on 2026-12-01, the architect's first release:** epic #0067 made Terry's iPad Air 11
+  inch (M2), in portrait, the primary viewer (#0069, PR #77), and swimcoach now reports its own
+  milestones (#0068, PR #76). #0070 (PR #78) recorded Terry's iPad checks and ended the milestones.
+  Terry then had the keeper stop the EC2 host. The state is in
+  [docs/handoff-architect.md](../handoff-architect.md), "Where it stands".
 - **The steps after it, the roles and how each starts fresh after a `/clear`** are in
   [docs/handoff-keeper.md](../handoff-keeper.md) ("Setting up") and
   [docs/handoff-architect.md](../handoff-architect.md) (#0063), with the roles in AGENTS.md,

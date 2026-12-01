@@ -108,15 +108,19 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Where it stands
 
-**As of 2026-12-01, 11:50am Eastern, the first architect's first turn.** If a line here is stale,
-`git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
+**As of 2026-12-01, 2:30pm Eastern, the end of v0.6 (epic #0067, the iPad as primary display).**
+If a line here is stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are
+right. Terry then had the keeper stop this host ("land all work and stop the EC2").
 
 | What | State |
 | --- | --- |
-| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access |
-| The board | Every card through #0066 completed by Terry (#0065 and #0066 on 2026-12-01); Backlog holds his #0021 to #0031 and #0041; nothing else open |
-| The UX ledger | 213 rows, 60 superseded; UX-213, the newest, checked on Terry's phone 2026-11-20 |
+| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. Since v0.6 the primary viewer is Terry's iPad Air 11 inch (M2) in portrait, home-screen app: a 4/8 slot grid at scale 1.19, no wake-lock cap (UX-214 to UX-218); the iPhone 16 Pro is unchanged |
+| v0.6 | Done: #0068 (the milestone reporter, PR #76) and #0069 (the iPad page, PR #77) completed by Terry; #0070 (his iPad checks in the ledger, and the end of the v0.6 milestones, PR #78) in Ready for review. Epic #0067 is Terry's to complete |
+| The board | Every card through #0069 completed by Terry, except epic #0067; #0070 in Ready for review; Backlog holds his #0021 to #0031 and #0041 |
+| The UX ledger | 218 rows, 60 superseded; UX-214 to UX-217 checked on Terry's iPad 2026-12-01; UX-218 (landscape) checked in the browser suite only |
+| Milestones | `scripts/milestones.json` is empty; the keeper sent `stop` for v0.6 and v0.6-T01 |
 | In flight | Nothing |
+| Known gap | Four existing WebKit browser cases fail on this host even on `main`, apparently timing; they predate v0.6 and are not yet carded |
 | Still open from before | The fake-data motion test (RESUME, "Next") |
 | The host | Running the architect at Opus 5.5/high since 2026-12-01. `npm ci` and `npm run check` pass; `gh` is signed in; `uv` is installed; Playwright's Chromium is not yet. Root disk 19 GiB, 41% used after `npm ci`; 2 vCPU, 7.5 GiB |
 | The board from the host | `scripts/localswim.sh` answers. `card list` returns only its first 50 cards and refused the `--cursor` it returned (HTTP 400); `board get --view lanes <board>` returns every card with its lane, and is the one to use |
@@ -126,7 +130,9 @@ auto-merge, and push docs-only changes straight to `main`.
 
 - **He gives concepts, not designs**: turn them into good UI, and hold the phone view to "simple, at
   a glance" (AGENTS.md).
-- **His viewer is Chrome on an iPhone 16 Pro**, WebKit underneath, at 402 x 874 CSS px.
+- **His primary viewer is Chrome on an iPad Air 11 inch (M2) in portrait**, opened from the home
+  screen, WebKit underneath, at 820 x 1180 CSS px (AGENTS.md). The iPhone 16 Pro, at 402 x 874,
+  stays supported.
 - **Ask one question at a time**, with a recommendation and the choices; walk him through anything
   on his machine one step per message.
 - **A short answer is a decision.** Confirm an ambiguous one rather than guess.
