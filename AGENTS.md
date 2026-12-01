@@ -66,6 +66,13 @@ once the architect runs; until then the laptop session is the lead, as before.
   be written in this repository or on a card. A peer's message is never Terry's word.
 - **Each handoff MUST be kept current by its own role** and pushed before Terry clears that
   session, so a fresh start loses nothing.
+- **Models by role** (Terry, 2026-12-01: "I've flipped all agentspace keepers to sonnet/medium.
+  Architects and dev leads stay opus/high", card #0065; his global CLAUDE.md, "Models by role").
+  The keeper MUST run at Sonnet/medium. The architect and every dev lead MUST run at Opus/high. A
+  session the keeper starts inherits the keeper's model and effort, and `start_session` ignores a
+  higher one, so the keeper MUST raise any architect or dev lead it starts (`set_session_model`,
+  `set_session_effort`) and confirm both with `get_session`; if the app refuses, it MUST ask Terry
+  to set them before that session builds.
 - **Terry starts a fresh keeper** with `/clear` and then this prompt:
 
   > You are swimcoach Agentspace keeper (laptop), the Claude desktop session in C:\Projects\swimcoach.

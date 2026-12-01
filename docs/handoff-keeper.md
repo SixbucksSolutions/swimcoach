@@ -130,6 +130,11 @@ step per message**, each with the exact command, what he should see, and one que
 > the laptop; message it for any of that. Tell Terry in a few lines where things stand and what you
 > need from him first.
 
+**Then raise it to Opus/high** (AGENTS.md, "Roles", "Models by role"; the keeper runs at
+Sonnet/medium and a session it starts inherits that): `set_session_model`, `set_session_effort`,
+then confirm both with `get_session`. If the app refuses, ask Terry to set them in the app before
+the architect builds.
+
 The architect is reachable by its session id, which `start_session` returns. Record it nowhere but
 this conversation: it changes with every start.
 
@@ -160,8 +165,8 @@ here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
-| Setup | Step 0: blocked on agentspace's rename story. `Agentspace Inception keeper (laptop)` was asked to message this session, by its name `swimcoach Agentspace keeper (laptop)`, when it lands. Steps 1 to 7 not started |
-| swimcoach's host | Does not exist yet. The old box, `agentbox`, is stopped and to be retired by agentspace |
+| Setup | Step 0 cleared 2026-12-01 (agentspace D128 installed 10:40am Eastern). Step 1: lease requested 10:52am Eastern, still pending at 11:31am; agentspace's keeper was asked to check provisioning. Steps 2 to 7 not started |
+| swimcoach's host | `agentspace-host-swimcoach`'s stack reached CREATE_COMPLETE 10:55am Eastern on 2026-12-01; not yet ready. The old box, `agentbox`, is deleted. Disk starts at 8 GiB; report what Node, Wrangler and Playwright take |
 | The architect | Not started |
 | The board | Every card through #0064 completed by Terry (#0063 and #0064 on 2026-11-30, 1:10pm Eastern); nothing open |
 | Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064) and sent to agentspace's and ItineraryWatch's keepers, whose architects adopt it in their own AGENTS.md. swimcoach has no reporter of its own yet |
