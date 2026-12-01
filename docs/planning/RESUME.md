@@ -19,7 +19,7 @@ keywords; the capitals are load-bearing. **Read this first, then `AGENTS.md`.**
 - **v0.6 shipped on 2026-12-01, the architect's first release:** epic #0067 made Terry's iPad Air 11
   inch (M2), in portrait, the primary viewer (#0069, PR #77), and swimcoach now reports its own
   milestones (#0068, PR #76). #0070 (PR #78) recorded Terry's iPad checks. Turn T01 has
-  ended; v0.6 ends when Terry moves epic #0067 out of In Progress. The state is in
+  ended, and v0.6 ended when Bot moved epic #0067 to Ready for review (AGENTS.md, "An epic card"). The state is in
   [docs/handoff-architect.md](../handoff-architect.md), "Where it stands".
 - **The steps after it, the roles and how each starts fresh after a `/clear`** are in
   [docs/handoff-keeper.md](../handoff-keeper.md) ("Setting up") and

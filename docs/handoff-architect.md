@@ -115,10 +115,10 @@ right. Terry then had the keeper stop this host ("land all work and stop the EC2
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. Since v0.6 the primary viewer is Terry's iPad Air 11 inch (M2) in portrait, home-screen app: a 4/8 slot grid at scale 1.19, no wake-lock cap (UX-214 to UX-218); the iPhone 16 Pro is unchanged |
-| v0.6 | Done: #0068 (the milestone reporter, PR #76) and #0069 (the iPad page, PR #77) completed by Terry; #0070 (his iPad checks in the ledger, PR #78) in Ready for review. Epic #0067 is still In Progress, and the release ends only when Terry moves it out (swimcoach-reporting.md, "Releases and turns in an agentspace project") |
-| The board | Every card through #0069 completed by Terry, except epic #0067; #0070 in Ready for review; Backlog holds his #0021 to #0031 and #0041 |
+| v0.6 | Done: #0068 (the milestone reporter, PR #76) and #0069 (the iPad page, PR #77) completed by Terry; #0070 (his iPad checks in the ledger, PR #78) in Ready for review. Epic #0067 in Ready for review, moved by Bot once every story was in Ready for review or Completed |
+| The board | Every card through #0069 completed by Terry, except epic #0067; #0067 and #0070 in Ready for review; Backlog holds his #0021 to #0031 and #0041 |
 | The UX ledger | 218 rows, 60 superseded; UX-214 to UX-217 checked on Terry's iPad 2026-12-01; UX-218 (landscape) checked in the browser suite only |
-| Milestones | The keeper sent `stop` for v0.6-T01. PR #78 also removed v0.6 from `scripts/milestones.json`, which was early: v0.6 MUST be reported until #0067 leaves In Progress. If Terry has not moved #0067 when the host next starts, put v0.6 back in the file (tickets 68, 69 and 70) through a pull request on its own card; once he does, the keeper sends `stop` for v0.6 |
+| Milestones | The keeper sent `stop` for v0.6-T01. Bot moved epic #0067 to Ready for review under Terry's epic rule (AGENTS.md, "An epic card"), which ends v0.6; `scripts/milestones.json` is empty, so the keeper sends `stop` for v0.6 |
 | In flight | Nothing |
 | Known gap | Four existing WebKit browser cases fail on this host even on `main`, apparently timing; they predate v0.6 and are not yet carded |
 | Still open from before | The fake-data motion test (RESUME, "Next") |

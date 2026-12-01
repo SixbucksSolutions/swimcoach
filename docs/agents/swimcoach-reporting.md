@@ -36,8 +36,10 @@ architect). Such a project has a keeper session on the laptop, and an architect 
 agentspace host.
 
 1. **Every release (epic) MUST be a milestone**, `v<release>`, from when its epic card enters In
-   Progress on Terry's approval until the epic card leaves In Progress. It leaves only on Terry's
-   word, such as his acceptance of its demo, and never by itself when its last turn merges. Stories
+   Progress on Terry's approval until the epic card leaves In Progress. It leaves on Terry's word,
+   such as his acceptance of its demo, or when Bot moves it to Ready For Review, which Bot MAY do if
+   and only if every one of its stories is in Ready For Review or already Completed by Terry (Terry,
+   2026-12-01, swimcoach card #0067). It never leaves by itself when its last turn merges. Stories
    laid out but not yet approved are a proposal, and start no milestone.
 2. **Every turn MUST be a milestone**, `v<release>-T<nn>`, from when its dev lead is confirmed
    running until that dev lead is archived (Terry, 2026-11-18 and 2026-11-30). It is ended with

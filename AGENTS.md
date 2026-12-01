@@ -166,6 +166,11 @@ RFC 2119 keywords; the capitals are load-bearing.
   - **The card:** the agent SHOULD keep it in In Progress while the branch is open, MUST move it to
     Ready For Review once the change is merged and deployed, and SHOULD comment the pull request and
     the commit on it. The agent MUST NOT move a card to Completed; only Terry does.
+  - **An epic card** (Terry, 2026-12-01: "Epics are fine for bot to move if and only if all its
+    stories are in RFR"): the agent MAY move an epic from In Progress to Ready For Review if and only
+    if every one of its stories is in Ready For Review or already Completed by Terry, and SHOULD
+    comment why on the epic. Otherwise an epic moves only on Terry's word. Moving it ends its release
+    milestone (`docs/agents/swimcoach-reporting.md`, "Releases and turns in an agentspace project").
   - **Keeping a branch current: merge `main` up, squash-merge down** (Terry, 2026-11-14, card
     #0039). To bring a card branch up to date, the agent MUST merge `main` into it (`git merge
     origin/main`) and MUST NOT rebase it: every commit is pushed at once as Terry's backup, so a
