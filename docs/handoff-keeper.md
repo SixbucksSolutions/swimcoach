@@ -186,7 +186,7 @@ here is stale, `git log` and the board are right.
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
 | swimcoach's host | Terry said "release your lease and let the host stop" to the architect on 2026-12-13; the keeper confirmed those words in that session's transcript and released the lease at 6:19pm Eastern. The last release stops the host. The next lease starts it again |
 | The architect | Its 2026-12-13 session ends with the host; start a fresh one as in "Starting the architect", archive the old session first (with Terry's OK), and raise the new one to Opus/high. Its handoff, `docs/handoff-architect.md`, was pushed that day |
-| The board | #0073 (nine half rows on the iPad, PR #79) is in Completed. #0072 (WebKit host-timing failures) is in Backlog. The iPad check for UX-219 and UX-220 waits until Terry has enough projects on the overview |
+| The board | #0073 (nine half rows on the iPad, PR #79) is in Completed. #0072 (WebKit host-timing failures) is in Backlog. On 2026-12-13 at 6:53pm Terry sent an iPad screenshot, after reopening the home-screen app, showing six Cards at the new, smaller size (UX-220); the 6:51pm one, before reopening, still showed the old size. Nine Cards on screen at once (UX-219) is not yet seen. The architect records this in the UX ledger |
 | Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
 | The board watcher | Re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
