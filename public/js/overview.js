@@ -14,7 +14,7 @@ const SLOT_GAP = 10;
 
 /**
  * The content minimum of one slot in px: 101.7 for a full slot, 83.5 for a half slot (UX-028; the
- * minimums are unchanged by the phone's 3/6 grid, UX-141, and by the tablet's 4/8 grid, UX-214).
+ * minimums are unchanged by the phone's 3/6 grid, UX-141, and by the tablet's 4/9 grid, UX-219).
  * @type {Readonly<{full: number, half: number}>}
  */
 const SLOT_MIN = Object.freeze({ full: 101.7, half: 83.5 });
@@ -372,10 +372,10 @@ export function fontsLoaded() {
 }
 
 /**
- * The slot grid (concept.md 3.2): 3/6 on the phone (UX-141), 4/8 on the tablet (UX-214). Up to three
- * slots (four on the tablet): that many equal slots, two Detail blurb lines. More: six (eight)
+ * The slot grid (concept.md 3.2): 3/6 on the phone (UX-141), 4/9 on the tablet (UX-219). Up to three
+ * slots (four on the tablet): that many equal slots, two Detail blurb lines. More: six (nine)
  * half-height slots, one blurb line. Slot height comes from the screen but never goes below the
- * content minimum, so more than six (eight) slots scroll. Runs synchronously after the page is
+ * content minimum, so more than six (nine) slots scroll. Runs synchronously after the page is
  * rendered, so nothing paints twice. Writes a style or class only when its value changes (UX-110).
  * @param {HTMLElement} page  the overview's `<section class="page">`
  * @returns {void}

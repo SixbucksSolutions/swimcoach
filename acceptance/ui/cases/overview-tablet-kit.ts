@@ -6,14 +6,14 @@ import { type CardInfo, cardsOf, probe } from "./overview-probe.ts";
 
 const GAP = 10;
 const FULL_SLOTS = 4;
-const HALF_SLOTS = 8;
+const HALF_SLOTS = 9;
 const HALF_SLOT_FLOOR = 83.5;
 /** The tablet's scale, device.js TABLET_SCALE, as the viewport meta writes it for the iPad Air. */
-const TABLET_SCALE = 820 / 689;
-/** The iPad Air's portrait width, 820 CSS px, over the scale: 689 x 991 CSS px. */
-const TABLET_WIDTH = 689;
+const TABLET_SCALE = 820 / 752;
+/** The iPad Air's portrait width, 820 CSS px, over the scale: 752 x 1082 CSS px. */
+const TABLET_WIDTH = 752;
 const TABLET_HEIGHT = 1180 / TABLET_SCALE;
-const TABLET_META = "width=689, initial-scale=1.190131, viewport-fit=cover";
+const TABLET_META = "width=752, initial-scale=1.090426, viewport-fit=cover";
 
 /** What the page's viewport and device mark read. */
 interface Viewport {
