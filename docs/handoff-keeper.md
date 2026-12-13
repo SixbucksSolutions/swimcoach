@@ -50,9 +50,12 @@ calls.
 
 - **The leases**, with the installed CLI, `%USERPROFILE%\.agentspace\bin\agentspace.exe`, run from
   the laptop (agentspace's D17 keeps its CA key here):
-  - **The architect's lease**, long-lived across turns, size `s` between turns (agentspace D127):
-    `agentspace.exe lease create --project swimcoach --size s`. Renew it before it expires with
-    `lease renew <id>`. Release it only on Terry's word.
+  - **The architect's lease**, size `s` between turns (agentspace D127):
+    `agentspace.exe lease create --project swimcoach --size s --wait`, then read its `state`.
+    agentspace's [using-agentspace.md](https://github.com/SixbucksSolutions/agentspace/blob/main/docs/using-agentspace.md)
+    governs leases and MUST be read before taking one: a lease with no proof of life for an hour
+    is released, and the project runs no operator or `aws` command. Renew it before it expires
+    with `lease renew <id>`. Release it on Terry's word.
   - **A turn's lease**, when the architect asks for one, made from the turn's plan (`--plan`, or
     `--board/--epic/--turn`), and released when the architect says the turn's work is merged.
   - **A lease ID, an alias, an account ID or a host address MUST NOT be printed**, in conversation
@@ -175,17 +178,17 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-12-01, 5:30pm Eastern, after the lease was released.** If a line
+**As of 2026-12-13, 6:19pm Eastern, after the lease was released.** If a line
 here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
-| Setup | Steps 0 to 6 done 2026-12-01: lease requested 10:52am Eastern, ready 11:36am; Terry signed the host in (Claude Code and gh) and added the app's SSH connection; repository cloned; architect started |
-| swimcoach's host | `agentspace-host-swimcoach`, signed in and cloned. Terry said "Release it" and the keeper released the lease at 5:24pm Eastern on 2026-12-01; the guard stops the host within about 25 minutes. Its disk is 20 GiB (41% used after `npm ci`; Playwright's size was never reported to agentspace's keeper). The next lease (`lease create --project swimcoach --size s`) starts it again |
-| The architect | Idle, session ended with the host; start a fresh one as in "Starting the architect" and raise it to Opus/high. Its handoff, `docs/handoff-architect.md`, is current as of v0.6 |
-| The board | Every card through #0070 completed by Terry on 2026-12-01 (v0.6 shipped: the iPad Air in portrait); #0071 (this record) open until pushed |
-| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). swimcoach's reporter, `scripts/report-milestones.ps1` (#0068), ran 2026-12-01 for v0.6 and v0.6-T01, both stopped; `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
-| The board watcher | Armed by the keeper after its first `/clear`; re-arm it in "Start here" after every `/clear` |
+| Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
+| swimcoach's host | Terry said "release your lease and let the host stop" to the architect on 2026-12-13; the keeper confirmed those words in that session's transcript and released the lease at 6:19pm Eastern. The last release stops the host. The next lease starts it again |
+| The architect | Its 2026-12-13 session ends with the host; start a fresh one as in "Starting the architect", archive the old session first (with Terry's OK), and raise the new one to Opus/high. Its handoff, `docs/handoff-architect.md`, was pushed that day |
+| The board | #0073 (nine half rows on the iPad, PR #79) is in Completed. #0072 (WebKit host-timing failures) is in Backlog. The iPad check for UX-219 and UX-220 waits until Terry has enough projects on the overview |
+| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
+| The board watcher | Re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`; nothing in flight |
 
