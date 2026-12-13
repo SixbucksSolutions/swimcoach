@@ -194,6 +194,10 @@ here is stale, `git log` and the board are right.
 
 ## Terry
 
+- **For the architect, to fold into [concept.md](concept.md): color is the product** (Terry,
+  2026-12-13, on the iPad at UX-220's scale): the text is "perfectly readable, but honestly the
+  color matters more than the text. The amount of signal from color alone is 85% of what I wanted
+  from this project".
 - **He is direct and quick**: a short answer such as "Yes" or "Start it" is a decision. Confirm an
   ambiguous one rather than guess.
 - **Ask one question at a time**, with a recommendation and the choices.
