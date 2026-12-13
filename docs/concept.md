@@ -222,8 +222,18 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   can still push the overview into half slots is finished milestones, which stay listed until their
   agent sends `stop`; if that happens, the fix is keeping done cards off the overview (section 8, item
   13), not a denser grid.
-- **On the iPad the grid is 4/8, and the page is the phone's design at 1.19** (Terry, 2026-12-01,
-  localswim #0069; UX-214 to UX-218). Terry's primary display is now his iPad Air 11 inch (M2) in
+- **On the iPad the grid is 4/9, and the page is the phone's design at 1.09** (Terry, 2026-12-13,
+  localswim #0073; UX-219 to UX-221, superseding the 4/8 grid at 1.19 below). Terry wanted to watch
+  more work in parallel. A 13 inch iPad Air would have added one half row at the same size for $799,
+  and two columns there did not feel like good UX to him; shrinking the scale on the 11 inch gives the
+  same extra row for free. Shown a render of the tightest overview (below) at 1.09 with nine half
+  slots beside 1.19 with eight, he chose "Yes, ship 1.09": 1.09 is the largest scale to two decimals at
+  which nine fit with at least 4 px to spare (4.5 px measured). The Air now lays the page out at
+  752 × 1082 CSS px (about 1082 × 752 turned sideways), and everything is about 8% smaller than at
+  1.19. Every other rule of the 1.19 decision that follows holds unchanged.
+- **On the iPad the grid was 4/8, and the page the phone's design at 1.19** (Terry, 2026-12-01,
+  localswim #0069; UX-214 to UX-218; the scale, the half-slot count and the sizes superseded by the
+  entry above). Terry's primary display is now his iPad Air 11 inch (M2) in
   portrait, 820 × 1180 CSS px, opened from the home screen; the iPhone 16 Pro stays supported. He chose
   portrait, and on the grid: "6 cards is readable, I think 8 would work". The overview there has four
   equal slots, or eight half-height slots once there are five or more things to show; more than eight
@@ -657,8 +667,8 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
    agent reports prove flaky. It could not replace the agents, because the time block and the
    worker-chat context are not on the board.
 5. **Per-ticket detail.** The API accepts `cards`, but the current page no longer lists tickets anywhere.
-6. **Tablet layout.** Decided 2026-12-01 (localswim #0069): on the iPad the page is the phone's design
-   at 1.19 with a 4/8 grid, in portrait; see section 3.2. A laptop browser still centers a phone-width
+6. **Tablet layout.** Decided 2026-12-01 (localswim #0069), and changed 2026-12-13 (#0073): on the iPad
+   the page is the phone's design at 1.09 with a 4/9 grid, in portrait; see section 3.2. A laptop browser still centers a phone-width
    column. An earlier two-column layout was dropped.
 7. **Screen staying awake.** Not handled; Terry would set auto-lock himself. The Wake Lock API needs
    HTTPS.

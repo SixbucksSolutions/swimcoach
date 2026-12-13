@@ -148,7 +148,7 @@ function reveal() {
 }
 
 function start() {
-  // First, so the scaled viewport and the tablet's grid are in place before the first render (UX-215).
+  // First, so the scaled viewport and the tablet's grid are in place before the first render (UX-220).
   const tablet = markTablet(globalThis, document);
   listen();
   paintBell();

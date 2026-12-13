@@ -19,7 +19,7 @@ import {
   viewportOf,
 } from "./overview-tablet-kit.ts";
 
-/** A full slot is a quarter of the area less its gaps; a half slot an eighth. */
+/** A full slot is a quarter of the area less its gaps; a half slot a ninth. */
 function slotOf(a: Area, rows: number): number {
   return (a.bottom - a.top - (rows - 1) * GAP) / rows;
 }
@@ -38,7 +38,7 @@ async function expectFull(ctx: UiContext, n: number): Promise<void> {
   }
 }
 
-/** Five to eight slots on the iPad: half, each an eighth of the area, and all on one screen. */
+/** Five to nine slots on the iPad: half, each a ninth of the area, and all on one screen. */
 async function expectHalf(ctx: UiContext, n: number): Promise<void> {
   const cards = await show(ctx, quiet(n));
   const area = await areaOf(ctx.page);
@@ -46,14 +46,14 @@ async function expectHalf(ctx: UiContext, n: number): Promise<void> {
   const heights = cards.map((c) => c.box.h);
   // At a fractional scale the browser snaps each slot to device pixels, so heights differ by a hair.
   assert.ok(Math.max(...heights) - Math.min(...heights) <= 0.5, "Every slot is as tall.");
-  near(at(cards, 0).box.h, slotOf(area, HALF_SLOTS), 0.6, `${n} slots: a half slot is an eighth`);
+  near(at(cards, 0).box.h, slotOf(area, HALF_SLOTS), 0.6, `${n} slots: a half slot is a ninth`);
   assert.ok(area.scrollHeight <= area.clientHeight + 1, `${n} half slots fit without scrolling.`);
 }
 
 const scaleCases: UiCase[] = [
   {
-    ids: ["UX-215", "UX-216"],
-    title: "On the iPad the page lays out at 689 x 991 CSS px and shows at about 1.19",
+    ids: ["UX-220", "UX-216"],
+    title: "On the iPad the page lays out at 752 x 1082 CSS px and shows at about 1.09",
     device: "ipad",
     async run(ctx) {
       await openWith(ctx, ctx.example("afternoon"));
@@ -107,46 +107,46 @@ const scaleCases: UiCase[] = [
 
 const gridCases: UiCase[] = [
   {
-    ids: ["UX-214"],
+    ids: ["UX-219"],
     title:
-      "The iPad's 4/8 grid: one to four slots are full, each a quarter of the area; five to eight are half and fit",
+      "The iPad's 4/9 grid: one to four slots are full, each a quarter of the area; five to nine are half and fit",
     device: "ipad",
     async run(ctx) {
       for (const n of [1, 2, 3, 4]) {
         // biome-ignore lint/performance/noAwaitInLoops: each count opens its own board in turn
         await expectFull(ctx, n);
       }
-      for (const n of [5, 6, 7, 8]) {
+      for (const n of [5, 6, 7, 8, 9]) {
         // biome-ignore lint/performance/noAwaitInLoops: each count opens its own board in turn
         await expectHalf(ctx, n);
       }
     },
   },
   {
-    ids: ["UX-214"],
-    title: "On the iPad more than eight slots scroll; a slot never shrinks below its content",
+    ids: ["UX-219"],
+    title: "On the iPad more than nine slots scroll; a slot never shrinks below its content",
     device: "ipad",
     async run(ctx) {
-      const nine = await show(ctx, quiet(9));
+      const ten = await show(ctx, quiet(HALF_SLOTS + 1));
       const area = await areaOf(ctx.page);
       assert.equal(area.overflowY, "auto");
-      assert.ok(area.scrollHeight > area.clientHeight, "Nine slots scroll.");
-      assert.ok(at(nine, 0).box.h >= HALF_SLOT_FLOOR - 0.1, "A slot never shrinks below 83.5.");
+      assert.ok(area.scrollHeight > area.clientHeight, "Ten slots scroll.");
+      assert.ok(at(ten, 0).box.h >= HALF_SLOT_FLOOR - 0.1, "A slot never shrinks below 83.5.");
     },
   },
   {
-    ids: ["UX-123", "UX-214"],
+    ids: ["UX-123", "UX-219"],
     title:
-      "On the iPad with eight half slots the dots sit fully inside the screen, above the home-bar inset",
+      "On the iPad with nine half slots the dots sit fully inside the screen, above the home-bar inset",
     device: "ipad",
     async run(ctx) {
-      const cards = await show(ctx, quiet(8));
-      assert.equal(cards.length, 8);
+      const cards = await show(ctx, quiet(HALF_SLOTS));
+      assert.equal(cards.length, HALF_SLOTS);
       const v = await viewportOf(ctx);
       assert.equal(v.half, true);
       const dots = await boxOf(ctx.page, "#dots");
       const dot = await boxOf(ctx.page, "#dots button i");
-      assert.ok(dots.y >= at(cards, 7).box.b, "The dots sit below the eighth slot.");
+      assert.ok(dots.y >= at(cards, HALF_SLOTS - 1).box.b, "The dots sit below the ninth slot.");
       assert.ok(
         dots.b <= v.height + 0.5,
         `The dots' row ends on screen: ${dots.b} of ${v.height}.`,

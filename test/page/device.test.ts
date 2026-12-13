@@ -8,7 +8,7 @@ import {
   tabletViewport,
 } from "../../public/js/device.js";
 
-// Which device the page is on (public/js/device.js; localswim #0069; UX-215, UX-216), against a
+// Which device the page is on (public/js/device.js; localswim #0069, #0073; UX-220, UX-216), against a
 // stand-in window and document. Whether a real iPad honors the viewport is the browser suite's and
 // Terry's check.
 
@@ -69,36 +69,36 @@ describe("the page tells a tablet from a phone and a laptop (UX-216)", () => {
   });
 });
 
-describe("on a tablet the page lays itself out at the screen's shorter side over 1.19 (UX-215)", () => {
-  it("lays the iPad Air out at 689 CSS px at about 1.19, keeping viewport-fit=cover", () => {
+describe("on a tablet the page lays itself out at the screen's shorter side over 1.09 (UX-220)", () => {
+  it("lays the iPad Air out at 752 CSS px at about 1.09, keeping viewport-fit=cover", () => {
     expect(tabletViewport({ width: 820, height: 1180 })).toBe(
-      "width=689, initial-scale=1.190131, viewport-fit=cover",
+      "width=752, initial-scale=1.090426, viewport-fit=cover",
     );
   });
 
   it("keeps the same width turned sideways", () => {
     expect(tabletViewport({ width: 1180, height: 820 })).toBe(
-      "width=689, initial-scale=1.190131, viewport-fit=cover",
+      "width=752, initial-scale=1.090426, viewport-fit=cover",
     );
   });
 
   it("fills the width exactly whatever the side", () => {
-    // 1032 / 1.19 = 867.2, which rounds to 867, shown at 1032 / 867; 834 / 1.19 = 700.8, so 701.
+    // 1032 / 1.09 = 946.8, which rounds to 947, shown at 1032 / 947; 834 / 1.09 = 765.1, so 765.
     expect(tabletViewport({ width: 1032, height: 1376 })).toBe(
-      "width=867, initial-scale=1.190311, viewport-fit=cover",
+      "width=947, initial-scale=1.089757, viewport-fit=cover",
     );
     expect(tabletViewport({ width: 834, height: 1210 })).toBe(
-      "width=701, initial-scale=1.189729, viewport-fit=cover",
+      "width=765, initial-scale=1.090196, viewport-fit=cover",
     );
   });
 });
 
-describe("the page marks a tablet once, at start-up (UX-215, UX-216)", () => {
+describe("the page marks a tablet once, at start-up (UX-220, UX-216)", () => {
   it("marks the iPad and rewrites its viewport meta", () => {
     const { doc, classes, meta } = fakeDocument();
     expect(markTablet(fakeWindow(true, 820, 1180), doc as unknown as Document)).toBe(true);
     expect([...classes]).toEqual([TABLET_CLASS]);
-    expect(meta.content).toBe("width=689, initial-scale=1.190131, viewport-fit=cover");
+    expect(meta.content).toBe("width=752, initial-scale=1.090426, viewport-fit=cover");
   });
 
   it("leaves the phone and the laptop unmarked, with the phone's viewport", () => {
@@ -111,7 +111,7 @@ describe("the page marks a tablet once, at start-up (UX-215, UX-216)", () => {
   });
 });
 
-describe("the overview's grid follows the mark: 4/8 on a tablet, 3/6 on the phone (UX-214)", () => {
+describe("the overview's grid follows the mark: 4/9 on a tablet, 3/6 on the phone (UX-219)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -121,12 +121,12 @@ describe("the overview's grid follows the mark: 4/8 on a tablet, 3/6 on the phon
     expect(slotGrid()).toEqual({ full: 3, half: 6 });
   });
 
-  it("is 3/6 on an unmarked page and 4/8 on a marked one", () => {
+  it("is 3/6 on an unmarked page and 4/9 on a marked one", () => {
     const { doc } = fakeDocument();
     vi.stubGlobal("document", doc);
     expect(slotGrid()).toEqual({ full: 3, half: 6 });
     markTablet(fakeWindow(true, 820, 1180), doc as unknown as Document);
     expect(onTablet()).toBe(true);
-    expect(slotGrid()).toEqual({ full: 4, half: 8 });
+    expect(slotGrid()).toEqual({ full: 4, half: 9 });
   });
 });
