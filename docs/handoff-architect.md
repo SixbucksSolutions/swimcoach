@@ -108,21 +108,21 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Where it stands
 
-**As of 2026-12-01, 2:30pm Eastern, the end of v0.6 (epic #0067, the iPad as primary display).**
-If a line here is stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are
-right. Terry then had the keeper stop this host ("land all work and stop the EC2").
+**As of 2026-12-13, 6:05pm Eastern.** Terry had the keeper resume work and start the architect on
+2026-12-13; the lease is size `s` and expires 2026-12-14. If a line here is stale, `git log`, the board
+and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
-| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. Since v0.6 the primary viewer is Terry's iPad Air 11 inch (M2) in portrait, home-screen app: a 4/8 slot grid at scale 1.19, no wake-lock cap (UX-214 to UX-218); the iPhone 16 Pro is unchanged |
-| v0.6 | Done: #0068 (the milestone reporter, PR #76) and #0069 (the iPad page, PR #77) completed by Terry; #0070 (his iPad checks in the ledger, PR #78) in Ready for review. Epic #0067 in Ready for review, moved by Bot once every story was in Ready for review or Completed |
-| The board | Every card through #0069 completed by Terry, except epic #0067; #0067 and #0070 in Ready for review; Backlog holds his #0021 to #0031 and #0041 |
-| The UX ledger | 218 rows, 60 superseded; UX-214 to UX-217 checked on Terry's iPad 2026-12-01; UX-218 (landscape) checked in the browser suite only |
-| Milestones | The keeper sent `stop` for v0.6-T01. Bot moved epic #0067 to Ready for review under Terry's epic rule (AGENTS.md, "An epic card"), which ends v0.6; `scripts/milestones.json` is empty, so the keeper sends `stop` for v0.6 |
+| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. The primary viewer is Terry's iPad Air 11 inch (M2) in portrait, home-screen app: since #0073 (PR #79, 2026-12-13) a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221, superseding UX-214, UX-215 and UX-218), no wake-lock cap (UX-217); the iPhone 16 Pro is unchanged |
+| #0073 | Nine half rows on the iPad at 1.09: Terry chose it over a 13 inch iPad Air ($799 for the same one extra row; two columns did not feel like good UX to him). Merged as `c531a19`, deployed as Worker version `f933fd99`, in Ready for review; UX-219 and UX-220 are not yet checked on his iPad. It ran as a lone card, not as a release or turn milestone |
+| The board | Every card through #0071 completed by Terry; #0073 in Ready for review; Backlog holds his #0021 to #0031 and #0041, and #0072 |
+| The UX ledger | 221 rows, 63 superseded |
+| Milestones | `scripts/milestones.json` is empty; nothing is being reported |
 | In flight | Nothing |
-| Known gap | Four existing WebKit browser cases fail on this host even on `main`, apparently timing; they predate v0.6 and are not yet carded |
+| Known gap | Card #0072 (Backlog, Terry's call 2026-12-13): five WebKit browser cases fail on this host on `main` and on #0073's branch alike, all phone motion timing (UX-184/185, UX-072/076, UX-103 to 106/147, UX-109/110, UX-179); the iPad cases pass |
 | Still open from before | The fake-data motion test (RESUME, "Next") |
-| The host | Running the architect at Opus 5.5/high since 2026-12-01. `npm ci` and `npm run check` pass; `gh` is signed in; `uv` is installed; Playwright's Chromium and WebKit are installed, with their system libraries. Root disk 19 GiB, 41% used after `npm ci`; 2 vCPU, 7.5 GiB |
+| The host | Architect at Opus 5.5/high. `npm ci` and `npm run check` pass; `gh` is signed in; `uv` is installed; Playwright's Chromium and WebKit are installed, with their system libraries. Root disk 19 GiB, 55% used; 2 vCPU, 7.5 GiB. Agentspace releases a lease after an hour with no proof of life (agentspace `docs/using-agentspace.md`, "Proof of life"); a working session is proof |
 | The board from the host | `scripts/localswim.sh` answers. `card list` returns only its first 50 cards and refused the `--cursor` it returned (HTTP 400); `board get --view lanes <board>` returns every card with its lane, and is the one to use |
 | The keeper | Not listed by `ListAgents` from the host (Remote Control off); reachable by its session id, which the architect's start prompt gives |
 
