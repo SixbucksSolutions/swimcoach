@@ -30,9 +30,10 @@ load-bearing.
   **Superseded for the rows from UX-214 on (Terry, 2026-12-01, localswim #0069):** the primary viewer is
   Terry's iPad Air 11 inch (M2) in portrait, 820 x 1180 CSS px (1640 x 2360 px at 2x), iPadOS, Chrome
   (WebKit underneath), opened from the home screen as a web app; the page lays itself out there at 752 x
-  1082 CSS px and the browser shows it at about 1.09 (UX-220, superseding UX-215's 689 x 991 at 1.19). The iPhone 16 Pro at 402 x 874 stays
-  supported, and every earlier row's check keeps running at that size. A check of a tablet row MUST run
-  at 820 x 1180, device scale 2, mobile and touch on, unless the row names another device. UX-141,
+  1082 CSS px and the browser shows it at about 1.09 (UX-220, superseding UX-215's 689 x 991 at
+  1.19). The iPhone 16 Pro at 402 x 874 stays supported, and every earlier row's check keeps
+  running at that size. A check of a tablet row MUST run at 820 x 1180, device scale 2, mobile and
+  touch on, unless the row names another device. UX-141,
   UX-142 and UX-144 (the 3/6 grid, scrolling past six slots, and the measured Card display area)
   describe the phone; the tablet's grid is UX-219.
 - Screen-part names follow concept.md section 2 exactly: Status line, Health box, Card display area, Card,

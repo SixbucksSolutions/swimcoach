@@ -667,9 +667,9 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
    agent reports prove flaky. It could not replace the agents, because the time block and the
    worker-chat context are not on the board.
 5. **Per-ticket detail.** The API accepts `cards`, but the current page no longer lists tickets anywhere.
-6. **Tablet layout.** Decided 2026-12-01 (localswim #0069), and changed 2026-12-13 (#0073): on the iPad
-   the page is the phone's design at 1.09 with a 4/9 grid, in portrait; see section 3.2. A laptop browser still centers a phone-width
-   column. An earlier two-column layout was dropped.
+6. **Tablet layout.** Decided 2026-12-01 (localswim #0069), and changed 2026-12-13 (#0073): on
+   the iPad the page is the phone's design at 1.09 with a 4/9 grid, in portrait; see section 3.2.
+   A laptop browser still centers a phone-width column. An earlier two-column layout was dropped.
 7. **Screen staying awake.** Not handled; Terry would set auto-lock himself. The Wake Lock API needs
    HTTPS.
 8. **Stack for the MVP: decided 2026-11-13, see section 14.** On localswim's languages: there are two
