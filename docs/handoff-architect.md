@@ -115,8 +115,8 @@ and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. The primary viewer is Terry's iPad Air 11 inch (M2) in portrait, home-screen app: since #0073 (PR #79, 2026-12-13) a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221, superseding UX-214, UX-215 and UX-218), no wake-lock cap (UX-217); the iPhone 16 Pro is unchanged |
-| #0073 | Nine half rows on the iPad at 1.09: Terry chose it over a 13 inch iPad Air ($799 for the same one extra row; two columns did not feel like good UX to him). Merged as `c531a19`, deployed as Worker version `f933fd99`, in Ready for review; UX-219 and UX-220 are not yet checked on his iPad. It ran as a lone card, not as a release or turn milestone |
-| The board | Every card through #0071 completed by Terry; #0073 in Ready for review; Backlog holds his #0021 to #0031 and #0041, and #0072 |
+| #0073 | Nine half rows on the iPad at 1.09: Terry chose it over a 13 inch iPad Air ($799 for the same one extra row; two columns did not feel like good UX to him). Merged as `c531a19`, deployed as Worker version `f933fd99`, and completed by Terry 2026-12-13 ("Reviewed & approved"). It ran as a lone card, not as a release or turn milestone |
+| The board | Every card through #0071, and #0073, completed by Terry; Backlog holds his #0021 to #0031 and #0041, and #0072 |
 | The UX ledger | 221 rows, 63 superseded |
 | Milestones | `scripts/milestones.json` is empty; nothing is being reported |
 | In flight | Nothing |
