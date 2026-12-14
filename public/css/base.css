@@ -166,6 +166,11 @@ header h1 .word span {
   border-color: var(--text);
 }
 
+/* Alerts on, sound still waiting for the first tap: the on bell at half strength (UX-224). */
+#snd.on.wait {
+  opacity: 0.5;
+}
+
 /* Status line, right to left: bell and health box, 8px apart (header gap). No clock: the phone's own
    status bar shows the time (UX-208). margin-left:auto on the health box pushes the pair right and
    leaves the mark and wordmark alone on the left (UX-192). */

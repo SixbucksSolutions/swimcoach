@@ -1,13 +1,15 @@
 // @ts-check
-// Alerts (concept.md 3.1; UX-126 to UX-130, UX-191): the bell, and a two-tone chime when a new ask arrives
-// with alerts on. Sound needs the bell tap first (UX-129). WebKit has no vibration API (UX-128).
+// Alerts (concept.md 3.1; UX-126 to UX-130, UX-191, UX-222 to UX-224): the bell, and a two-tone chime
+// when a new ask arrives with alerts on. Alerts start on (UX-222). The browser allows sound only after
+// a tap, so the first tap anywhere unlocks it (UX-223) and the bell is dimmed until then (UX-224).
+// WebKit has no vibration API (UX-128).
 
 import { ui } from "./dom.js";
 import { BELL } from "./format.js";
 
 /** @import { View } from "./view.js" */
 
-let soundOn = false;
+let soundOn = true;
 /** @type {AudioContext|null} */
 let audio = null;
 /** @type {Set<string>|null} */
@@ -33,6 +35,11 @@ function note(ctx, delay, hz) {
   osc.stop(at + 0.22);
 }
 
+/** Whether the browser will play a chime now: a tap has unlocked the audio system and it is running. */
+function live() {
+  return audio !== null && audio.state === "running";
+}
+
 function chime() {
   if (!soundOn || audio === null) {
     return;
@@ -45,36 +52,83 @@ function chime() {
   }
 }
 
-/** Draws the bell: slashed while alerts are off, inverted and bold while on (UX-191). */
+/**
+ * Asks the browser for sound, from inside a tap or a key press (UX-223). Does nothing while alerts
+ * are off or sound is already live. The audio system can also stop later (iOS interrupts it when the
+ * app leaves the screen), so every tap asks again, and every change of its state redraws the bell.
+ */
+export function unlockSound() {
+  if (!soundOn || live()) {
+    return;
+  }
+  if (audio === null) {
+    // Older Safari only has the prefixed constructor.
+    const Ctor = globalThis.AudioContext ?? Reflect.get(globalThis, "webkitAudioContext");
+    if (typeof Ctor !== "function") {
+      return;
+    }
+    audio = new Ctor();
+    audio.onstatechange = paintBell;
+  }
+  audio.resume().then(paintBell, reportError);
+}
+
+/**
+ * Draws the bell: slashed while alerts are off, inverted and bold while on (UX-191), and dimmed
+ * while on with sound still waiting for a tap (UX-224). Writes only what changed.
+ */
 export function paintBell() {
   const snd = ui("#snd");
-  snd.innerHTML = BELL(soundOn);
-  snd.classList.toggle("on", soundOn);
+  const waiting = soundOn && !live();
   let label = "Alerts off";
-  if (soundOn) {
+  if (waiting) {
+    label = "Alerts on, tap anywhere for sound";
+  } else if (soundOn) {
     label = "Alerts on";
   }
+  if (snd.getAttribute("aria-label") === label && snd.firstChild !== null) {
+    return;
+  }
+  snd.innerHTML = BELL(soundOn);
+  snd.classList.toggle("on", soundOn);
+  snd.classList.toggle("wait", waiting);
   snd.setAttribute("aria-label", label);
 }
 
-/** The bell's tap: turns alerts on or off, and chimes once when turned on. */
-export function onBell() {
-  soundOn = !soundOn;
-  if (soundOn) {
-    // Sound needs this tap first (UX-129). Older Safari only has the prefixed constructor.
-    const Ctor = globalThis.AudioContext ?? Reflect.get(globalThis, "webkitAudioContext");
-    audio ??= new Ctor();
-    audio.resume().catch(reportError);
+/**
+ * A tap or a key press anywhere but the bell: asks for sound (UX-223). The bell's own tap is left
+ * to onBell, which has to know whether the bell was dimmed when the tap landed.
+ * @param {Event} event
+ */
+export function onGesture(event) {
+  // A scripted event is not a tap: the browser would refuse it sound anyway.
+  if (!event.isTrusted) {
+    return;
   }
+  if (event.target instanceof Element && event.target.closest("#snd") !== null) {
+    return;
+  }
+  unlockSound();
+}
+
+/**
+ * The bell's tap. On a dimmed bell it brings sound to life and alerts stay on (UX-224); otherwise it
+ * turns alerts on or off. It chimes once whenever it leaves alerts on.
+ */
+export function onBell() {
+  if (!(soundOn && !live())) {
+    soundOn = !soundOn;
+  }
+  unlockSound();
   paintBell();
   chime();
 }
 
 /**
  * Chimes when a new ask arrives with alerts on (UX-126, UX-130). The caller then jumps to the
- * overview (UX-127).
+ * overview (UX-127), which it does even while sound still waits for a tap (UX-223).
  * @param {View} view
- * @returns {boolean}   whether it chimed
+ * @returns {boolean}   whether it alerted
  */
 export function alertOnNewAsk(view) {
   const needs = needKeys(view);

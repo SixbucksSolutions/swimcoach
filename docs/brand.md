@@ -91,7 +91,7 @@ logo's grays are the same grays.
 | `--stack-2` | `#5A6573` | Lane shades; the mark's back board |
 | `--faint` | `#5f7082` | Axis labels, footers (3.78:1, deliberately quiet) |
 | `--dim` | `#93a3b3` | Secondary text; done (7.44:1 on `--bg`) |
-| `--text` | `#e8eef4` | Primary text (16.44:1); the bell's disc when alerts are on, inverting the off bell (UX-191) |
+| `--text` | `#e8eef4` | Primary text (16.44:1); the bell's disc when alerts are on, inverting the off bell (UX-191); the whole bell at half strength while sound waits for a tap (UX-224) |
 
 ### Status colors (settled in part)
 
