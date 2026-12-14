@@ -338,24 +338,38 @@ every push to `main`: all 153 cases, in the suite's full order, against the chec
 Before the suite it installs WebKit and its system libraries (`npx --prefix acceptance playwright
 install --with-deps webkit`) and restores two caches: Playwright's browser download, keyed on
 `acceptance/package-lock.json`, and `~/.cache/mesa_shader_cache`, keyed on the runner image and the
-same lock file, with an older image's cache as a fallback. The job prints the Mesa cache's size before
-and after the suite, so a run's log shows whether it started warm. No case, no bound and nothing in
-`public/` changed.
+same lock file, falling back to the newest Mesa cache of any image. The job prints the Mesa cache's
+size on disk before and after the suite, so a run's log shows whether it started warm, and a warm run
+whose size does not grow shows the cache already held what the suite compiled. No case, no bound and
+nothing in `public/` changed.
 
 **A cold run passes.** The first run, 49410176574 on 2026-12-14 from 5:35pm to 5:40pm Eastern, had
-neither cache: a fresh GitHub-hosted `ubuntu-latest` runner (image `ubuntu26` 20261129.15.1, x86-64),
-with Mesa's cache absent before the suite. It passed 153 of 153, UX-183 and UX-184 included, as the
-full-order runs of [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty) did. The suite took
-214 s, the WebKit install 45 s, and the whole `check` job 5 min 26 s, against 35 to 49 s for the
-five `check` jobs on `main` before it. The Mesa cache it saved was 3,216 KiB.
+neither cache: a fresh GitHub-hosted `ubuntu-latest` runner (image `ubuntu-26.04`, version
+20261129.15.1, x86-64), with no Mesa cache before the suite. It passed 153 of 153, UX-183 and UX-184
+included, as the full-order runs of [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)
+did. The suite took 214 s, the WebKit install 45 s, and the whole `check` job 5 min 26 s, against 35
+to 49 s for the five `check` jobs on `main` before it. The Mesa cache was 3,216 KiB on disk after the
+suite.
 
-**Repeated runs.** The runs on the pull request's code head, counted per case, are in PR #88's
-description, with which runs started with a warm Mesa cache.
+<!-- REPEATED RUNS -->
+
+**What the longer `check` changes.** `deploy` needs `check`, so a push to `main`, a docs push
+included, now deploys about 5 minutes after it lands rather than about 45 s. A browser case that
+fails on a push to `main` fails `check`, and that commit does not deploy: production stays on the
+commit before until the job is re-run or another push passes. On a pull request, a newer push now
+cancels the older run; on `main` a newer push still waits, so a deploy never stops half way. The
+install runs `apt-get` for WebKit's system libraries on every job, so an Ubuntu mirror that fails
+fails `check`, as a failed `npm ci` does.
+
+**How the Mesa cache ages.** A cache that a pull request saves is scoped to that pull request; the
+first push to `main` after this one merges runs cold, as 49410176574 did, and saves the cache every
+later pull request restores. A key that hits exactly is never saved again, so shaders that a later
+change to `public/` first compiles are not kept until the runner image or the lock file changes the
+key.
 
 **Not established:** whether the Mesa cache by itself, without the suite's order, keeps UX-183 on
-time on a fresh runner: every CI run here ran the full order, and every run after the first restored
-a warm cache, so neither safeguard was tested alone. Caches a pull request saves are scoped to it;
-a pull request's first run restores what `main` saved, or runs cold as above.
+time on a fresh runner, or whether the order by itself is enough in every run: every CI run here ran
+the full order, so neither safeguard was tested alone in CI.
 
 ## What was not done
 

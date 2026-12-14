@@ -8,17 +8,18 @@ on:
 permissions:
   contents: read
 
-# One deploy at a time. A newer push waits behind the running one instead of
-# cancelling it, so a deploy never stops half way.
+# One deploy at a time. On main, a newer push waits behind the running one instead of
+# cancelling it, so a deploy never stops half way. On a pull request, which never deploys, a newer
+# push cancels the older run: check takes about 5 minutes since it runs the browser suite.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    # The browser suite's cases time out at 2 minutes each (acceptance/ui/run.ts); a job past this
-    # has hung, and fails instead of holding the runner for GitHub's default 6 hours.
+    # A whole run, browser suite included, takes about 5 minutes; a job past 30 has hung, and fails
+    # instead of holding the runner for GitHub's default 6 hours.
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
