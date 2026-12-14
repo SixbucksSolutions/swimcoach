@@ -50,8 +50,10 @@ jobs:
             mesa-${{ runner.os }}-${{ runner.arch }}-
       - name: Install WebKit and its system libraries
         run: npx --prefix acceptance playwright install --with-deps webkit
-      - name: Report Mesa's shader cache before the suite
-        run: du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
+      - name: Report the runner's CPU and Mesa's shader cache before the suite
+        run: |
+          lscpu | grep -E '^Model name' || echo "CPU model not reported"
+          du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
       - name: Run the browser suite
         run: node acceptance/ui/run.ts --local public
       - name: Report Mesa's shader cache after the suite
