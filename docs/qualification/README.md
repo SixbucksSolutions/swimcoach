@@ -17,6 +17,10 @@ rows, is recorded in section 1 and its fix is pending.
 Terry accepted the MVP, keeping every live ledger row ("Accept, all rows Yes"; section 6, item 3). The
 paragraph above is kept as written at the time.
 
+**Later record:** [`webkit-host-failures.md`](webkit-host-failures.md) (localswim #0081, 2026-12-14)
+names each WebKit browser case that fails on the agentspace host or a GitHub runner, with its rate,
+proven cause and recommended fix.
+
 ## 1. What was qualified
 
 | Item | Value | Source |
