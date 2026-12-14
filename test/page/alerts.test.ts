@@ -183,15 +183,18 @@ describe("the bell's own tap (UX-224)", () => {
   });
 
   it("a bell that dims again after going live gets a fresh first tap: on, not off", async () => {
+    stage.resumes = "later";
     const alerts = await load();
     alerts.paintBell();
     alerts.onBell();
-    await Promise.resolve();
+    grant(stage.made[0]);
     expect(bell().getAttribute("aria-label")).toBe("Alerts on");
+    stage.clock += BELL_WAIT_MS;
     interrupt(stage.made[0]);
     expect(bell().classList.contains("wait")).toBe(true);
     alerts.onBell();
-    await Promise.resolve();
+    expect(bell().getAttribute("aria-label")).toBe("Alerts on, tap anywhere for sound");
+    grant(stage.made[0]);
     expect(bell().getAttribute("aria-label")).toBe("Alerts on");
   });
 });
