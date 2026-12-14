@@ -264,6 +264,17 @@ const alertCases: UiCase[] = [
     },
   },
   {
+    ids: ["UX-223"],
+    title: "A key press unlocks sound as a tap does",
+    async run(ctx) {
+      await ctx.page.addInitScript(AUDIO_SPY);
+      await openWith(ctx, calm(ctx));
+      await ctx.page.keyboard.press("Shift");
+      assert.equal((await heard(ctx)).contexts, 1, "The key press makes the audio context.");
+      assert.equal((await bellOf(ctx)).label, "Alerts on");
+    },
+  },
+  {
     ids: ["UX-224"],
     title: "A first tap anywhere else also brings the dimmed bell to full strength",
     async run(ctx) {

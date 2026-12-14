@@ -12,6 +12,8 @@ import { BELL } from "./format.js";
 let soundOn = true;
 /** @type {AudioContext|null} */
 let audio = null;
+/** Whether the bell's last tap was spent asking for sound on a dimmed bell (UX-224). */
+let bellAsked = false;
 /** @type {Set<string>|null} */
 let knownNeeds = null;
 
@@ -113,12 +115,16 @@ export function onGesture(event) {
 
 /**
  * The bell's tap. On a dimmed bell it brings sound to life and alerts stay on (UX-224); otherwise it
- * turns alerts on or off. It chimes once whenever it leaves alerts on.
+ * turns alerts on or off. A bell that is still dimmed after one such tap (no audio system, or iOS
+ * holding it during a call) turns off on the next, so off is always within reach. It chimes once
+ * whenever it leaves alerts on.
  */
 export function onBell() {
-  if (!(soundOn && !live())) {
+  const wake = soundOn && !live() && !bellAsked;
+  if (!wake) {
     soundOn = !soundOn;
   }
+  bellAsked = wake;
   unlockSound();
   paintBell();
   chime();

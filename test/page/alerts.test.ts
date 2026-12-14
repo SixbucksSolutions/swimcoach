@@ -19,6 +19,17 @@ interface Fake {
 /** Every audio system the page has made, and how many tones it has started. */
 let made: Fake[] = [];
 let tones = 0;
+/** Whether resume() brings sound to life: at once, later as on a real iPad, or never. */
+let resumes: "now" | "later" | "never" = "now";
+
+/** The browser granting sound some time after the tap, with its statechange event. */
+function grant(fake: Fake | undefined): void {
+  if (fake === undefined) {
+    throw new Error("No audio system was made.");
+  }
+  fake.state = "running";
+  fake.onstatechange?.();
+}
 
 function nothing(): void {
   // A stand-in for the audio calls whose effect these tests do not read.
@@ -47,6 +58,10 @@ function FakeAudio(): Fake {
     destination: {},
     onstatechange: null,
     resume: () => {
+      if (resumes !== "now") {
+        // A browser holds the promise until it allows sound.
+        return new Promise<void>(nothing);
+      }
       fake.state = "running";
       return Promise.resolve();
     },
@@ -98,6 +113,7 @@ function tapOn(target: Element, alerts: Alerts, isTrusted = true): void {
 beforeEach(() => {
   made = [];
   tones = 0;
+  resumes = "now";
   vi.stubGlobal("AudioContext", FakeAudio);
   vi.stubGlobal("reportError", vi.fn());
   document.body.innerHTML = '<button id="snd" type="button" aria-label="Alerts off"></button>';
@@ -215,6 +231,42 @@ describe("the bell's own tap (UX-224)", () => {
     expect(bell().classList.contains("wait")).toBe(false);
     expect(bell().getAttribute("aria-label")).toBe("Alerts on");
     expect(tones).toBe(2);
+    alerts.onBell();
+    expect(bell().getAttribute("aria-label")).toBe("Alerts off");
+  });
+
+  it("the dimmed bell comes to full only when the browser grants sound, as on a real iPad", async () => {
+    resumes = "later";
+    const alerts = await load();
+    alerts.paintBell();
+    alerts.onBell();
+    expect(bell().classList.contains("wait")).toBe(true);
+    expect(bell().getAttribute("aria-label")).toBe("Alerts on, tap anywhere for sound");
+    grant(made[0]);
+    expect(bell().classList.contains("wait")).toBe(false);
+    expect(bell().getAttribute("aria-label")).toBe("Alerts on");
+    alerts.onBell();
+    expect(bell().getAttribute("aria-label")).toBe("Alerts off");
+  });
+
+  it("a bell still dimmed after its tap turns off on the next, so off is always within reach", async () => {
+    resumes = "never";
+    const alerts = await load();
+    alerts.paintBell();
+    alerts.onBell();
+    expect(bell().getAttribute("aria-label")).toBe("Alerts on, tap anywhere for sound");
+    alerts.onBell();
+    expect(bell().getAttribute("aria-label")).toBe("Alerts off");
+    alerts.onBell();
+    expect(bell().classList.contains("on")).toBe(true);
+  });
+
+  it("with no audio system at all, the second bell tap still turns alerts off", async () => {
+    vi.stubGlobal("AudioContext", undefined);
+    const alerts = await load();
+    alerts.paintBell();
+    alerts.onBell();
+    expect(bell().classList.contains("on")).toBe(true);
     alerts.onBell();
     expect(bell().getAttribute("aria-label")).toBe("Alerts off");
   });
