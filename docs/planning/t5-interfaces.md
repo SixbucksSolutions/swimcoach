@@ -87,7 +87,9 @@ ids name a superseded or unknown ledger row (`ledger.ts`); `cases/index.ts` join
 below. The Lead's one case, UX-162 (the empty board reads LIVE), passed in WebKit both `--local` and
 `--config` against `swimcoach-test` before dispatch. First run on a machine:
 `npx --prefix acceptance playwright install webkit`. The UI suite is not part of `npm run check`
-(CI has no browser); every author and reviewer runs it with `--local` or `--config`.
+(CI has no browser); every author and reviewer runs it with `--local` or `--config`. (Since card
+#0084, 2026-12-14, CI's `check` job also runs it in WebKit with `--local public`, after `npm run
+check`; `npm run check` itself still does not.)
 
 ### MVP-11 A: overview checks (Sonnet 5.5 / medium)
 

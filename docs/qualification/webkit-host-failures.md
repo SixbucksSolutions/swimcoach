@@ -6,6 +6,8 @@ Written 2026-12-14 by `swimcoach v0.07 T01 dev lead (EC2)`, Opus 5.5/high, for s
 the repository; the commands that reproduce them are in [How to reproduce](#how-to-reproduce).
 [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty) and the UX-183 finding were added the
 same day by `swimcoach v0.07 T02 dev lead (EC2)`, Opus 5.5/high, for story E0.07-T02-S02 (card #0083).
+[E8](#e8-the-suite-in-ci) was added the same day by `swimcoach v0.07 T03 dev lead (EC2)`, Opus 5.5/high,
+for story E0.07-T03-S01 (card #0084), when CI began to run the suite.
 
 **In one line: no failure is a defect in the page.** Five cases race the page: each reads it before
 something it started has finished, whether a real-time fade or move, the page's own handling of a
@@ -89,7 +91,8 @@ RFC 2119 keywords; the capitals are load-bearing.
   for example by keeping `~/.cache/mesa_shader_cache` between jobs or by a throwaway browser run
   first ([E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)). A job that runs the status
   motion cases first on a fresh runner failed UX-183 in 30 of 30 runs and UX-184 in 21 of 30. The
-  420 ms bound MUST NOT be widened for it.
+  420 ms bound MUST NOT be widened for it. Done in #0084: CI's `check` job runs the full suite, with
+  Mesa's shader cache kept between jobs ([E8](#e8-the-suite-in-ci)).
 
 ### Story placement
 
@@ -326,6 +329,33 @@ The page starts its fade-in on the fade-out's `finish`, as UX-183's "then" asks.
 
 **Not established:** the renderer and which shaders are compiled; why UX-184, the second case, is late
 less often than UX-183 (21 of 30 against 30 of 30).
+
+### E8. The suite in CI
+
+Added for #0084. Since PR #88, CI's `check` job (`.github/workflows/ci.yml`) runs
+`node acceptance/ui/run.ts --local public` in WebKit after `npm run check`, on every pull request and
+every push to `main`: all 153 cases, in the suite's full order, against the checkout's `public/`.
+Before the suite it installs WebKit and its system libraries (`npx --prefix acceptance playwright
+install --with-deps webkit`) and restores two caches: Playwright's browser download, keyed on
+`acceptance/package-lock.json`, and `~/.cache/mesa_shader_cache`, keyed on the runner image and the
+same lock file, with an older image's cache as a fallback. The job prints the Mesa cache's size before
+and after the suite, so a run's log shows whether it started warm. No case, no bound and nothing in
+`public/` changed.
+
+**A cold run passes.** The first run, 49410176574 on 2026-12-14 from 5:35pm to 5:40pm Eastern, had
+neither cache: a fresh GitHub-hosted `ubuntu-latest` runner (image `ubuntu26` 20261129.15.1, x86-64),
+with Mesa's cache absent before the suite. It passed 153 of 153, UX-183 and UX-184 included, as the
+full-order runs of [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty) did. The suite took
+214 s, the WebKit install 45 s, and the whole `check` job 5 min 26 s, against 35 to 49 s for the
+five `check` jobs on `main` before it. The Mesa cache it saved was 3,216 KiB.
+
+**Repeated runs.** The runs on the pull request's code head, counted per case, are in PR #88's
+description, with which runs started with a warm Mesa cache.
+
+**Not established:** whether the Mesa cache by itself, without the suite's order, keeps UX-183 on
+time on a fresh runner: every CI run here ran the full order, and every run after the first restored
+a warm cache, so neither safeguard was tested alone. Caches a pull request saves are scoped to it;
+a pull request's first run restores what `main` saved, or runs cold as above.
 
 ## What was not done
 
