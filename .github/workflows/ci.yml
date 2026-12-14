@@ -18,9 +18,10 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # A whole run, browser suite included, takes about 5 minutes; a job past 30 has hung, and fails
+    # A whole run, browser suite included, takes about 5 minutes. One run whose Ubuntu mirror
+    # crawled, before WebKit's packages were cached, took 28.5. A job past 45 has hung, and fails
     # instead of holding the runner for GitHub's default 6 hours.
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -67,6 +68,7 @@ jobs:
         run: npx --prefix acceptance playwright install --with-deps webkit
       - name: Let the cache step read apt's packages
         run: |
+          sudo apt-get autoclean -q
           sudo chown -R "$(id -u):$(id -g)" ~/.cache/apt-archives
           find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Packages after the install:"
       - name: Report the runner's CPU and Mesa's shader cache before the suite
