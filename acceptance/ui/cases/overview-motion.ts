@@ -9,6 +9,9 @@ import { tapDot } from "./project-support.ts";
 
 const PHASE_MS = 300;
 const GHOST_GONE_MS = 900;
+/** A move is 0.3 s, at most 0.6 s with a delay; this allows for a busy host's late animation events. */
+const MOTION_ENDS_MS = 1500;
+const MOTION_STEP_MS = 25;
 
 const RECORDER = `
 (() => {
@@ -72,6 +75,31 @@ async function changeTo(ctx: UiContext, first: Json, next: Json): Promise<Move[]
   ctx.answer({ body: next });
   await pollOnce(ctx);
   return await movesOf(ctx);
+}
+
+/** How many animations the page started with animate() are still running or waiting on a delay. */
+function scriptMoves(ctx: UiContext): Promise<number> {
+  return ctx.page.evaluate<number>(
+    "document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length",
+  );
+}
+
+/**
+ * Waits in real time, at most MOTION_ENDS_MS, until every move the page started with animate() has
+ * ended. Those moves run on the browser's own time, not the page clock. CSS animations and transitions
+ * are left out: GO TO KEYBOARD's breath (UX-211) runs for 80 s.
+ */
+async function untilMotionEnds(ctx: UiContext): Promise<void> {
+  const deadline = Date.now() + MOTION_ENDS_MS;
+  let moving = await scriptMoves(ctx);
+  while (moving > 0 && Date.now() < deadline) {
+    // biome-ignore lint/performance/noAwaitInLoops: each step waits in real time, then looks
+    await pause(MOTION_STEP_MS);
+    moving = await scriptMoves(ctx);
+  }
+  if (moving > 0) {
+    throw new Error(`The page was still moving after ${MOTION_ENDS_MS} ms.`);
+  }
 }
 
 function greens(ctx: UiContext, names: readonly string[]): Json {
@@ -165,6 +193,10 @@ const motionCases: UiCase[] = [
       const arrive = moveOf(await changeTo(ctx, calm, asking), "GO TO KEYBOARD");
       assert.match(arrive.from, /^translateY\(-/u, "From above.");
       assert.deepEqual([arrive.easing, arrive.duration], ["ease-out", PHASE_MS]);
+      // UX-179: the retract starts from where GO TO KEYBOARD sits. Polled mid-arrival, still inside its
+      // 300 ms delay, the card is above the card area and has no distance to retract, so the arrival
+      // has to end first. Polls are 20 s apart in use.
+      await untilMotionEnds(ctx);
       ctx.answer({ body: calm });
       await pollOnce(ctx);
       const leave = moveOf(await movesOf(ctx), "GO TO KEYBOARD");
@@ -183,9 +215,14 @@ const motionCases: UiCase[] = [
       );
       assert.match(rise.from, /^translateY\(\d/u, "From below.");
       assert.deepEqual([rise.easing, rise.duration], ["ease-out", PHASE_MS]);
+      // UX-180: the page measures each card before and after a poll. Mid-glide the two measurements
+      // can differ by more than its 0.5 px threshold for still, and a stray glide plays, so the rise and
+      // its glide have to end before the count-change poll, and before the sink's poll after it.
+      await untilMotionEnds(ctx);
       ctx.answer({ body: board(ctx, [...two, pick("done", "charlie"), pick("done", "delta")]) });
       await pollOnce(ctx);
       assert.deepEqual(await movesOf(ctx), [], "A count change alone moves nothing.");
+      await untilMotionEnds(ctx);
       ctx.answer({ body: board(ctx, two) });
       await pollOnce(ctx);
       const sink = moveOf(await movesOf(ctx), "GO CODE REVIEW");
