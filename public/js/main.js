@@ -10,7 +10,7 @@
 //   device.js   the tablet mark and its scaled viewport, set before anything renders
 // The wiring runs only when this module loads into public/index.html, which carries no test hook.
 
-import { alertOnNewAsk, onBell, paintBell } from "./alerts.js";
+import { alertOnNewAsk, onBell, onGesture, paintBell } from "./alerts.js";
 import { markTablet } from "./device.js";
 import { ui } from "./dom.js";
 import { ALL } from "./format.js";
@@ -113,6 +113,11 @@ function listen() {
   // The mark and wordmark go back to the overview, as "All projects" does (UX-200).
   ui("header h1").dataset.go = ALL;
   ui("#phone").addEventListener("click", onTap);
+  // The browser allows sound only after a tap or a key press, so the first one anywhere asks for it
+  // (UX-223). Capture, so a handler that stops the event cannot hide the tap.
+  for (const type of ["pointerup", "touchend", "click", "keydown"]) {
+    document.addEventListener(type, onGesture, { capture: true, passive: true });
+  }
   ui("#snd").addEventListener("click", onBell);
   ui("#warn").addEventListener("click", () => {
     if (signedOut()) {

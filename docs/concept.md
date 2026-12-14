@@ -200,8 +200,22 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   reason are in `docs/brand.md` section 6.
 - The page polls `GET /api/2026-11-14/state` every 20 seconds.
 - **Alerts button:** when on, a new needs-you item plays a two-tone chime and calls `navigator.vibrate`.
-  The page also jumps to the all-projects display. Sound needs that one tap (browser rule). iOS Safari
-  has no vibration API, so on the iPhone it is chime only.
+  The page also jumps to the all-projects display. iOS Safari has no vibration API, so on the iPhone
+  and the iPad it is chime only.
+- **Alerts start on** (Terry, 2026-12-14, card #0075: "it's very rare if ever that I'd run the
+  swimcoach app and not want audio alerts on"; UX-222 to UX-224). RFC 2119 keywords; the capitals are
+  load-bearing.
+  - **The browser plays no sound until the viewer has tapped the page**, in the home-screen app too;
+    WebKit offers a page no way around it. So the first tap or key press anywhere unlocks sound
+    (UX-223), and until then a new needs-you item still jumps to the all-projects display, silently.
+  - **The bell says which it is** (UX-224): the on bell at half strength while sound waits for that
+    tap, at full strength once a chime can be heard. iOS can stop the audio system when the app leaves
+    the screen; the bell dims again and the next tap brings it back.
+  - **A tap on the dimmed bell MUST bring it to full on, with a chime to confirm, and MUST NOT turn
+    alerts off** (Terry: "it would annoy tf out of me to try to bring bell full on and tapping it
+    turns it off"). A tap on the full-strength bell turns alerts off; so does a tap on a bell
+    still dimmed 1.5 s after the tap that first asked for sound, when the browser cannot give sound at all.
+  - **The choice is not stored**: alerts are on again each time the page opens.
 
 ### 3.2 Display 1: all projects ("ruthlessly minimalist")
 

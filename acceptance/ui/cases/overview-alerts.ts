@@ -85,9 +85,20 @@ async function followToProject(ctx: UiContext, title: string): Promise<void> {
   assert.ok(await viewing(ctx, title), "The display slid to the project.");
 }
 
-/** Taps the bell, the page's one tap that turns Alerts on or off. */
+/** Taps the bell: a dimmed bell comes to full strength (UX-224); otherwise Alerts turn on or off. */
 async function tapBell(ctx: UiContext): Promise<void> {
   await ctx.page.locator("#snd").click();
+}
+
+/** A tap that is not on the bell and goes nowhere: the Health box. It unlocks sound (UX-223). */
+async function tapElsewhere(ctx: UiContext): Promise<void> {
+  await ctx.page.locator("#health").click();
+}
+
+/** Turns Alerts off from a fresh page: the first bell tap brings sound to life, the second turns off. */
+async function turnAlertsOff(ctx: UiContext): Promise<void> {
+  await tapBell(ctx);
+  await tapBell(ctx);
 }
 
 function bellOf(ctx: UiContext): Promise<{
@@ -98,6 +109,7 @@ function bellOf(ctx: UiContext): Promise<{
   ink: string;
   ring: string;
   weight: number;
+  strength: number;
 }> {
   return probe(ctx.page, "bellInfo()");
 }
@@ -110,14 +122,15 @@ const alertCases: UiCase[] = [
     async run(ctx) {
       await ctx.page.addInitScript(AUDIO_SPY);
       await openWith(ctx, ctx.example("afternoon"));
-      const off = await bellOf(ctx);
-      assert.equal(off.text, "", "The bell has no text.");
-      assert.equal(off.paths, 3, "Off: the bell and its slash.");
-      assert.equal(off.label, "Alerts off");
       await tapBell(ctx);
       const on = await bellOf(ctx);
       assert.equal(on.paths, 2, "On: the plain bell.");
       assert.equal(on.label, "Alerts on");
+      await tapBell(ctx);
+      const off = await bellOf(ctx);
+      assert.equal(off.text, "", "The bell has no text.");
+      assert.equal(off.paths, 3, "Off: the bell and its slash.");
+      assert.equal(off.label, "Alerts off");
       assert.equal(off.fill, COLOR.panel, "Off: the disc is --panel.");
       assert.equal(off.ring, COLOR.line, "Off: the ring is --line.");
       assert.equal(off.ink, COLOR.dim, "Off: the bell is --dim.");
@@ -142,9 +155,9 @@ const alertCases: UiCase[] = [
       const errors = pageErrors(ctx);
       await ctx.page.addInitScript(AUDIO_SPY);
       await openWith(ctx, calm(ctx));
-      await tapBell(ctx);
+      await tapElsewhere(ctx);
       const tapped = await heard(ctx);
-      assert.ok(tapped.contexts >= 1, "The bell tap makes an audio context.");
+      assert.ok(tapped.contexts >= 1, "The tap makes an audio context.");
       ctx.answer({ body: asking(ctx) });
       await pollOnce(ctx);
       const chime = (await heard(ctx)).tones.slice(tapped.tones.length);
@@ -167,7 +180,6 @@ const alertCases: UiCase[] = [
     async run(ctx) {
       await ctx.page.addInitScript(AUDIO_SPY);
       await openWith(ctx, calm(ctx));
-      await tapBell(ctx);
       await followToProject(ctx, "alpha T02");
       ctx.answer({ body: asking(ctx) });
       await pollOnce(ctx);
@@ -175,16 +187,103 @@ const alertCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-129"],
-    title: "Sound needs one tap first: nothing plays before the bell is tapped",
+    ids: ["UX-222"],
+    title: "Alerts are on when the page opens, with no tap: the bell is the on bell",
     async run(ctx) {
+      await ctx.page.addInitScript(AUDIO_SPY);
+      await openWith(ctx, calm(ctx));
+      const bell = await bellOf(ctx);
+      assert.equal(bell.paths, 2, "The plain bell, with no slash.");
+      assert.equal(bell.fill, COLOR.text, "The on disc.");
+      assert.equal(bell.ink, COLOR.bg, "The on bell.");
+      assert.ok(bell.label?.startsWith("Alerts on"), `The label says on (${bell.label}).`);
+    },
+  },
+  {
+    ids: ["UX-223"],
+    title:
+      "Nothing plays before the first tap; the first tap anywhere unlocks sound, and the next new needs-you item chimes",
+    async run(ctx) {
+      const errors = pageErrors(ctx);
       await ctx.page.addInitScript(AUDIO_SPY);
       await openWith(ctx, calm(ctx));
       ctx.answer({ body: asking(ctx) });
       await pollOnce(ctx);
       assert.deepEqual(await heard(ctx), { contexts: 0, tones: [] }, "No sound before the tap.");
+      await tapElsewhere(ctx);
+      const tapped = await heard(ctx);
+      assert.equal(tapped.contexts, 1, "The first tap anywhere makes the audio context.");
+      assert.deepEqual(tapped.tones, [], "The unlocking tap itself plays nothing.");
+      await tapElsewhere(ctx);
+      assert.equal((await heard(ctx)).contexts, 1, "A later tap makes no second context.");
+      ctx.answer({ body: calm(ctx) });
+      await pollOnce(ctx);
+      ctx.answer({ body: asking(ctx) });
+      await pollOnce(ctx);
+      assert.ok((await heard(ctx)).tones.length >= 2, "The next new item chimes.");
+      assert.deepEqual(errors, [], "No script error.");
+    },
+  },
+  {
+    ids: ["UX-223"],
+    title: "Before the first tap, a new needs-you item still jumps the page to the overview",
+    async run(ctx) {
+      await ctx.page.addInitScript(AUDIO_SPY);
+      await openWith(ctx, calm(ctx));
+      // biome-ignore lint/security/noSecrets: page script text; its punctuation reads as high entropy.
+      await ctx.page.evaluate("document.querySelector('#dots').children[1].click()");
+      await pause(800);
+      assert.equal((await heard(ctx)).contexts, 0, "A scripted move is not a tap.");
+      assert.ok(!(await viewing(ctx, "")), "The viewer left the overview.");
+      ctx.answer({ body: asking(ctx) });
+      await pollOnce(ctx);
+      assert.ok(await viewing(ctx, ""), "The page came back to the overview.");
+      assert.deepEqual((await heard(ctx)).tones, [], "Silently: sound is still locked.");
+    },
+  },
+  {
+    ids: ["UX-224"],
+    title:
+      "The on bell is at half strength until sound is live, then full; a first tap on the dimmed bell brings it to full on with a chime, never off",
+    async run(ctx) {
+      await ctx.page.addInitScript(AUDIO_SPY);
+      await openWith(ctx, calm(ctx));
+      const waiting = await bellOf(ctx);
+      assert.equal(waiting.strength, 0.5, "Dimmed to half strength before any tap.");
+      assert.equal(waiting.label, "Alerts on, tap anywhere for sound");
       await tapBell(ctx);
-      assert.ok((await heard(ctx)).contexts >= 1, "The bell tap provides the audio context.");
+      const live = await bellOf(ctx);
+      assert.equal(live.strength, 1, "Full strength once sound is live.");
+      assert.equal(live.label, "Alerts on", "The tap on the dimmed bell leaves Alerts on.");
+      assert.equal(live.paths, 2, "Still the plain bell.");
+      assert.equal((await heard(ctx)).tones.length, 2, "The bell tap chimes to confirm.");
+      await tapBell(ctx);
+      const off = await bellOf(ctx);
+      assert.equal(off.label, "Alerts off", "A tap on the full-strength bell turns Alerts off.");
+      assert.equal(off.strength, 1, "Off is never dimmed.");
+    },
+  },
+  {
+    ids: ["UX-223"],
+    title: "A key press unlocks sound as a tap does",
+    async run(ctx) {
+      await ctx.page.addInitScript(AUDIO_SPY);
+      await openWith(ctx, calm(ctx));
+      await ctx.page.keyboard.press("Shift");
+      assert.equal((await heard(ctx)).contexts, 1, "The key press makes the audio context.");
+      assert.equal((await bellOf(ctx)).label, "Alerts on");
+    },
+  },
+  {
+    ids: ["UX-224"],
+    title: "A first tap anywhere else also brings the dimmed bell to full strength",
+    async run(ctx) {
+      await ctx.page.addInitScript(AUDIO_SPY);
+      await openWith(ctx, calm(ctx));
+      await tapElsewhere(ctx);
+      const live = await bellOf(ctx);
+      assert.equal(live.strength, 1);
+      assert.equal(live.label, "Alerts on");
     },
   },
   {
@@ -193,11 +292,13 @@ const alertCases: UiCase[] = [
     async run(ctx) {
       await ctx.page.addInitScript(AUDIO_SPY);
       await openWith(ctx, calm(ctx));
+      await turnAlertsOff(ctx);
+      const before = await heard(ctx);
       await followToProject(ctx, "alpha T02");
       ctx.answer({ body: asking(ctx) });
       await pollOnce(ctx);
       await pause(800);
-      assert.deepEqual(await heard(ctx), { contexts: 0, tones: [] });
+      assert.deepEqual(await heard(ctx), before, "Nothing plays after Alerts are turned off.");
       assert.ok(await viewing(ctx, "alpha T02"), "The viewer stays on the project display.");
     },
   },

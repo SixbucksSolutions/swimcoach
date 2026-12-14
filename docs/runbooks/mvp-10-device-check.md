@@ -37,7 +37,8 @@ finish. You do nothing for that step.
    and the seventh card, if there is one, is reached by scrolling. Send a screenshot; the Lead measures
    the card area from it, which turns UX-144's "about 625 px" estimate into a measurement.
 7. **Swipe and the chime.** Swipe left and right between displays; tap a dot; tap a card and use
-   "‹ All projects". Then tap the bell to turn alerts on. When the Lead adds one new red card, **check:**
+   "‹ All projects". Alerts start on, and the bell is dimmed until your first tap (UX-222 to UX-224);
+   **check:** the bell is at full strength after these taps. When the Lead adds one new red card, **check:**
    you hear the two-tone chime and the page jumps to the all-projects display. No vibration: iOS has no
    vibration API.
 8. **The evening.** Leave the app alone, then open it again from the icon at least four hours later.

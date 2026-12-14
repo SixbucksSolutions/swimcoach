@@ -174,6 +174,7 @@ const bellInfo = () => ({
   label: q('#snd').getAttribute('aria-label'),
   fill: cs(q('#snd')).backgroundColor, ink: cs(q('#snd')).color,
   ring: cs(q('#snd')).borderTopColor, weight: num(cs(q('#snd svg')).strokeWidth),
+  strength: num(cs(q('#snd')).opacity),
 });
 const area = () => {
   const p = q('#pages .page');
