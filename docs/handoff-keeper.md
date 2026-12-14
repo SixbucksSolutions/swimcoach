@@ -178,15 +178,15 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-12-13, 6:19pm Eastern, after the lease was released.** If a line
+**As of 2026-12-14, after card #0075 shipped, with the lease still held.** If a line
 here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | Terry said "release your lease and let the host stop" to the architect on 2026-12-13; the keeper confirmed those words in that session's transcript and released the lease at 6:19pm Eastern. The last release stops the host. The next lease starts it again |
-| The architect | Its 2026-12-13 session ends with the host; start a fresh one as in "Starting the architect", archive the old session first (with Terry's OK), and raise the new one to Opus/high. Its handoff, `docs/handoff-architect.md`, was pushed that day |
-| The board | #0073 (nine half rows on the iPad, PR #79) is in Completed. #0072 (WebKit host-timing failures) is in Backlog. On 2026-12-13 at 6:53pm Terry sent an iPad screenshot, after reopening the home-screen app, showing six Cards at the new, smaller size (UX-220); the 6:51pm one, before reopening, still showed the old size. Nine Cards on screen at once (UX-219) is not yet seen. The architect records this in the UX ledger |
+| swimcoach's host | A size `m` lease taken 2026-12-14 for card #0075, expiring 2026-12-15, sooner if the host has no proof of life for an hour. Release it on Terry's word |
+| The architect | Its 2026-12-14 session shipped #0075 and has nothing in flight. The 2026-12-13 session is still listed; archiving it waits on Terry |
+| The board | #0075 (alerts on by default, PR #80) is in Ready For Review. #0072 (WebKit host-timing failures) is in Backlog. Nine iPad Cards on screen at once (UX-219) is not yet seen |
 | Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
 | The board watcher | Re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
@@ -194,10 +194,6 @@ here is stale, `git log` and the board are right.
 
 ## Terry
 
-- **For the architect, to fold into [concept.md](concept.md): color is the product** (Terry,
-  2026-12-13, on the iPad at UX-220's scale): the text is "perfectly readable, but honestly the
-  color matters more than the text. The amount of signal from color alone is 85% of what I wanted
-  from this project".
 - **He is direct and quick**: a short answer such as "Yes" or "Start it" is a decision. Confirm an
   ambiguous one rather than guess.
 - **Ask one question at a time**, with a recommendation and the choices.
