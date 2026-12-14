@@ -7,6 +7,9 @@ import { probe } from "./overview-probe.ts";
 
 const REVEAL_STEPS = 60;
 const REVEAL_STEP_MS = 100;
+/** The reveal's fade is 0.2 s (UX-105); these steps allow it 1.5 s of real time on a busy host. */
+const FADE_STEPS = 60;
+const FADE_STEP_MS = 25;
 const POLL_SETTLE_MS = 300;
 const FONT_FILES = "**/*.{woff2,woff,ttf,otf}";
 const INLINE_FONT = /url\(\s*["']?data:(?:font|application\/font)[^)]*\)/gu;
@@ -89,6 +92,27 @@ async function untilRevealed(ctx: UiContext): Promise<Snapshot> {
   throw new Error("The page never revealed itself.");
 }
 
+/**
+ * Waits in real time until the reveal's fade-in on the body (UX-105) has ended. The fade runs on the
+ * browser's own time, not the page clock, so a case that reads the body's opacity soon after the reveal
+ * can catch it part way. Reading the computed style first makes the browser start a transition that is
+ * due but not yet started, so one that has not begun is waited for too.
+ */
+async function untilFadedIn(ctx: UiContext): Promise<void> {
+  for (let step = 0; step < FADE_STEPS; step += 1) {
+    // biome-ignore lint/performance/noAwaitInLoops: each step looks, then waits in real time
+    const ended = await probe<boolean>(
+      ctx.page,
+      "(cs(document.body).opacity, document.body.getAnimations().length === 0)",
+    );
+    if (ended) {
+      return;
+    }
+    await pause(FADE_STEP_MS);
+  }
+  throw new Error("The page was still fading in after 1.5 s.");
+}
+
 const loadCases: UiCase[] = [
   {
     ids: ["UX-103", "UX-104", "UX-105", "UX-106", "UX-147"],
@@ -126,6 +150,9 @@ const loadCases: UiCase[] = [
       assert.equal(later.cardsClass, rev.cardsClass, "The slot mode was chosen by the reveal.");
       assert.equal(later.slot, rev.slot);
       assert.equal(later.again, 0, "The page fades in once per load.");
+      // UX-105: the one fade-in ends at full opacity. Two polls' worth of real time usually outlasts
+      // it, but not on a starved host, so the case waits for it to end before it reads.
+      await untilFadedIn(ctx);
       assert.equal(await probe<string>(ctx.page, "cs(document.body).opacity"), "1");
     },
   },
@@ -176,6 +203,10 @@ const loadCases: UiCase[] = [
     async run(ctx) {
       await ctx.page.addInitScript(RECORDER);
       await openWith(ctx, ctx.example("afternoon"));
+      // UX-109: a poll must not fade the page, so the load's own fade-in (UX-105) has to have ended
+      // first. openWith settles on the Health box, the warning line and the displays, never on the
+      // body's transition, and the first poll's read can otherwise land in the middle of it.
+      await untilFadedIn(ctx);
       await probe<boolean>(ctx.page, "window.__watch()");
       for (let poll = 0; poll < 3; poll += 1) {
         // biome-ignore lint/performance/noAwaitInLoops: each poll is answered before the next starts

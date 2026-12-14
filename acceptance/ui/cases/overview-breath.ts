@@ -64,10 +64,16 @@ const breathCases: UiCase[] = [
       await openWith(ctx, ctx.example("afternoon"));
       await inStep(ctx, "after load");
       await pause(WARM_UP_MS);
+      // This 10 s and the poll's 10 s below are coupled: together they place the 20 s interval's poll
+      // just inside the poll's run (UX-072's comment below). Moving either moves the poll out of it.
       await ctx.advance(10_000);
       const before = await inStep(ctx, "between polls");
       assert.ok(before >= WARM_UP_MS, `The breath has run for a while (${before} ms).`);
-      await pollOnce(ctx);
+      // UX-072: the poll runs 10 s of page time, not pollOnce's 20 s. The page's 8 s poll timeout runs
+      // on Playwright's fake clock too, so in a 20 s run the 20 s interval's poll fires about 10 s in and
+      // is timed out before the route's answer reaches the page, and nothing restarts the breath. Here
+      // the poll falls at the end of the run and its timeout past it.
+      await pollOnce(ctx, 10_000);
       const after = await inStep(ctx, "after a poll");
       assert.ok(
         after < before,
