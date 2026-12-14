@@ -4,13 +4,16 @@ Written 2026-12-14 by `swimcoach v0.07 T01 dev lead (EC2)`, Opus 5.5/high, for s
 (localswim card #0081, release v0.07, epic #0076). The story is diagnosis only: nothing in `public/`,
 `acceptance/ui/` or `contract/ux-ledger.md` changed. Every experiment ran on scratch copies outside
 the repository; the commands that reproduce them are in [How to reproduce](#how-to-reproduce).
+[E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty) and the UX-183 finding were added the
+same day by `swimcoach v0.07 T02 dev lead (EC2)`, Opus 5.5/high, for story E0.07-T02-S02 (card #0083).
 
 **In one line: no failure is a defect in the page.** Five cases race the page: each reads it before
 something it started has finished, whether a real-time fade or move, the page's own handling of a
 response, or a poll that Playwright's fake clock has already timed out. Four of those also fail on a
 GitHub-hosted x86 runner, so they are not peculiar to this host. The other two cases fail on a
 starved host, where the browser's own events come late; one of them, UX-183, also failed once in 25
-runs on the idle runner, and why is not known. No fix needs a time figure in the UX ledger to
+runs on the idle runner, for which an empty Mesa shader cache is the likely explanation
+([E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)). No fix needs a time figure in the UX ledger to
 move, and the fixes below, applied to scratch copies of the case files with every assertion kept,
 passed the full suite on the host and on the runner.
 
@@ -51,8 +54,8 @@ Rates are failures in runs of the unchanged cases. Line numbers are at `d877b94`
 | UX-179 "GO TO KEYBOARD drops in from above the card area..." | `overview-motion.ts:171`, "Back up.", actual `translateY(0px)` | Host full 3 of 3, files 30 of 30, one CPU 10 of 10; runner 13 of 13 | A race in the case. Its second poll (lines 168 to 169) lands about 75 ms into the first poll's motion. GO TO KEYBOARD's arrival waits 300 ms with `fill: "backwards"` (`public/js/motion.js:226`), so the page measures it (`motion.js:51`) at its starting place above the card area, and the retract distance (`motion.js:167`) comes out 0 | [E3](#e3-ux-179-and-ux-180-the-second-poll-lands-mid-motion) | Wait `GHOST_GONE_MS` (900 ms) of real time before line 168, the wait the case files already use for motion to end | #0082 |
 | UX-180 "The GO CODE REVIEW line rises from under the dots..." | `overview-motion.ts:188`, "A count change alone moves nothing.", actual one glide of bravo from `translateY(0.5311279296875px)` | Host full 0 of 3, files 2 of 30, one CPU 0 of 10; runner 13 of 13 | The same race as UX-179. The count-change poll (lines 186 to 187) lands within 115 ms of the start of the first poll's 0.3 s glide. The page's before and after measurements, both taken mid-glide, differed by 0.22 to 0.60 px in 12 traced tries; above the page's 0.5 px "still" threshold (`motion.js:28`, `motion.js:237`) a glide plays. Why two measurements in one task differ by a fraction of a pixel mid-glide was not traced | [E3](#e3-ux-179-and-ux-180-the-second-poll-lands-mid-motion) | Wait `GHOST_GONE_MS` of real time before lines 186 and 189 | #0082 |
 | UX-178 "A poll that lands while a card is leaving..." (`overview-motion-edges.ts`) | `overview-motion-edges.ts:52`, "Bravo is mid-exit.", `0 !== 1` | Host full 1 of 3, files 9 of 30, one CPU 3 of 10; runner 0 of 13 | A race in the case. `await first` (line 51) resolves on Playwright's response event, which can come before the page's own `fetch` has resolved and the page has drawn the ghost. In 8 of 30 traced tries the page's `fetch` had not resolved when the case counted; the ghost appeared within 50 ms each time | [E4](#e4-ux-178-the-case-counts-before-the-page-has-drawn) | After line 51, wait in real time, at most 250 ms (inside the 0.3 s exit), until the page has drawn the ghost, then count | #0083 |
-| UX-184 UX-185 "STALE to LIVE: the warning line fades out with STALE..." | `status-motion.ts:72` from line 139, "And right after it (777 ms)" | Host full 0 of 3, files 0 of 30, one CPU 10 of 10; runner 0 of 13 unchanged, 0 of 12 fixed | Host load. The page starts the fade-in from the fade-out's `finish` event (`public/js/health.js:122`). On a starved host that event comes 777 to 1,266 ms after the fade-out started, on the browser's animation clock, past the case's 420 ms bound (`FADE_MS` 300 plus `FRAME_SLACK_MS` 120, `status-motion.ts:11` and `:13`). This fits the 2026-12-13 failure; the host's load that day was not recorded | [E5](#e5-ux-184-ux-183-and-ux-103-mainly-on-a-starved-host) | No change to the case. Run the suite on a host with no competing load. A late fade-in on a busy host is what the case exists to catch, so its bound stays measured from the fade-out's start ([Recommendations](#recommendations)) | #0083 |
-| UX-183 UX-185 "LIVE to STALE: LIVE fades out over 0.3 s ease-in..." | `status-motion.ts:72` from line 108, "And right after it (667 ms)" on the runner | Host 0 of 3 and 0 of 30, one CPU 1 of 10; runner 1 of 25 (0 of 13 unchanged, 1 of 12 fixed, in the first run after the browser install) | Host load on the host, as UX-184. The runner's one failure, on an idle runner, is not explained: a 667 ms gap in the first run of its job, in a case the fixes do not touch | [E5](#e5-ux-184-ux-183-and-ux-103-mainly-on-a-starved-host) | As UX-184; #0083 also owns the runner failure: before #0084, find why the fade-in came late on an idle runner, or show it does not recur | #0083 |
+| UX-184 UX-185 "STALE to LIVE: the warning line fades out with STALE..." | `status-motion.ts:72` from line 139, "And right after it (777 ms)" | Host full 0 of 3, files 0 of 30, one CPU 10 of 10; runner 0 of 13 unchanged, 0 of 12 fixed | Host load; also an empty Mesa shader cache when it runs early on a fresh machine (E7). The page starts the fade-in from the fade-out's `finish` event (`public/js/health.js:122`). On a starved host that event comes 777 to 1,266 ms after the fade-out started, on the browser's animation clock, past the case's 420 ms bound (`FADE_MS` 300 plus `FRAME_SLACK_MS` 120, `status-motion.ts:11` and `:13`). This fits the 2026-12-13 failure; the host's load that day was not recorded | [E5](#e5-ux-184-ux-183-and-ux-103-mainly-on-a-starved-host), [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty) | No change to the case. Run the suite on a host with no competing load. A late fade-in on a busy host is what the case exists to catch, so its bound stays measured from the fade-out's start ([Recommendations](#recommendations)) | #0083 |
+| UX-183 UX-185 "LIVE to STALE: LIVE fades out over 0.3 s ease-in..." | `status-motion.ts:72` from line 108, "And right after it (667 ms)" on the runner | Host 0 of 3 and 0 of 30, one CPU 1 of 10; runner 1 of 25 (0 of 13 unchanged, 1 of 12 fixed, in the first run after the browser install) | Host load on the host, as UX-184. On an idle runner, an empty Mesa shader cache: when the case is the first thing the first browser of a fresh machine draws, the fade-out's `finish` came 169 to 675 ms late on fresh runners | [E5](#e5-ux-184-ux-183-and-ux-103-mainly-on-a-starved-host), [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty) | As UX-184. No case change: run the suite with Mesa's shader cache warm, or in the suite's full order, where earlier cases warm it ([E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)) | #0083 |
 | UX-103 to UX-106, UX-147 "The page stays hidden until the cards are drawn..." | `overview-load.ts:129`, opacity `'0.793905'` to `'0.893914'` `!== '1'` | Host 0 of 3 and 0 of 30, one CPU 6 of 10; runner 0 of 13 | The race of UX-109 with more slack: the case reads the body's opacity without waiting for the reveal fade, after two polls' worth of real time, which outlasts the fade unless the host is starved. This is the other 2026-12-13 failure | [E5](#e5-ux-184-ux-183-and-ux-103-mainly-on-a-starved-host) | The same wait as UX-109, before line 129 | #0082, with UX-109 ([Story placement](#story-placement)) |
 
 No other case failed in any run here.
@@ -81,8 +84,12 @@ RFC 2119 keywords; the capitals are load-bearing.
 - **The suite SHOULD run alone on the host**, one browser run at a time and no other CPU-heavy job,
   as this story's brief required; the one-CPU runs show what load does to UX-184 and UX-103.
 - **#0084 (CI runs the browser suite) MUST NOT land before #0082**: on a GitHub runner today, UX-179
-  and UX-180 fail in every run, UX-072 in 12 of 13 and UX-109 in 10 of 13. It SHOULD also wait on
-  #0083's finding for UX-183, which failed once in 25 runner runs.
+  and UX-180 fail in every run, UX-072 in 12 of 13 and UX-109 in 10 of 13.
+- **#0084 SHOULD run the suite in its full order, and SHOULD warm Mesa's shader cache before it**,
+  for example by keeping `~/.cache/mesa_shader_cache` between jobs or by a throwaway browser run
+  first ([E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)). A job that runs the status
+  motion cases first on a fresh runner failed UX-183 in 30 of 30 runs and UX-184 in 21 of 30. The
+  420 ms bound MUST NOT be widened for it.
 
 ### Story placement
 
@@ -187,7 +194,8 @@ With the browser held to one CPU (`taskset -c 0`), ten runs of the five files:
 | UX-183/185 | 1 of 10 | 0 of 30 | 1 of 25, a 667 ms gap in the first run of a job |
 
 UX-184 and UX-103 failed on 2026-12-13 and on no idle machine on 2026-12-14. UX-183 failed once on
-2026-12-14, on the idle runner, which load does not explain. The evidence fits a busier or smaller
+2026-12-14, on the idle runner, which load does not explain; an empty Mesa shader cache does
+([E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)). The evidence fits a busier or smaller
 host on 2026-12-13, but the host's load that day was not recorded, so that is an inference.
 The one-CPU runs also show that UX-072, UX-109 and UX-179 fail on a slow host as on a fast one: their
 races do not close with less speed.
@@ -267,6 +275,57 @@ not touch ([E5](#e5-ux-184-ux-183-and-ux-103-mainly-on-a-starved-host)).
 
 The patch is a proof, not the T02 change: it was not run through Biome or `npm run check`, and its
 comments name this story rather than the ledger rows.
+
+### E7. UX-183 on an idle runner: Mesa's shader cache is empty
+
+Added for #0083. The runner's one failure came in the first run of a job, with the five files' subset,
+whose first case is UX-183. Three throwaway workflows on GitHub-hosted `ubuntu-latest` runners, 40 jobs
+in all, between 3:23pm and 4:36pm Eastern on 2026-12-14, timed the status motion cases with a scratch
+recorder that also noted when the fade-out's `finish` event fired. Each job installed WebKit, then ran
+the suite several times in a row on the same runner. A run of the status motion cases alone puts UX-183
+first; a full run puts the status and health cases before it.
+
+| Before the run | Runs | UX-183 gap over 420 ms | UX-183 gap | UX-184 gap over 420 ms |
+| --- | --- | --- | --- | --- |
+| Fresh runner, status motion cases alone | 30 | 30 | 469 to 975 ms | 21 |
+| The same runner again, caches warm | 110 | 0 | 300 to 347 ms | 0 |
+| OS file cache dropped (`drop_caches`) | 10 | 0 | 300 to 365 ms | 0 |
+| `~/.cache` emptied but for the browser | 10 | 9 | 412 to 914 ms | 6 |
+| `~/.cache/gstreamer-1.0` alone removed | 10 | 0 | 300 to 339 ms | 0 |
+| `~/.cache/mesa_shader_cache` alone removed | 10 | 10 | 457 to 873 ms | 6 |
+| Both, OS file cache and `~/.cache` | 10 | 10 | 428 to 897 ms | 7 |
+| Fresh runner, full suite | 10 | 0 | 302 to 335 ms | 0 |
+
+The first browser run on a machine creates two caches under `~/.cache`: GStreamer's plugin registry
+and Mesa's shader cache. Removing the GStreamer registry changes nothing; removing Mesa's shader cache
+alone brings the late fade-in back in every run. In every late run the fade-out's own `finish` event
+came late on the browser's animation clock, and in all 420 recorded fade pairs, UX-183's and
+UX-184's in each of the 210 runs (the table's 200 and the full-suite jobs' 10 second runs), the page's
+fade-in started at the same timeline time as the fade-out's `finish`. So the time goes to the fade-out's
+frames, not to the page's handling of `finish`. The likely mechanism, inferred from the cache's name
+and the timing rather than measured: with no GPU, Mesa draws WebKit's composited layers in software,
+and with an empty cache it compiles WebKit's shaders the first time they are drawn. The host has no
+`/dev/dri`; the runner's renderer was not read.
+
+A full run on a fresh runner passed UX-183 in 10 of 10. That fits the status and health cases before
+UX-183 drawing first and filling the cache, but no run checked the cache after them. It also fits the
+host, whose cache has been warm since its first run, never failing UX-183 when idle.
+
+The host reproduces it. At 5:00pm Eastern, the status motion cases alone ran with Mesa pointed at a new,
+empty directory (`MESA_SHADER_CACHE_DIR`), then again with the same directory, three times over. With
+the directory empty, UX-183 failed in 3 of 3 runs (454 to 724 ms) and UX-184 in 3 of 3 (707 to
+712 ms); with it filled by the run before, both passed in 3 of 3, as they did with the host's own
+cache.
+
+Why T01's unchanged runner job passed UX-183 in 13 of 13, files runs included, was not established;
+it fits only if that job's first browser run was a full one.
+
+**Not a page defect.** The cost is a one-time compile in a software renderer on a fresh machine, the
+same kind of late event as the starved host in [E5](#e5-ux-184-ux-183-and-ux-103-mainly-on-a-starved-host).
+The page starts its fade-in on the fade-out's `finish`, as UX-183's "then" asks.
+
+**Not established:** the renderer and which shaders are compiled; why UX-184, the second case, is late
+less often than UX-183 (21 of 30 against 30 of 30).
 
 ## What was not done
 
