@@ -17,6 +17,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # The browser suite's cases time out at 2 minutes each (acceptance/ui/run.ts); a job past this
+    # has hung, and fails instead of holding the runner for GitHub's default 6 hours.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -25,6 +28,34 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # The black-box browser suite (localswim #0084), in WebKit against this checkout's public/.
+      # docs/qualification/webkit-host-failures.md, Recommendations and E7: it runs in its full
+      # order, and Mesa's shader cache is kept between jobs, because a fresh runner draws its first
+      # fades late while Mesa compiles WebKit's shaders.
+      - name: Read the runner image
+        id: image
+        run: echo "key=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright's browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('acceptance/package-lock.json') }}
+      - name: Cache Mesa's shader cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/mesa_shader_cache
+          key: mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
+          restore-keys: |
+            mesa-${{ runner.os }}-${{ runner.arch }}-
+      - name: Install WebKit and its system libraries
+        run: npx --prefix acceptance playwright install --with-deps webkit
+      - name: Report Mesa's shader cache before the suite
+        run: du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
+      - name: Run the browser suite
+        run: node acceptance/ui/run.ts --local public
+      - name: Report Mesa's shader cache after the suite
+        if: always()
+        run: du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
 
   deploy:
     needs: check
