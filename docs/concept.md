@@ -213,8 +213,8 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
     the screen; the bell dims again and the next tap brings it back.
   - **A tap on the dimmed bell MUST bring it to full on, with a chime to confirm, and MUST NOT turn
     alerts off** (Terry: "it would annoy tf out of me to try to bring bell full on and tapping it
-    turns it off"). A tap on the full-strength bell turns alerts off; so does a second tap on a bell
-    that stayed dimmed after the first, when the browser cannot give sound at all.
+    turns it off"). A tap on the full-strength bell turns alerts off; so does a tap on a bell
+    still dimmed 1.5 s after the last tap on it, when the browser cannot give sound at all.
   - **The choice is not stored**: alerts are on again each time the page opens.
 
 ### 3.2 Display 1: all projects ("ruthlessly minimalist")

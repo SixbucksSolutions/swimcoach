@@ -12,8 +12,17 @@ import { BELL } from "./format.js";
 let soundOn = true;
 /** @type {AudioContext|null} */
 let audio = null;
-/** Whether the bell's last tap was spent asking for sound on a dimmed bell (UX-224). */
-let bellAsked = false;
+/**
+ * How long a dimmed bell waits for sound after a tap on it before another tap on it turns alerts off
+ * (UX-224). A browser that will never give sound cannot be told from a slow one any other way.
+ */
+const BELL_WAIT_MS = 1500;
+/**
+ * When a tap on the dimmed bell first asked for sound, on performance.now()'s clock; null when no
+ * such tap is waiting (UX-224).
+ * @type {number|null}
+ */
+let bellAskedAt = null;
 /** @type {Set<string>|null} */
 let knownNeeds = null;
 
@@ -55,6 +64,17 @@ function chime() {
 }
 
 /**
+ * The audio system started or stopped: redraw the bell. Once sound is live the bell's tap has done
+ * its asking, so a bell that dims again later gets a fresh first tap (UX-224).
+ */
+function onSoundChange() {
+  if (live()) {
+    bellAskedAt = null;
+  }
+  paintBell();
+}
+
+/**
  * Asks the browser for sound, from inside a tap or a key press (UX-223). Does nothing while alerts
  * are off or sound is already live. The audio system can also stop later (iOS interrupts it when the
  * app leaves the screen), so every tap asks again, and every change of its state redraws the bell.
@@ -70,9 +90,9 @@ export function unlockSound() {
       return;
     }
     audio = new Ctor();
-    audio.onstatechange = paintBell;
+    audio.onstatechange = onSoundChange;
   }
-  audio.resume().then(paintBell, reportError);
+  audio.resume().then(onSoundChange, reportError);
 }
 
 /**
@@ -115,19 +135,29 @@ export function onGesture(event) {
 
 /**
  * The bell's tap. On a dimmed bell it brings sound to life and alerts stay on (UX-224); otherwise it
- * turns alerts on or off. A bell that is still dimmed after one such tap (no audio system, or iOS
- * holding it during a call) turns off on the next, so off is always within reach. It chimes once
- * whenever it leaves alerts on.
+ * turns alerts on or off. A bell still dimmed BELL_WAIT_MS after such a tap (no audio system, or iOS
+ * holding it during a call) turns off on the next, so off is always within reach; a tap sooner than
+ * that only asks again. It chimes once when it turns alerts on or first asks for sound.
  */
 export function onBell() {
-  const wake = soundOn && !live() && !bellAsked;
-  if (!wake) {
+  const now = performance.now();
+  const dimmed = soundOn && !live();
+  const first = dimmed && bellAskedAt === null;
+  if (first) {
+    bellAskedAt = now;
+  } else if (!dimmed || now - (bellAskedAt ?? now) >= BELL_WAIT_MS) {
     soundOn = !soundOn;
+    bellAskedAt = null;
   }
-  bellAsked = wake;
   unlockSound();
+  // Turned on with sound not live: this tap did the asking, so the wait runs from it.
+  if (!(first || dimmed) && soundOn && !live()) {
+    bellAskedAt = now;
+  }
   paintBell();
-  chime();
+  if (first || !dimmed) {
+    chime();
+  }
 }
 
 /**
