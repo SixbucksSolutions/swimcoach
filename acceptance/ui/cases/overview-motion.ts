@@ -9,7 +9,9 @@ import { tapDot } from "./project-support.ts";
 
 const PHASE_MS = 300;
 const GHOST_GONE_MS = 900;
-const STILL_STEP_MS = 25;
+/** A move is 0.3 s, at most 0.6 s with a delay; this allows for a busy host's late animation events. */
+const MOTION_ENDS_MS = 1500;
+const MOTION_STEP_MS = 25;
 
 const RECORDER = `
 (() => {
@@ -76,12 +78,13 @@ async function changeTo(ctx: UiContext, first: Json, next: Json): Promise<Move[]
 }
 
 /**
- * Waits in real time, at most GHOST_GONE_MS, until every move the page started with animate() has
+ * Waits in real time, at most MOTION_ENDS_MS, until every move the page started with animate() has
  * ended. Those moves run on the browser's own time, not the page clock. CSS animations and transitions
  * are left out: GO TO KEYBOARD's breath (UX-211) runs for 80 s.
  */
 async function untilMotionEnds(ctx: UiContext): Promise<void> {
-  for (let waited = 0; waited <= GHOST_GONE_MS; waited += STILL_STEP_MS) {
+  const deadline = Date.now() + MOTION_ENDS_MS;
+  while (true) {
     // biome-ignore lint/performance/noAwaitInLoops: each step looks, then waits in real time
     const moving = await ctx.page.evaluate<number>(
       "document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length",
@@ -89,9 +92,11 @@ async function untilMotionEnds(ctx: UiContext): Promise<void> {
     if (moving === 0) {
       return;
     }
-    await pause(STILL_STEP_MS);
+    if (Date.now() >= deadline) {
+      throw new Error(`The page was still moving after ${MOTION_ENDS_MS} ms.`);
+    }
+    await pause(MOTION_STEP_MS);
   }
-  throw new Error(`The page was still moving after ${GHOST_GONE_MS} ms.`);
 }
 
 function greens(ctx: UiContext, names: readonly string[]): Json {

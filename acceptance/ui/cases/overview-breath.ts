@@ -64,6 +64,8 @@ const breathCases: UiCase[] = [
       await openWith(ctx, ctx.example("afternoon"));
       await inStep(ctx, "after load");
       await pause(WARM_UP_MS);
+      // This 10 s and the poll's 10 s below are coupled: together they place the 20 s interval's poll
+      // just inside the poll's run (UX-072's comment below). Moving either moves the poll out of it.
       await ctx.advance(10_000);
       const before = await inStep(ctx, "between polls");
       assert.ok(before >= WARM_UP_MS, `The breath has run for a while (${before} ms).`);
