@@ -73,6 +73,19 @@ once the architect runs; until then the laptop session is the lead, as before.
   higher one, so the keeper MUST raise any architect or dev lead it starts (`set_session_model`,
   `set_session_effort`) and confirm both with `get_session`; if the app refuses, it MUST ask Terry
   to set them before that session builds.
+- **For swimcoach, the architect runs on Fable and reviews and merges; dev leads on Opus/high work the
+  tickets** (Terry, 2026-12-14: "kick off a dev lead at opus/high to work tickets, you are the
+  architect at fable to review and merge code"; "dev lead(s) on agentspace box with appropriate
+  lease"). This replaces "Opus/high" for swimcoach's architect in the bullet above; its effort is what
+  Terry sets in the app. A dev lead MUST run on the agentspace host under a lease the keeper made for
+  its turn, and the architect MUST raise it to Opus/high and confirm both with `get_session` before it
+  builds. The independent review vote stays an `Opus/high` subagent that did not write the change.
+- **Releases, turns and stories** (Terry, 2026-12-14). A release is an epic card titled
+  `v0.<nn>: <name>`, two digits after the point ("0.07 through 0.11"), following v0.6. A story card's
+  title MUST start with `E0.<nn>-T<nn>-S<mm>: `, where T is the turn's number and S the story's number
+  within that turn ("story cards should be prefixed with E0.07-T[nn]-S[mm]"). Every story in a turn
+  MUST be workable independently of the others in it ("it is assumed all stories in a turn can be
+  worked independently"); a story that waits on another's result goes in a later turn.
 - **Terry starts a fresh keeper** with `/clear` and then this prompt:
 
   > You are swimcoach Agentspace keeper (laptop), the Claude desktop session in C:\Projects\swimcoach.
