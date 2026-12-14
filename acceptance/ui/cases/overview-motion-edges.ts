@@ -18,7 +18,10 @@ function isStatePoll(url: string): boolean {
   return url.includes("/state");
 }
 
-/** Inside the exit's 0.3 s (UX-178), so a ghost that has come and gone cannot pass for one still there. */
+/**
+ * How long, in real time, the case waits for the ghost: inside the exit's 0.3 s (UX-178), and well past
+ * the under 50 ms the page took to draw it in T01's record (E4), so a failing run fails fast.
+ */
 const GHOST_DRAWN_MS = 250;
 const GHOST_STEP_MS = 10;
 
