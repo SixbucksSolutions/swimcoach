@@ -91,6 +91,11 @@ FGA T04
   games on the couch, that answers at a glance "is everything still moving, and who is on the
   strugglebus". His words for the two reactions he wants: "awesome all are green, back to video game!"
   and "FGA project just popped yellow, needs investigation, why is it struggling?"
+- **Color is the product** (Terry, 2026-12-13, on the iPad at UX-220's scale): the text is "perfectly
+  readable, but honestly the color matters more than the text. The amount of signal from color alone
+  is 85% of what I wanted from this project". RFC 2119 keywords; the capitals are load-bearing. A
+  design choice that trades text for color the eye can read from across the room SHOULD go to color,
+  and a change MUST NOT make a card's color harder to read at a glance to fit more text.
 - Terry says he is not good at UI/UX and wants concepts turned into good design for him. He likes
   detail but asked to be held to simplicity on the phone.
 - The project description calls it "a mobile-first monitoring and alerting solution".

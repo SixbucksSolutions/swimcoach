@@ -108,19 +108,20 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Where it stands
 
-**As of 2026-12-13, 6:05pm Eastern.** Terry had the keeper resume work and start the architect on
-2026-12-13; the lease is size `s` and expires 2026-12-14. If a line here is stale, `git log`, the board
-and [docs/planning/RESUME.md](planning/RESUME.md) are right.
+**As of 2026-12-14, 12:14pm Eastern.** Terry had the keeper take a size `m` lease and start the
+architect on 2026-12-14 for one quick card, #0075; the lease expires 2026-12-15. If a line here is
+stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. The primary viewer is Terry's iPad Air 11 inch (M2) in portrait, home-screen app: since #0073 (PR #79, 2026-12-13) a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221, superseding UX-214, UX-215 and UX-218), no wake-lock cap (UX-217); the iPhone 16 Pro is unchanged |
 | #0073 | Nine half rows on the iPad at 1.09: Terry chose it over a 13 inch iPad Air ($799 for the same one extra row; two columns did not feel like good UX to him). Merged as `c531a19`, deployed as Worker version `f933fd99`, and completed by Terry 2026-12-13 ("Reviewed & approved"). It ran as a lone card, not as a release or turn milestone |
-| The board | Every card through #0071, and #0073, completed by Terry; Backlog holds his #0021 to #0031 and #0041, and #0072 |
-| The UX ledger | 221 rows, 63 superseded |
+| #0075 | Alerts start on (Terry: "it's very rare if ever that I'd run the swimcoach app and not want audio alerts on"). WebKit plays no sound before a tap, so the bell opens as the on bell at half strength, the first tap anywhere brings sound to life, and a tap on the dimmed bell goes to full on, never off, with a 1.5 s wait before a still-dimmed bell can be turned off (UX-222 to UX-224; UX-129 superseded). PR #80, merged as `005388f`, deployed as Worker version `1ae38535`, in Ready For Review since 2026-12-14. **Not yet checked on Terry's iPad.** The reviewer's open design note, Terry's call: an asking tap on the dimmed bell never expires while sound stays off, so hours later the next tap on a still-dimmed bell turns alerts off. It ran as a lone card, not as a release or turn milestone |
+| The board | Every card through #0071, #0073 and #0074 completed by Terry; #0075 in Ready For Review; Backlog holds his #0021 to #0031 and #0041, and #0072 |
+| The UX ledger | 224 rows, 64 superseded. Nine slots at once (UX-219) is not yet seen on Terry's iPad; UX-220's scale is, in his 2026-12-13 screenshot of six Cards |
 | Milestones | `scripts/milestones.json` is empty; nothing is being reported |
 | In flight | Nothing |
-| Known gap | Card #0072 (Backlog, Terry's call 2026-12-13): five WebKit browser cases fail on this host on `main` and on #0073's branch alike, all phone motion timing (UX-184/185, UX-072/076, UX-103 to 106/147, UX-109/110, UX-179); the iPad cases pass |
+| Known gap | Card #0072 (Backlog, Terry's call 2026-12-13): five WebKit browser cases fail on this host on `main` and on #0073's branch alike, all phone motion timing (UX-184/185, UX-072/076, UX-103 to 106/147, UX-109/110, UX-179); the iPad cases pass. On 2026-12-14 three failed in every full run (UX-072/076, UX-109/110, UX-179) and UX-178 failed now and then, on `main` and on #0075's branch alike; the other cases of the 153 passed |
 | Still open from before | The fake-data motion test (RESUME, "Next") |
 | The host | Architect at Opus 5.5/high. `npm ci` and `npm run check` pass; `gh` is signed in; `uv` is installed; Playwright's Chromium and WebKit are installed, with their system libraries. Root disk 19 GiB, 55% used; 2 vCPU, 7.5 GiB. Agentspace releases a lease after an hour with no proof of life (agentspace `docs/using-agentspace.md`, "Proof of life"); a working session is proof |
 | The board from the host | `scripts/localswim.sh` answers. `card list` returns only its first 50 cards and refused the `--cursor` it returned (HTTP 400); `board get --view lanes <board>` returns every card with its lane, and is the one to use |
