@@ -77,6 +77,13 @@ async function changeTo(ctx: UiContext, first: Json, next: Json): Promise<Move[]
   return await movesOf(ctx);
 }
 
+/** How many animations the page started with animate() are still running or waiting on a delay. */
+function scriptMoves(ctx: UiContext): Promise<number> {
+  return ctx.page.evaluate<number>(
+    "document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length",
+  );
+}
+
 /**
  * Waits in real time, at most MOTION_ENDS_MS, until every move the page started with animate() has
  * ended. Those moves run on the browser's own time, not the page clock. CSS animations and transitions
@@ -84,18 +91,14 @@ async function changeTo(ctx: UiContext, first: Json, next: Json): Promise<Move[]
  */
 async function untilMotionEnds(ctx: UiContext): Promise<void> {
   const deadline = Date.now() + MOTION_ENDS_MS;
-  while (true) {
-    // biome-ignore lint/performance/noAwaitInLoops: each step looks, then waits in real time
-    const moving = await ctx.page.evaluate<number>(
-      "document.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length",
-    );
-    if (moving === 0) {
-      return;
-    }
-    if (Date.now() >= deadline) {
-      throw new Error(`The page was still moving after ${MOTION_ENDS_MS} ms.`);
-    }
+  let moving = await scriptMoves(ctx);
+  while (moving > 0 && Date.now() < deadline) {
+    // biome-ignore lint/performance/noAwaitInLoops: each step waits in real time, then looks
     await pause(MOTION_STEP_MS);
+    moving = await scriptMoves(ctx);
+  }
+  if (moving > 0) {
+    throw new Error(`The page was still moving after ${MOTION_ENDS_MS} ms.`);
   }
 }
 
