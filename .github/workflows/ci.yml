@@ -48,8 +48,27 @@ jobs:
           key: mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
           restore-keys: |
             mesa-${{ runner.os }}-${{ runner.arch }}-
+      # WebKit's system libraries are about 190 MB of Ubuntu packages, and the mirror once served
+      # them at about 70 KB/s, a 24-minute install. apt keeps the packages it downloads in a cached
+      # directory, so a later job installs from disk and downloads only what the mirror has updated.
+      - name: Cache WebKit's Ubuntu packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
+          restore-keys: |
+            apt-${{ runner.os }}-${{ runner.arch }}-
+      - name: Point apt's package cache at the cached directory
+        run: |
+          mkdir -p ~/.cache/apt-archives/partial
+          printf 'Dir::Cache::archives "%s";\nAPT::Keep-Downloaded-Packages "true";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/apt-archives" | sudo tee /etc/apt/apt.conf.d/99swimcoach-archives
+          find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Cached packages:"
       - name: Install WebKit and its system libraries
         run: npx --prefix acceptance playwright install --with-deps webkit
+      - name: Let the cache step read apt's packages
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" ~/.cache/apt-archives
+          find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Packages after the install:"
       - name: Report the runner's CPU and Mesa's shader cache before the suite
         run: |
           lscpu | grep -E '^Model name' || echo "CPU model not reported"
