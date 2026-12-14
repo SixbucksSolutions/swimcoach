@@ -18,6 +18,23 @@ function isStatePoll(url: string): boolean {
   return url.includes("/state");
 }
 
+/** Inside the exit's 0.3 s (UX-178), so a ghost that has come and gone cannot pass for one still there. */
+const GHOST_DRAWN_MS = 250;
+const GHOST_STEP_MS = 10;
+
+/**
+ * Waits in real time, at most GHOST_DRAWN_MS, until the page has drawn a ghost. Playwright reports the
+ * poll's response from Node, which can come before the page's own fetch has resolved and the page has
+ * drawn the exit, so the case counts once the page has drawn it, or the wait runs out.
+ */
+async function untilGhostDrawn(ctx: UiContext): Promise<void> {
+  const deadline = Date.now() + GHOST_DRAWN_MS;
+  // biome-ignore lint/performance/noAwaitInLoops: each step looks, then waits in real time
+  while ((await ctx.page.locator(".ghost").count()) === 0 && Date.now() < deadline) {
+    await pause(GHOST_STEP_MS);
+  }
+}
+
 export const motionEdgeCases: UiCase[] = [
   {
     ids: ["UX-190"],
@@ -49,6 +66,7 @@ export const motionEdgeCases: UiCase[] = [
       const first = ctx.page.waitForResponse((r) => isStatePoll(r.url()));
       await ctx.advance(POLL_MS);
       await first;
+      await untilGhostDrawn(ctx);
       assert.equal(await ctx.page.locator(".ghost").count(), 1, "Bravo is mid-exit.");
       // A second poll lands at once, as when the app wakes and two polls arrive together, and a
       // milestone has gone done.
