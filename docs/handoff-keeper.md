@@ -192,7 +192,7 @@ this conversation: it changes with every start.
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | One size `m` lease for the architect, made 2026-12-15 after the overnight ones expired at 6:00am, expiring 7:11pm Eastern that day, sooner if the host has no proof of life for an hour. No turn lease is held. Release it on Terry's word |
+| swimcoach's host | No lease is held: Terry had the last one (the architect's, made 2026-12-15) released at 1:11pm Eastern that day so the host stops. A new one is made when Terry asks for the architect or a turn |
 | The architect | Its session is alive and idle. Release v0.07 is closed: stories #0081 to #0084 and the epic #0076 are Completed (Terry, 2026-12-15), and both v0.07 milestones were stopped. No next release is approved; v0.08 to v0.11 are in Backlog |
 | The board | Nothing is in flight. #0072 (WebKit host-timing failures) is in Backlog |
 | Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
