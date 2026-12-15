@@ -23,8 +23,8 @@ const WORDS = Object.freeze({
 });
 
 /**
- * The words for a reason (frozen in view.js): silent is aged to the body's now, stalled is active time. null for an unknown reason, or
- * for needs_terry without an ask.
+ * The words for a reason (frozen in view.js): silent is aged to the body's now, and stalled is active
+ * time, which is not aged. null for an unknown reason, or for needs_terry without an ask.
  * @param {string} reason
  * @param {string|null} needsMe
  * @param {{silent: number, idle: number}} ages   seconds: now - updated_at, and active time since a move
