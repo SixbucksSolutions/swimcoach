@@ -9,8 +9,10 @@ permissions:
   contents: read
 
 # One deploy at a time. On main, a newer push waits behind the running one instead of
-# cancelling it, so a deploy never stops half way. On a pull request, which never deploys, a newer
-# push cancels the older run: check takes about 5 minutes since it runs the browser suite.
+# cancelling it, so a deploy never stops half way. GitHub keeps one waiting run per group, so a
+# third push cancels the waiting second; the third includes the second's commit. On a pull
+# request, which never deploys, a newer push cancels the older run, running or waiting: check takes
+# about 5 minutes since it runs the browser suite.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -49,7 +51,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('acceptance/package-lock.json') }}
+          # The browser build's directory names no OS release, so the key carries the runner
+          # image: a WebKit built for one Ubuntu release is never restored on another.
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
       - name: Cache Mesa's shader cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
