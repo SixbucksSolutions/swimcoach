@@ -123,6 +123,12 @@ epic's description, and the two decisions come first because the tuning depends 
 | Was #0028 | **Terry's decision (D2):** `estimate_hours`. Three options: counts only and retire that half of D2; an optional per-lane hours figure the server ignores; a per-ticket list. The contract refuses the field today. The architect told Terry it leans toward counts only | `contract/README.md`, "Open for Terry" item 1; `docs/concept.md` section 8 item 11 |
 | Was #0024 | Tune the thresholds with real agent data | `contract/api.md` section 6.8; `docs/concept.md` section 8 item 2 |
 
+**The data is found and measured (2026-12-15):** [v0.08-metrics-data.md](planning/v0.08-metrics-data.md)
+rebuilds 187 real milestones across four projects. It found that a paused release reads "Running late"
+because the look-back is wall-clock time, which is now the center of the tuning story. Epic #0077 is In
+Progress; the two decisions are being put to Terry one at a time, Needs Terry first. The scripts are on
+branch `localswim/0077-metrics-replay`. The next paragraphs are how the search started.
+
 **Find the data before planning the tuning.** swimcoach keeps little history: `stop` deletes a milestone
 with all its samples (`contract/api.md` section 5, `src/board/store.ts`), and old samples are trimmed
 (section 10). So v0.07's reports are gone, and every other stopped milestone's are too. The architect
