@@ -11,7 +11,7 @@ code is throwaway; this folder is not.
 | [`api.md`](api.md) | The HTTP contract: routes, auth, validation, the lifecycle, every state field and how it is computed, errors, time control for tests | MVP-01 A |
 | [`cli.md`](cli.md) | The `swimcoach` command line agents run: `report`, `stop`, output, exit codes, the token file | MVP-01 A |
 | [`schemas/report.schema.json`](schemas/report.schema.json) | The report body, plus in `$defs` the stop body, both write responses and the error body | MVP-01 A |
-| [`schemas/state.schema.json`](schemas/state.schema.json) | The `GET /api/2026-11-14/state` body | MVP-01 A |
+| [`schemas/state.schema.json`](schemas/state.schema.json) | The `GET /api/2026-12-15/state` body | MVP-01 A |
 | [`schemas/examples/`](schemas/examples/) | Example bodies; every one MUST validate | MVP-01 A |
 | `fixtures/` | Golden metric fixtures | MVP-01 B |
 | `ux-ledger.md` | Every screen state and transition | MVP-01 C |
@@ -42,6 +42,9 @@ reaches the shared definitions as `report.schema.json#/$defs/...`.
 - `state.small-blocks.json` covers decision D1, which no mock scenario reaches: one milestone under its
   cap (green) and one over it (yellow, though also stalled). Its `metrics` come from the prototype's
   `trend_of()`.
+- On 2026-12-15 every state example moved to API 2026-12-15: each card gained `active_minutes_since_move`,
+  and the cards with a ticket in Needs Terry took new `metrics` and `spark`, computed by
+  `contract/tools/make-fixtures.py` from the mock's own series.
 - `state.empty.json` is the `no_data` board.
 
 ### How the examples were validated
@@ -101,16 +104,22 @@ Each of these was a judgment call the stories left open. The reasons are in the 
 | Decision | Where | Short reason |
 | --- | --- | --- |
 | Tests control time with a per-request `Swimcoach-Test-Now` header, honored only by a test deployment; production refuses it. The switch fails closed, and production does not define it | `api.md` 9 | Keeps the report timestamp-free; stateless; same build in both places; V2 implements one header |
-| The server returns every metric and verdict (`metrics`, `mode`, `color`, `reason`, `feed`) in `GET /api/2026-11-14/state` | `api.md` 6 | One definition in one place, and the black-box suite can check the math through HTTP alone |
+| The server returns every metric and verdict (`metrics`, `mode`, `color`, `reason`, `feed`) in `GET /api/2026-12-15/state` | `api.md` 6 | One definition in one place, and the black-box suite can check the math through HTTP alone |
 | `metrics` is pure math and ignores D1; D1 lives in `mode`, `color` and `reason` | `api.md` 6.3, 6.5 | The golden fixtures check one formula everywhere |
 | D1 cards turn yellow for `over_budget` only (and gray for `silent`, since API 2026-11-14), not for stalled | `api.md` 6.6 | D1's own words, plus the silent-feed rule; a one-story milestone has nothing to move for hours |
+| RTR, trend, pace, chance and the stall count active work only: cards waiting on Terry are left out, time is active time, and the clock is read against the cap now in force | `api.md` 6.3 | Terry, 2026-12-15: "Leave them out", and "agent work shouldn't get punished because I took a nap" |
+| Active times are compared in whole seconds | `api.md` 6.3 | Decimal hours are not exact in binary; every implementation MUST agree at exactly 45 minutes |
+| Hours that go down start the trend and the stall timer again; the older samples stay stored | `api.md` 4.4 | Active time has to run forward, and some reporters restart a milestone's hours |
+| A report with no card left to count stores no sample | `api.md` 4.4 | There is no RTR to sample; the trend keeps the samples before it |
+| `active_minutes_since_move` stands still between reports | `api.md` 6.2 | The server learns of active time only from a report |
+| The Work bar shows all five lanes, so it can disagree with RTR while a card waits on Terry | `api.md` 6.3 | "4 of 6 tickets" MUST stay true to the board |
 | A done milestone is `total > 0` and every card finished | `api.md` 6.2 | The report has no `status` field any more |
 | Project and milestone match ASCII case-insensitively; the newest spelling displays | `api.md` 4.3 | Catches `fga`/`FGA` strays; ASCII-only folding gives every language the same answer |
 | Names with edge whitespace or control characters are refused, never trimmed; both sets are fixed code point lists, never a regex `\s` | `api.md` 4.1 | The server never silently changes a key, and every engine agrees on which names are refused |
 | Unknown fields are refused | `api.md` 4.1 | A misspelled optional field fails loudly instead of vanishing |
 | One report per request; arrays refused | `api.md` 4.1 | The CLI sends one; no partial-failure rule needed |
-| A duplicate is the same sample within 60 s, and it stores nothing | `api.md` 4.4 | Codex and Claude on one project must not double the evidence; a 10-minute heartbeat still stores |
-| Stop is `POST /api/2026-11-14/stop` with a JSON body | `api.md` 5 | Names have spaces and MAY have `/`; a body avoids percent-encoding across shells |
+| A duplicate is the same hours and counts within 60 s, and it stores nothing | `api.md` 4.4 | Codex and Claude on one project must not double the evidence; a 10-minute heartbeat still stores |
+| Stop is `POST /api/2026-12-15/stop` with a JSON body | `api.md` 5 | Names have spaces and MAY have `/`; a body avoids percent-encoding across shells |
 | Stopping an untracked milestone is `404 not_tracked`, CLI exit 3 | `api.md` 5, `cli.md` 3 | A mistyped stop must not pass for success |
 | No day boundary: a milestone shows from first report to stop, and its trend uses all its samples | `api.md` 6.9 | The lifecycle says only stop removes a card; it also fixes the midnight rollover defect |
 | `tldr`, `cards`, `block`, `events` and lane overrides are gone | `api.md` 6.10 | The frozen report carries none of them, and the page showed no events |
@@ -118,13 +127,13 @@ Each of these was a judgment call the stories left open. The reasons are in the 
 
 ## Open for Terry
 
-1. **D2 and `estimate_hours`.** Decision D2 (2026-11-13) said the report contract "accepts an optional
-   per-ticket `estimate_hours`, so switching later needs no agent change". The report frozen the same day
-   carries **counts only**: there are no per-ticket entries for an estimate to sit on. This contract
-   **leaves `estimate_hours` out**, and a report that sends it is refused as an unknown field. Weighting
-   RTR by estimate later would need a contract change and a CLI change. Terry's options: accept counts
-   only and retire that half of D2; or add an optional per-lane hours figure (for example
-   `lane_hours.ready_for_work`) that the server ignores for now; or bring back a per-ticket list.
+Nothing is open. Closed:
+
+1. **D2 and `estimate_hours`: retired 2026-12-15.** Decision D2 (2026-11-13) wanted an optional per-ticket
+   `estimate_hours` in the report, so that RTR could be weighted by it later. Reports carry **counts only**,
+   and `estimate_hours` stays refused as an unknown field. Terry took the architect's recommendation
+   ("Whatever you recommend is fine") after 277 real estimates, used as weights, left RTR's verdict unchanged
+   (`docs/planning/v0.08-metrics-data.md`, finding 4).
 
 ## For the Lead
 

@@ -8,7 +8,8 @@ in the same commit.
 The metric math is defined in [`docs/concept.md` section 4](../docs/concept.md) and, where that text is
 silent, by `trend_of()`, `progress()` and `chance_to_finish()` in
 [`reference/prototype/server.py`](../reference/prototype/server.py). This document says which inputs feed
-that math and what the server returns; it does not restate the formulas.
+that math and what the server returns; it does not restate the formulas. Since API 2026-12-15 those inputs
+count active work only (6.3), which the prototype does not.
 
 ## 1. Conventions
 
@@ -54,19 +55,19 @@ that math and what the server returns; it does not restate the formulas.
 
 | Method | Path | Purpose | Section |
 | --- | --- | --- | --- |
-| `POST` | `/api/2026-11-14/report` | Store one complete status report; the first one for a (project, milestone) adds it | 4 |
-| `POST` | `/api/2026-11-14/stop` | Stop tracking one (project, milestone) and delete its history | 5 |
-| `GET` | `/api/2026-11-14/state` | Everything the page renders | 6 |
+| `POST` | `/api/2026-12-15/report` | Store one complete status report; the first one for a (project, milestone) adds it | 4 |
+| `POST` | `/api/2026-12-15/stop` | Stop tracking one (project, milestone) and delete its history | 5 |
+| `GET` | `/api/2026-12-15/state` | Everything the page renders | 6 |
 | `GET` | `/healthz` | Liveness: `200 {"ok": true}` | 7 |
 | `GET` | `/` | The page (MVP-08) | 7 |
 
-There is **no create route.** The first report adds a (project, milestone); `POST /api/2026-11-14/stop` removes it.
+There is **no create route.** The first report adds a (project, milestone); `POST /api/2026-12-15/stop` removes it.
 Any other method on these paths MUST get `405 method_not_allowed` with an `Allow` header; any other path
 MUST get `404 not_found`.
 
 ### Versioning
 
-Every API path carries the date of the API version it belongs to: `/api/2026-11-14/...`. Terry's rule,
+Every API path carries the date of the API version it belongs to: `/api/2026-12-15/...`. Terry's rule,
 2026-11-13, in his words: "non-API-breaking changes to fix defects behind endpoints do not require a
 version rev. We do rev the date if we add, change behavior, or remove methods/endpoints."
 
@@ -83,9 +84,10 @@ any other unserved date.
 | Date | Status | Change |
 | --- | --- | --- |
 | `2026-11-13` | Retired 2026-11-14 | The first API: report, stop, state |
-| `2026-11-14` | Current | A `silent` card's `color` is `gray`, not `yellow` (6.6; Terry: "that is a date rev for sure") |
+| `2026-11-14` | Retired 2026-12-15 | A `silent` card's `color` is `gray`, not `yellow` (6.6; Terry: "that is a date rev for sure") |
+| `2026-12-15` | Current | RTR, trend, pace, chance and `stalled` count active work only, on Terry's decisions of 2026-12-15 (`docs/concept.md` section 8, items 1 and 16): cards in Needs Terry are left out of RTR, time is active time, and the clock is read against the cap now in force (4.4, 6.2, 6.3, 6.9). `active_minutes_since_move` is new. No threshold changed |
 
-## 4. `POST /api/2026-11-14/report`
+## 4. `POST /api/2026-12-15/report`
 
 ### 4.1 Body
 
@@ -149,7 +151,7 @@ parse (`400 invalid_json`), then the schema (`400 invalid_report`).
   implementation agrees. `FGA`/`M12` and `fga`/`m12` are one milestone.
 - **The newest report's spelling is the display spelling.**
 - A mistyped name makes a separate, stray milestone. That consequence is accepted (Terry, 2026-11-13);
-  `POST /api/2026-11-14/stop` removes it.
+  `POST /api/2026-12-15/stop` removes it.
 
 ### 4.4 What a report does
 
@@ -160,18 +162,26 @@ On a valid report, received at time `T` (section 9), the server MUST, as one ato
 2. **Replace the milestone's snapshot** with this report's fields, and set `updated_at = T`. The newest
    report always wins, even when `active_hours` went down: each report is the agent's complete picture.
 3. **Set `last_move_at = T` when any of the five lane counts differs** from the previous snapshot. A
-   change in hours alone is not a move.
-4. **Store a sample** `(T, work, clock, finished, total)`, where `work = finished / total` and
-   `clock = active_hours / cap_hours`, unless one of these holds:
-   - `total` is 0 or `active_hours` is 0: the sample is undefined, so none is stored (`"sample": "none"`),
-     as in the prototype's `progress()`.
-   - **Duplicate:** the milestone's newest stored sample was received less than 60 seconds before `T`
-     and has the same `work`, `clock`, `finished` and `total`. None is stored (`"sample": "duplicate"`).
-     Codex and Claude can both work one project, and two agents reporting the same picture MUST NOT
-     double the evidence the trend and chance math counts.
-   - Otherwise `"sample": "stored"`.
+   change in hours alone is not a move. The server also keeps the report's `active_hours` at that moment,
+   which `active_minutes_since_move` (6.2) is measured from.
+4. **Start active time again when `active_hours` is lower than in the previous snapshot.** Some reporters
+   restart a milestone's hours, and active time has to run forward. From then on the trend MUST NOT read
+   any sample received before `T`, and `active_minutes_since_move` is measured from this report.
+   `last_move_at` does not change, and the older samples stay stored and in `spark`.
+5. **Store a sample** `(T, active_hours, finished, total, needs_terry)`, as the report gave them, unless
+   one of these holds:
+   - `active_hours` is 0, or every card is in `needs_terry`, or there are no cards: there is no RTR to
+     sample, so none is stored (`"sample": "none"`). The trend keeps reading the samples before it.
+   - **Duplicate:** the milestone's newest stored sample was received less than 60 seconds before `T`, the
+     trend still reads it (step 4), and it has the same `active_hours`, `finished`, `total` and
+     `needs_terry`. None is stored (`"sample": "duplicate"`). Codex and Claude can both work one project,
+     and two agents reporting the same picture MUST NOT double the evidence the trend and chance math
+     counts.
+   - Otherwise `"sample": "stored"`. A report sent during a pause is stored like any other.
 
-Steps 2 and 3 happen for a duplicate too, so a heartbeat keeps the milestone fresh.
+   Work and clock are not stored: the cap they are read against can change later (6.3).
+
+Steps 2 to 4 happen for a duplicate too, so a heartbeat keeps the milestone fresh.
 
 ### 4.5 Response
 
@@ -188,9 +198,9 @@ These bind the agent that fills the report in, not the server; [`cli.md`](cli.md
 - **Decision D3.** A card goes in `needs_terry`, and `needs_me` is sent, only for a gate waiting on Terry
   himself: visual confirmation, Completed, cutover, a demo. An agent-owned gate (for example an Architect
   release) changes nothing, and a card sitting in Ready for review is not by itself a request.
-- **Decision D2** is partly open: see [`README.md`](README.md), "Open for Terry".
+- **Decision D2** counts tickets, not hours: a report carries no estimate (`docs/concept.md` section 8 item 11).
 
-## 5. `POST /api/2026-11-14/stop`
+## 5. `POST /api/2026-12-15/stop`
 
 The last step of a milestone's lifecycle (Terry, 2026-11-13): Terry approves the milestone, every card goes
 to Completed, he tells the project's agent it is complete, and the agent stops tracking it.
@@ -199,7 +209,7 @@ to Completed, he tells the project's agent it is complete, and the agent stops t
   same name rules and the same ASCII case-insensitive matching as a report. Example:
   [`stop.request.json`](schemas/examples/stop.request.json). A malformed body gets `400 invalid_stop`.
 - **Effect:** the server MUST delete the milestone, its samples and its events in one atomic step. It
-  disappears from `GET /api/2026-11-14/state` at once.
+  disappears from `GET /api/2026-12-15/state` at once.
 - **Response:** `200` [`stopResponse`](schemas/report.schema.json), echoing the stored spelling.
 - **Not tracked:** `404 not_tracked`, and nothing changes. The CLI reports this distinctly, so a mistyped
   stop does not look like success while the real card stays on the phone.
@@ -209,7 +219,7 @@ to Completed, he tells the project's agent it is complete, and the agent stops t
   spaces and MAY contain `/`, and a body avoids every percent-encoding question across shells, proxies
   and languages.
 
-## 6. `GET /api/2026-11-14/state`
+## 6. `GET /api/2026-12-15/state`
 
 `200` with [`state.schema.json`](schemas/state.schema.json). Every value is computed at the request's
 `now` (section 9). Examples: one per mock scenario, `state.<scenario>.json` in
@@ -240,31 +250,60 @@ RTR, trend, projection, chance, the call and the card color through HTTP alone.
 | `first_report_at` | When the report that added it arrived |
 | `updated_at` | When the newest report arrived |
 | `last_move_at` | When a report last changed any lane count (section 4.4) |
-| `finished`, `total` | `ready_for_review + completed`, and the sum of all five lanes |
-| `stale` | Not done, and `now - updated_at > stale_minutes`. The page's "Agent silent" warning |
-| `stalled` | Not done, and `now - last_move_at > stall_minutes` |
+| `active_minutes_since_move` | Active minutes (6.3) from the report that last changed a lane count, or whose hours last went down, to the newest report. It stands still between reports, below |
+| `finished`, `total` | `ready_for_review + completed`, and the sum of all five lanes, Needs Terry included |
+| `stale` | Not done, and `now - updated_at > stale_minutes`, in wall-clock time. The page's "Agent silent" warning |
+| `stalled` | Not done, and `active_minutes_since_move > stall_minutes` |
 | `mode`, `color`, `reason` | The card's display verdict (6.5, 6.6) |
 | `metrics` | The metric math (6.3) |
 | `spark` | The RTR timeline (6.9) |
 
 "Done" in this document means `total > 0` and `finished == total`. The report has no `status` field, so
-this is the only way a milestone is done.
+this is the only way a milestone is done. A milestone whose only unfinished cards wait on Terry is not
+done: it is red (6.6).
+
+**`active_minutes_since_move` stands still between reports,** because the server learns of active time only
+from a report. It does not depend on `now`, and a consumer MUST NOT tick it forward by itself: time passing
+is not known to be active time. A pause therefore never makes a milestone `stalled`.
 
 ### 6.3 `metrics`: the math, computed the same way whatever the card shows
 
+**The math counts active work only** (Terry, 2026-12-15; `docs/concept.md` section 8, items 1 and 16).
+Every value below, and every stored sample it reads, is read in these three ways:
+
+- **Cards waiting on Terry are left out.** *Counted* cards are `total - lanes.needs_terry`; a sample's are
+  its own `total - needs_terry`. `finished` is unaffected. The done rule, `mode` and the top-level
+  `finished` and `total` still read all five lanes.
+- **Time is active time.** A sample's place in time is its `active_hours`, not when it was received, so a
+  pause changes nothing. `trend_minutes`, `min_history_minutes`, `stall_minutes` and `trend.minutes` are
+  active minutes; `stale_minutes` alone is wall-clock. **Active times MUST be compared in whole seconds:**
+  each `active_hours` times 3600, rounded to the nearest integer, then subtracted. Decimal hours are not
+  exact in binary, so without this two implementations could disagree at exactly 45 minutes.
+- **The clock is read against the cap now in force.** Every sample's clock is its `active_hours` divided by
+  the newest report's `cap_hours`, so a raised cap does not turn the clock back.
+
+Reports sent in one pause share one moment in active time. Each of their samples counts, and when several are
+equally close to the look-back the first received is the comparison sample.
+
 | Field | Rule |
 | --- | --- |
-| `work` | `finished / total`; `null` when `total` is 0 |
+| `work` | `finished / counted`; `null` when no card is counted |
 | `clock` | `active_hours / cap_hours`; MAY exceed 1 |
-| `rtr` | `work / clock`; `null` when `total` or `clock` is 0 |
-| `trend` | The prototype's `trend_of()` over the milestone's stored samples, field for field (`delta`, `minutes`, `pace`, `proj`, `finish`, `recent_done`, `to_go`); `null` while any "too early to call" gate of `docs/concept.md` section 4.6 fails |
+| `rtr` | `work / clock`; `null` when `work` is `null` or `clock` is 0 |
+| `trend` | The prototype's `trend_of()` over the milestone's samples read as above, field for field (`delta`, `minutes`, `pace`, `proj`, `finish`, `recent_done`, `to_go`); `null` while any "too early to call" gate of `docs/concept.md` section 4.6 fails |
 | `too_early` | `true` exactly when `trend` is `null` |
 | `trend_bin` | From `trend.delta` by the bins of `docs/concept.md` section 4.2: `sharp_up` (>= +0.20), `up` (>= +0.05), `sharp_down` (<= -0.20), `down` (<= -0.05), else `flat`. `null` when `trend` is |
 | `projection_hours` | `trend.finish × cap_hours`: the active hours at which the last card lands. `null` when `trend` or `trend.finish` is |
 | `chance_on_time` | `chance_to_finish(recent_done, clock span, to_go, 1 - clock)` from section 4.4. `null` when `trend` is |
 | `call` | From `chance_on_time` (section 4.5): `on_time` (>= 0.70), `running_late` (<= 0.30), else `toss_up`. `null` when `trend` is |
 
-- The samples are all of the milestone's stored samples, from `first_report_at` on: no day boundary (6.9).
+- The samples are all of the milestone's stored samples since its hours last went down (4.4 step 4), or from
+  `first_report_at` on when they never did: no day boundary (6.9).
+- `trend.to_go` leaves out the cards that waited on Terry at the newest sample. When every card waits, no
+  sample is stored (4.4 step 5), so the trend still describes the last report that had one.
+- **`work` is not `finished / total` while a card waits on Terry.** The page's Work bar shows all five lanes,
+  `finished` of `total`, so the bar and RTR can disagree then (the architect's call, 2026-12-15, localswim #0086). The page MUST
+  NOT explain the difference on screen.
 - **Values MUST NOT be rounded** in `metrics`. Consumers compare with a tolerance.
 - **`chance_on_time` at the limits.** When the negative binomial's success probability `p` rounds to
   exactly 0 in floating point, `chance_on_time` MUST be 1; when `1 - p` rounds to 0, it MUST be 0.
@@ -312,9 +351,9 @@ makes the card red.
   and say nothing current. Until API 2026-11-14, `silent` was yellow; that change moved the date
   (Versioning, above). `silent` keeps its place at row 3, so it still outranks every yellow row.
 
-The mock's words for each reason, for MVP-08: `done` "Done"; `silent` "Agent silent for 35m";
-`running_late` "Running late"; `stalled` "No ticket moved in 52m"; `toss_up` "Toss-up"; `too_early`
-"Too early to call"; `on_time` "On time". The words for `over_budget` and `under_budget` are MVP-08's
+The page's words for each reason: `done` "Done"; `silent` "Agent silent for 35m";
+`running_late` "Running late"; `stalled` "No ticket moved in 52m of work", from
+`active_minutes_since_move`; `toss_up` "Toss-up"; `too_early` "Too early to call"; `on_time` "On time". The words for `over_budget` and `under_budget` are MVP-08's
 and the UX ledger's call. A `needs_terry` card is always `red`, and the overview's GO TO KEYBOARD
 slot lists red cards by title only, so the `needs_me` text shows only in the project display's "Go to
 keyboard" flag. The display's hero shows the call: the words for the first row after `needs_terry`
@@ -338,27 +377,29 @@ polls the page MAY age `last_report_at` itself with the same rule, as the mock d
 
 | Field | Value | Used for |
 | --- | --- | --- |
-| `stale_minutes` | 25 | `stale`, `feed` |
-| `stall_minutes` | 45 | `stalled` |
-| `trend_minutes` | 60 | `trend`'s look-back |
-| `min_history_minutes` | 45 | Too-early gate |
+| `stale_minutes` | 25 | `stale`, `feed`, in wall-clock minutes |
+| `stall_minutes` | 45 | `stalled`, in active minutes |
+| `trend_minutes` | 60 | `trend`'s look-back, in active minutes |
+| `min_history_minutes` | 45 | Too-early gate, in active minutes |
 | `min_block_used` | 0.15 | Too-early gate |
 | `min_stories_for_rtr` | 3 | `mode` (D1) |
 
-All are untuned (`docs/concept.md` section 8 item 2). Changing one is a contract change: this table, the
-golden fixtures and the suite move together.
+Measured against 191 real milestones and kept (Terry, 2026-12-15; `docs/concept.md` section 8 item 2).
+Changing one is a contract change: this table, the golden fixtures and the suite move together.
 
 ### 6.9 `spark`, ordering and the day boundary
 
-- **`spark`** has one point `[round(ts), round(work / clock, 4)]` per stored sample, oldest first. With
-  `n` samples and `step = max(1, floor(n / 80))`, it holds every `step`-th sample of the first `n - 1`,
+- **`spark`** has one point `[round(ts), round(rtr, 4)]` per stored sample, oldest first. `ts` is when the
+  sample was received, in wall-clock time, and `rtr` is the sample's RTR read as 6.3 says: against the cap
+  now in force, without the cards that waited on Terry. Samples from before the hours last went down are
+  included. With `n` samples and `step = max(1, floor(n / 80))`, it holds every `step`-th sample of the first `n - 1`,
   starting with the first, then the newest. So it never exceeds 159 points. Rounding ties MAY break
   either way; compare with a tolerance of 1 s and 0.0001.
 - **`milestones` order:** by `project`, then `milestone`, each compared after ASCII lowercasing, then by
   code point for exact ties. The page MUST keep this order: a card never changes position, so a color
   change in a known spot is the signal (`docs/concept.md` section 3.2).
 - **No day boundary.** A milestone is listed from its first report until it is stopped, and its trend
-  uses all its samples. The prototype's `?since=<local midnight>` cut both, which caused the midnight
+  uses all its samples since its hours last went down. The prototype's `?since=<local midnight>` cut both, which caused the midnight
   rollover defect (`docs/concept.md` section 11) and would contradict the lifecycle; it is gone.
 
 ### 6.10 What the mock read, and where it lives now
@@ -405,7 +446,7 @@ never on `message`.
 | 400 | `invalid_test_clock` | The `Swimcoach-Test-Now` value is malformed |
 | 401 | `unauthenticated` | No valid `Cf-Access-Jwt-Assertion` |
 | 404 | `not_found` | Unknown path |
-| 404 | `not_tracked` | `POST /api/2026-11-14/stop` for a milestone that is not tracked |
+| 404 | `not_tracked` | `POST /api/2026-12-15/stop` for a milestone that is not tracked |
 | 405 | `method_not_allowed` | Known path, wrong method; an `Allow` header lists the right one |
 | 409 | `clock_went_backward` | A report's time is earlier than the milestone's `updated_at` (section 9) |
 | 413 | `body_too_large` | Body over 16 KiB |
@@ -421,7 +462,7 @@ switched on.**
   example `Swimcoach-Test-Now: 1794573043.25`.
 - **On a test deployment,** the header's value replaces the server clock for that one request and for
   nothing else: it becomes `T` for a report (`received_at`, `updated_at`, the sample time) and `now` for
-  `GET /api/2026-11-14/state` (`stale`, `stalled`, `feed`, retention). A request without the header uses the real
+  `GET /api/2026-12-15/state` (`stale`, `stalled`, `feed`, retention). A request without the header uses the real
   clock.
 - **On a production deployment,** any request carrying the header MUST get `400 test_clock_disabled`
   and MUST change nothing. A suite pointed at production by mistake then fails at its first request
@@ -464,11 +505,16 @@ setting differs. And V2 implements one header, so the black-box suite runs again
   lifecycle and the response shapes. Those still create milestones Terry's phone can see for a moment,
   so they MUST use an unmistakable project name and stop it at the end. The stories' "passes against
   production" means that subset; see [`README.md`](README.md), "For the Lead".
-- A suite run MUST start by stopping every milestone the test deployment lists, through `POST /api/2026-11-14/stop`.
+- A suite run MUST start by stopping every milestone the test deployment lists, through `POST /api/2026-12-15/stop`.
   That is the only reset, and it needs no special route.
 
 ## 10. Retention
 
 - Samples and events older than 14 days, measured on the same clock as section 9, MAY be deleted. Trend
   and `spark` then use what remains.
-- **A tracked milestone is never removed automatically.** Only `POST /api/2026-11-14/stop` removes it.
+- **Samples stored before API 2026-12-15 MUST stay readable.** They hold `work` and `clock` but neither the
+  cap nor the cards waiting on Terry. Their active hours are `clock` times the cap now in force. A cap raised
+  before then makes those hours step down, which is read as 4.4 step 4: the milestone MAY be too early to
+  call for up to 45 active minutes. Cards waiting on Terry are known only since the last lane move, and count
+  as work before it. Both limits end when those samples leave the look-back. V2 starts with no such samples.
+- **A tracked milestone is never removed automatically.** Only `POST /api/2026-12-15/stop` removes it.

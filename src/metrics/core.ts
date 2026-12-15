@@ -139,8 +139,8 @@ function trendOf(samples: readonly Reading[], t: Thresholds): TrendWithChance | 
 }
 
 /**
- * Active hours as whole seconds (api.md 6.3). Hours differ by binary fractions, so 1.75 - 1 and
- * 2.17 - 1.42 are not the same number; in whole seconds every implementation compares them alike.
+ * Active hours as whole seconds (api.md 6.3). Decimal hours are not exact in binary, so 1.15 - 0.4 is
+ * just under 0.75 and 1.1 - 0.35 is just over; in whole seconds both are 45 minutes.
  */
 export function activeSeconds(hours: number): number {
   return Math.round(hours * SECONDS_PER_HOUR);

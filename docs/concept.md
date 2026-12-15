@@ -108,7 +108,8 @@ FGA T04
   Completed only when Terry closes the milestone, after the agent has stopped tracking it).
 - **RTR:** Terry's name for the RFR / Time ratio. `RTR = (share of the block's tickets that are
   finished) / (share of the time block used)`. 1.0 means work is exactly keeping pace with the clock.
-  FGA example: 4 of 7 tickets (57%) over 1.85 of 4.0 hours (46%) gives 1.24.
+  FGA example: 4 of 7 tickets (57%) over 1.85 of 4.0 hours (46%) gives 1.24. Tickets waiting on Terry
+  are left out of it (section 4.1).
 - **Time block:** the wall-clock allocation for a chunk of work.
 - **The call:** the dashboard's verdict on whether the work lands at or before the end of the block.
 - **Strugglebus:** Terry's word for a project in trouble.
@@ -203,7 +204,7 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   warning line fade out over 0.3 s, then the new ones fade in over 0.3 s while the displays ease into or
   out of their gray. A steady poll, the first render and reduced motion move nothing. The rule and its
   reason are in `docs/brand.md` section 6.
-- The page polls `GET /api/2026-11-14/state` every 20 seconds.
+- The page polls `GET /api/2026-12-15/state` every 20 seconds.
 - **Alerts button:** when on, a new needs-you item plays a two-tone chime and calls `navigator.vibrate`.
   The page also jumps to the all-projects display. iOS Safari has no vibration API, so on the iPhone
   and the iPad it is chime only.
@@ -364,7 +365,7 @@ Card states, first match wins:
 |---|---|---|---|
 | 1 | Done (dark slate) | Report says `status: done`, or every counted ticket is finished | Name |
 | 2 | **Red** | The project has a needs-you item: a ticket in an attention lane (Needs Terry) or a `needs_me` text | Name, the ask, RTR, arrow |
-| 3 | **Yellow** | Any of: the call is "Running late"; no ticket moved in 45 min; the call is "Toss-up" | Name, one line saying which, RTR, arrow |
+| 3 | **Yellow** | Any of: the call is "Running late"; no ticket moved in 45 min of work; the call is "Toss-up" | Name, one line saying which, RTR, arrow |
 | 4 | Gray | Agent silent over 25 min, which is checked before row 3; or too early to call | Name, "Agent silent for ..." or "Too early to call", RTR, no arrow |
 | 5 | **Green** | Everything else, which means the call is "On time" | Name, RTR, arrow, nothing else |
 
@@ -391,10 +392,12 @@ Top to bottom:
    `tldr`; the MVP report carries none, 2026-11-13.)
 4. **RTR today:** line chart of RTR across the day, dashed line at 1.00, start and end times. Terry on
    seeing a timeline: "that timeline of RTR feels right, that is better than a snapshot."
-5. **Projection:** four tiles: chance on time (with "3 landed in last 60m, 3 to go"), lands (how early
+5. **Projection:** four tiles: chance on time (with "3 landed in last 60m of work, 3 to go"), lands (how early
    or late), RTR at end of block, RTR trend (signed change). When it is too early, one tile says so and
    states the gates.
-6. **Work against time:** two bars: tickets done of total, and hours used of allocated.
+6. **Work against time:** two bars: tickets done of total, and hours used of allocated. The tickets are all
+   five lanes, so while one waits on Terry this bar and RTR can disagree (2026-12-15); the page does not
+   explain it.
 7. **Swimlanes:** one row per counted lane (name, count, share, and its own bar under the row), then
    the 100% bar below them, split into those lanes. Terry, 2026-11-13. Parked lanes (Backlog, Blocked)
    are not shown, and neither is an empty Needs Terry lane: on a green or yellow display it is always 0,
@@ -430,22 +433,34 @@ but is not the "only what changed" update the real page needs.
 
 ## 4. Metrics: exact definitions
 
-All constants below are the Architecture chat's guesses unless marked as Terry's. None has been tuned
-on real data.
+All constants below are the Architecture chat's guesses unless marked as Terry's. They were measured on
+191 real milestones in release v0.08, and Terry kept every one (section 8 item 2).
+
+**The metrics count active work only** (Terry, 2026-12-15; section 8 items 1 and 16). Three readings hold
+everywhere in this section, and `contract/api.md` 6.3 states them exactly. RFC 2119 keywords; the capitals
+are load-bearing.
+
+- Tickets in Needs Terry MUST be left out, both of the total and of what is left to do.
+- Time MUST be active time: a pause changes no metric. Only "Agent silent" runs on wall-clock time.
+- The clock MUST be read against the cap now in force, for every sample, so a raised cap does not turn it
+  back.
 
 ### 4.1 RTR
 
-- `total` = tickets in all lanes except parked lanes.
+- `total` = tickets in all lanes except parked lanes and Needs Terry.
 - `done` = tickets in done lanes.
 - `work = done / total`.
 - `clock = hours.used / hours.allocated`. If the report gives `block.start` and `block.end` instead,
   `clock = (now - start) / (end - start)`.
 - `RTR = work / clock`, defined only when `total > 0` and `clock > 0`.
-- The server stores one sample `(time, work, clock, done, total)` per report.
+- A project is done only when every ticket is finished, Needs Terry included. One whose only unfinished
+  tickets wait on Terry stays red, with an RTR over the rest.
+- The server stores one sample per report: the time, the active hours, and the tickets finished, in total and
+  waiting on Terry. Work and clock are worked out when it is read. Hours that go down start the trend again.
 
 ### 4.2 Trend (the arrow)
 
-- Take the newest sample and the sample closest to 60 minutes older (`SWIMCOACH_TREND_MINUTES`).
+- Take the newest sample and the sample closest to 60 active minutes older (`SWIMCOACH_TREND_MINUTES`).
 - `delta = RTR_now - RTR_then`.
 - Terry asked for five bins: sharp up, up, flat, down, sharp down.
 
@@ -504,7 +519,7 @@ Terry asked how to get confidence in the slope. Tickets are countable events, so
 Terry's request, in election-night terms: if the trend has too little stable history, hold off. No
 trend, projection, chance or call is produced until all of these hold:
 
-- A sample at least 45 minutes older than the newest exists (`SWIMCOACH_MIN_HISTORY_MINUTES`, default
+- A sample at least 45 active minutes older than the newest exists (`SWIMCOACH_MIN_HISTORY_MINUTES`, default
   75% of the trend window).
 - At least 4 samples lie in that span.
 - At least 15% of the block has been used (`SWIMCOACH_MIN_BLOCK_USED`).
@@ -514,8 +529,9 @@ shows RTR 1.90, which means nothing.
 
 ### 4.7 Other timers
 
-- **Stalled:** no change in any lane count for 45 minutes (`SWIMCOACH_STALL_MINUTES`). Yellow.
-- **Agent silent:** a project with no report for 25 minutes (`SWIMCOACH_STALE_MINUTES`). Gray (yellow
+- **Stalled:** no change in any lane count for 45 active minutes (`SWIMCOACH_STALL_MINUTES`). Yellow. It
+  stands still between reports, because only a report says how much active time passed.
+- **Agent silent:** a project with no report for 25 wall-clock minutes (`SWIMCOACH_STALE_MINUTES`). Gray (yellow
   until Terry's 2026-11-14 change; section 3.2), plus a warning on its display. The same 25 minutes drives the health box's STALE state.
 
 ## 5. How the localswim lanes map in
@@ -529,7 +545,7 @@ review, Completed. Each has a description on the board; the relevant parts are q
 | Ready For Work | Scoped, authorized work | Yes, unfinished | |
 | In progress | Actively executing | Yes, unfinished | |
 | Blocked | "Neither Terry nor Bot can advance until an external condition changes" | No (parked) | Not shown (2026-11-13; was a "1 blocked" note on the card) |
-| Needs Terry | "Needs a concrete input/action only Terry can supply" | Yes, unfinished | Red card and GO TO KEYBOARD |
+| Needs Terry | "Needs a concrete input/action only Terry can supply" | No, left out since 2026-12-15 | Red card and GO TO KEYBOARD; keeps the project from being done |
 | Ready for review | "Only Terry review/approval remains" | Yes, finished | The RFR in RTR |
 | Completed | Terry reviewed and accepted | Yes, finished | Only if the agent includes this block's completed cards |
 
@@ -672,17 +688,18 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
 
 ## 8. Open questions and undecided items
 
-1. **Needs Terry in the denominator: decided 2026-12-15, not yet built.** Terry: "Leave them out".
-   Tickets in Needs Terry will not count against RTR; until release v0.08 (localswim #0077) ships it,
-   they still count as unfinished. He chose it over the architect's recommendation to keep counting
-   them, with the measurements in `docs/planning/v0.08-metrics-data.md` in front of him. A project whose
-   only unfinished tickets wait on him MUST stay red and MUST NOT show as done (RFC 2119 keywords).
+1. **Needs Terry in the denominator: decided 2026-12-15, built in release v0.08 (localswim #0086).** Terry:
+   "Leave them out". Tickets in Needs Terry do not count against RTR. He chose it over the architect's
+   recommendation to keep counting them, with the measurements in `docs/planning/v0.08-metrics-data.md` in
+   front of him. A project whose only unfinished tickets wait on him MUST stay red and MUST NOT show as done
+   (RFC 2119 keywords). The project display's Work bar still shows every lane, so it can disagree with RTR
+   while a ticket waits.
 2. **Thresholds: measured, and kept at today's values (Terry, 2026-12-15).** Release v0.08's replay tool
    suggested looser ones: "Running late" at 10%, and a first call after 15 active minutes, 10% of the cap
    and 2 samples. They showed no gain on releases that ended after 2026-12-04, so the architect
    recommended keeping today's. Terry: "keep thresholds as recommended". The measurements are in
    `docs/planning/v0.08-metrics-data.md`. The values: trend bins (0.05, 0.20), call cutoffs (70%, 30%), look-back 60 min,
-   history 45 min, block used 15%, stalled 45 min, silent 25 min. The call cutoffs and trend bins are
+   history 45 min, block used 15%, stalled 45 min, all three times in active minutes, silent 25 min. The call cutoffs and trend bins are
    hard-coded in `index.html`; the rest are environment variables.
 3. **Gray and done card colors** were added by the Architecture chat. Terry specified only green,
    yellow and red. He has not objected, and has not confirmed.
@@ -722,7 +739,7 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     could be switched on later. **That half is retired, 2026-12-15:** reports carry counts only. Terry
     took the architect's recommendation ("Whatever you recommend is fine") after 277 real estimates,
     used as weights, left RTR's verdict unchanged (`docs/planning/v0.08-metrics-data.md`, finding 4).
-    `contract/README.md`, "Open for Terry" item 1, is closed with release v0.08 (localswim #0077).
+    `contract/README.md`, "Open for Terry" item 1, is closed (localswim #0086).
 12. **Gates are the Needs-Terry moments.** Turns wait on explicit gates (Architect release, Terry's
     visual confirmation before T3, Terry owns Completed and cutover). **Decided 2026-11-13 (D3):** only
     Terry's own gates are Needs Terry items (red, GO TO KEYBOARD, with the ask); agent-owned gates change
@@ -747,13 +764,12 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     Red means 'blocked' so we need another action color", so if done becomes a call it MUST get an
     action color of its own, never red; and a GO CODE REVIEW slot at the top, like GO TO KEYBOARD, MAY
     come "in the future not now".
-16. **Only active time counts toward trend: decided 2026-12-15, not yet built.** Terry: "I only want to
-    see what active progress is trending; agent work shouldn't get punished because I took a nap". The
-    trend, the pace behind the call, and the stall timer MUST be measured in active hours, so a pause
-    changes none of them (RFC 2119 keywords). Until release v0.08 (localswim #0077) ships it, they use
-    wall-clock time, and a paused project reads "Running late" (`docs/planning/v0.08-metrics-data.md`,
-    finding 1). The pace still looks back 60 minutes, now to be active
-    ones; every threshold keeps its value (item 2).
+16. **Only active time counts toward trend: decided 2026-12-15, built in release v0.08 (localswim #0086).**
+    Terry: "I only want to see what active progress is trending; agent work shouldn't get punished because I
+    took a nap". The trend, the pace behind the call, and the stall timer MUST be measured in active hours, so
+    a pause changes none of them (RFC 2119 keywords). Before, they used wall-clock time, and a paused project
+    read "Running late" (`docs/planning/v0.08-metrics-data.md`, finding 1). The pace looks back 60 active
+    minutes; every threshold kept its value (item 2).
 
 ## 9. Design history (superseded; source not kept)
 

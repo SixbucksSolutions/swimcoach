@@ -90,7 +90,7 @@ export const timeCases: Case[] = [
           "invalid_test_clock",
           "malformed clock with text/plain (400 before 415)",
         );
-        const unknown = await h.request("GET", "/api/2026-11-14/nope", {
+        const unknown = await h.request("GET", "/api/2026-12-15/nope", {
           headers: { [CLOCK_HEADER]: "abc" },
         });
         expectError(h, unknown, 404, "not_found", "malformed clock on an unknown path (404 first)");
@@ -172,7 +172,7 @@ export const timeCases: Case[] = [
     id: "API-122",
     title: "The duplicate window is 60 s: 59 s later is a duplicate, 60 s later is stored",
     tier: "timed",
-    cites: "api.md 4.4 step 4: the newest stored sample was received less than 60 seconds before T",
+    cites: "api.md 4.4 step 5: the newest stored sample was received less than 60 seconds before T",
     async run(h) {
       const t = tracker(h);
       const project = h.project();
@@ -380,61 +380,50 @@ export const timeCases: Case[] = [
   {
     id: "API-125",
     title:
-      "stalled turns true after 45 minutes without a lane change, stays a flag in count_and_time mode",
+      "stalled turns true after 45 active minutes without a lane change, stays a flag in count_and_time mode",
     tier: "timed",
     cites:
-      "api.md 6.2, 6.6, 6.8: stalled is now - last_move_at > stall_minutes (45); it does not turn a D1 card yellow",
+      "api.md 6.2, 6.6, 6.8: stalled is active_minutes_since_move > stall_minutes (45); it does not turn a D1 card yellow",
     async run(h) {
       const t = tracker(h);
       const project = h.project();
       const start = baseTime();
       const ratio = lanesOf({ ready_for_work: 3, in_progress: 2, ready_for_review: 1 });
       const small = lanesOf({ ready_for_work: 1, in_progress: 1 });
-      try {
-        await eachSeries([0, 1, 2, 3, 4], async (step) => {
-          const at = start + step * 10 * MINUTE;
-          const hours = 1 + step * 0.1;
-          await t.ok(
-            reportBody(project, "ratio", { lanes: ratio, active_hours: hours }),
-            at,
-            `ratio ${step}`,
-          );
-          await t.ok(
-            reportBody(project, "two cards", { lanes: small, active_hours: hours }),
-            at,
-            `two cards ${step}`,
-          );
+      async function report(hours: number, at: number): Promise<void> {
+        const pair = [
+          ["ratio", ratio],
+          ["two cards", small],
+        ] as const;
+        await eachSeries(pair, async ([name, lanes]) => {
+          const body = reportBody(project, name, { lanes, active_hours: hours });
+          await t.ok(body, at, `${name} at ${hours} h`);
         });
-        const edge = await stateOf(h, start + 45 * MINUTE);
-        assert.equal(
-          mustFind(edge, project, "ratio", "45 min").stalled,
-          false,
-          "45 minutes exactly is not over 45",
-        );
+      }
+      try {
+        // Decimal hours whose difference is not exactly 0.75 in binary: 1.15 - 0.4.
+        await eachSeries([0.4, 0.6, 0.8, 1], async (hours, step) => {
+          await report(hours, start + step * 10 * MINUTE);
+        });
+        await report(1.15, start + 40 * MINUTE);
+        const edge = await stateOf(h, start + 40 * MINUTE);
         for (const name of ["ratio", "two cards"]) {
-          assert.equal(
-            mustFind(edge, project, name, "45 min").stale,
-            false,
-            `${name}: reports every 10 minutes keep it fresh`,
-          );
+          const entry = mustFind(edge, project, name, "45 active min");
+          h.expectClose(entry.active_minutes_since_move, 45, `${name}: active_minutes_since_move`);
+          assert.equal(entry.stalled, false, `${name}: 45 minutes exactly is not over 45`);
+          assert.equal(entry.stale, false, `${name}: reports every 10 minutes keep it fresh`);
         }
-        const hours = 1.5;
-        await t.ok(
-          reportBody(project, "ratio", { lanes: ratio, active_hours: hours }),
-          start + 45 * MINUTE + 1,
-          "heartbeat ratio",
+        await report(1.16, start + 41 * MINUTE);
+        const over = await stateOf(h, start + 41 * MINUTE);
+        const stalled = mustFind(over, project, "ratio", "45.6 active min");
+        assert.equal(
+          stalled.stalled,
+          true,
+          "over 45 active minutes without a lane change is stalled",
         );
-        await t.ok(
-          reportBody(project, "two cards", { lanes: small, active_hours: hours }),
-          start + 45 * MINUTE + 1,
-          "heartbeat two",
-        );
-        const over = await stateOf(h, start + 45 * MINUTE + 1);
-        const stalled = mustFind(over, project, "ratio", "45 min + 1 s");
-        assert.equal(stalled.stalled, true, "46 minutes without a lane change is stalled");
         assert.equal(stalled.stale, false, "but it reported a second ago");
         expectConsistent(stalled, "ratio, stalled");
-        const two = mustFind(over, project, "two cards", "45 min + 1 s");
+        const two = mustFind(over, project, "two cards", "45.6 active min");
         assert.equal(two.stalled, true, "the flag is set for a two-card milestone too");
         assert.deepEqual(
           [two.mode, two.color, two.reason],
@@ -442,19 +431,12 @@ export const timeCases: Case[] = [
           "stalled does not apply to D1 cards",
         );
         const moved = lanesOf({ ready_for_work: 2, in_progress: 2, ready_for_review: 2 });
-        await t.ok(
-          reportBody(project, "ratio", { lanes: moved, active_hours: hours }),
-          start + 45 * MINUTE + 2,
-          "a card finished",
-        );
-        const after = mustFind(
-          await stateOf(h, start + 45 * MINUTE + 2),
-          project,
-          "ratio",
-          "after a lane change",
-        );
+        const at = start + 42 * MINUTE;
+        await t.ok(reportBody(project, "ratio", { lanes: moved, active_hours: 1.16 }), at, "moved");
+        const after = mustFind(await stateOf(h, at), project, "ratio", "after a lane change");
         assert.equal(after.stalled, false, "a lane change ends the stall");
-        h.expectClose(after.last_move_at, start + 45 * MINUTE + 2, "last_move_at");
+        assert.equal(after.active_minutes_since_move, 0, "a lane change starts the timer again");
+        h.expectClose(after.last_move_at, at, "last_move_at");
       } finally {
         await t.cleanup();
       }

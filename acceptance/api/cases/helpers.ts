@@ -9,9 +9,9 @@ const LOWER_ASCII = /[a-z]/gu;
 const JSON_TYPE = /^application\/json/iu;
 const NO_STORE = /(?:^|[\s,])no-store(?:$|[\s,])/iu;
 
-export const REPORT_PATH = "/api/2026-11-14/report";
-export const STOP_PATH = "/api/2026-11-14/stop";
-export const STATE_PATH = "/api/2026-11-14/state";
+export const REPORT_PATH = "/api/2026-12-15/report";
+export const STOP_PATH = "/api/2026-12-15/stop";
+export const STATE_PATH = "/api/2026-12-15/state";
 export const CLOCK_HEADER = "Swimcoach-Test-Now";
 export const DAY = 86_400;
 
@@ -52,6 +52,7 @@ export interface MilestoneState {
   first_report_at: number;
   updated_at: number;
   last_move_at: number;
+  active_minutes_since_move: number;
   finished: number;
   total: number;
   stale: boolean;
@@ -78,6 +79,27 @@ export interface ReportResponse {
   received_at: number;
   added: boolean;
   sample: "stored" | "duplicate" | "none";
+}
+
+/** api.md 6.2 and 6.3: the stall flag, and work and RTR over the cards that do not wait on Terry. */
+export function expectActiveWork(entry: MilestoneState, label: string): void {
+  const done = entry.total > 0 && entry.finished === entry.total;
+  assert.equal(
+    entry.stalled,
+    !done && entry.active_minutes_since_move > 45,
+    `${label}: stalled (api.md 6.2)`,
+  );
+  const counted = entry.total - entry.lanes.needs_terry;
+  const { work, clock, rtr } = entry.metrics;
+  if (counted === 0) {
+    assert.deepEqual([work, rtr], [null, null], `${label}: no card is left to count`);
+    return;
+  }
+  const share = entry.finished / counted;
+  assert.ok(Math.abs((work ?? -1) - share) < 1e-9, `${label}: work (api.md 6.3)`);
+  if (clock > 0) {
+    assert.ok(Math.abs((rtr ?? -1) - share / clock) < 1e-9, `${label}: rtr (api.md 6.3)`);
+  }
 }
 
 /** ASCII-only lowercasing: the contract's identity rule (api.md 4.3). */
@@ -402,6 +424,7 @@ export function expectConsistent(entry: MilestoneState, label: string): void {
       lanes.completed,
     `${label}: total`,
   );
+  expectActiveWork(entry, label);
   assert.equal(entry.mode, modeFor(entry.total), `${label}: mode (api.md 6.5)`);
   assert.equal(
     entry.metrics.too_early,

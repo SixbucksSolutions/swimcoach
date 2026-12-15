@@ -8,6 +8,13 @@ suite (MVP-09) and V2 MUST all reproduce every `expected` value. The values were
 `contract/tools/make-fixtures.py` replays each series through the prototype's own code in
 `reference/prototype/server.py` and writes what it returns.
 
+**Since API 2026-12-15 the prototype's math is fed active work only** (Terry, 2026-12-15; `contract/api.md`
+6.3): each sample is timed by its active hours, in whole seconds, its clock is read against the cap now in
+force, cards in Needs Terry are left out, and nothing from before the hours last went down is read (api.md
+4.4). The prototype does none of this, so the prototype's own board would show other numbers for a paused
+project, a raised cap or a waiting card. Of the twelve fixtures from before, `keyboard` and `offline` changed,
+because each has a card in Needs Terry; the other ten kept every value.
+
 ## Format
 
 The format is frozen in `docs/planning/t1-interfaces.md`:
@@ -16,10 +23,11 @@ The format is frozen in `docs/planning/t1-interfaces.md`:
 | --- | --- |
 | `name` | The file name without `.json` |
 | `description` | One sentence: which mock scenario and project, or which edge case |
-| `cap_hours` | The milestone's `cap_hours` |
+| `cap_hours` | The `cap_hours` of the newest report: the cap now in force |
 | `samples[]` | One report each, oldest first |
 | `samples[].at_hours` | Wall-clock hours since the milestone's first report, so the first is `0.0`. Rounded to 4 places |
 | `samples[].active_hours` | The report's `active_hours`. Rounded to 0.01 h, exactly as the mock posted it |
+| `samples[].cap_hours` | That report's `cap_hours`. Present only where it differs from the top-level one |
 | `samples[].lanes` | The report's `lanes`: all five frozen keys |
 | `expected` | The metrics after the newest sample, below |
 
@@ -40,15 +48,17 @@ frozen keys under these names, and the prototype's own regexes do the rest:
 | `ready_for_review` | `Ready for review` | Finished (`DONE_RE`) |
 | `completed` | `Completed` | Finished (`DONE_RE`) |
 
-So finished = `ready_for_review` + `completed`, and total = all five. No frozen lane matches the
-prototype's parked lanes (`PARK_RE`: Backlog, Blocked), so nothing is left out of the total. The mock's
+So finished = `ready_for_review` + `completed`, and total = all five. For the metrics the generator sends
+`needs_terry` as 0, which leaves those cards out of the total the prototype divides by; the card's
+`finished`, `total`, `mode` and `color` still read all five lanes. No frozen lane matches the
+prototype's parked lanes (`PARK_RE`: Backlog, Blocked), so the prototype itself leaves nothing out. The mock's
 Backlog and Blocked counts are dropped; the prototype left them out of every metric anyway.
 
 ## Expected keys
 
 The generator runs each report through `normalize()` (with `hours.used` = `active_hours` and
-`hours.allocated` = `cap_hours`), stores a sample whenever `progress()` returns one, exactly as
-`ingest()` does, and then calls `trend_of()` on the whole series. The prototype keeps the trend bins
+`hours.allocated` = the top-level `cap_hours`), keeps a sample whenever `progress()` returns one, as
+`ingest()` does, and then calls `trend_of()` on the samples since the hours last went down. The prototype keeps the trend bins
 and the call in its page, `reference/prototype/static/index.html`, which Python cannot call. The
 generator restates those two rules and cites the page's lines.
 
@@ -62,7 +72,7 @@ requires.
 
 | Key | Value | Prototype source |
 | --- | --- | --- |
-| `rtr` | `work / clock` for the newest report; `null` when total or clock is 0 | `progress()` |
+| `rtr` | `work / clock` for the newest report; `null` when no card is left to count or clock is 0 | `progress()` |
 | `trend_bin` | `sharp_up`, `up`, `flat`, `down`, `sharp_down`; `null` while too early | `trend_of()` `delta`, binned at +-0.20 and +-0.05 as page line 160 does |
 | `projection_hours` | Active hours at which the last story lands: `finish * cap_hours`; `null` when the recent pace is 0 ("No progress") | `trend_of()` `finish` |
 | `chance_on_time` | Chance every story lands within the cap, 0 to 1 | `trend_of()` `chance`, from `chance_to_finish()` |
@@ -77,10 +87,10 @@ milestone's `finished`, `total`, `stalled`, `mode`, `color` and `reason`):
 
 | Key | Value | Prototype source |
 | --- | --- | --- |
-| `work`, `clock` | The newest stored sample's share of stories finished and share of the cap used | `progress()` |
-| `finished`, `total` | The newest stored sample's counts | `progress()` |
+| `work`, `clock` | The newest report's share of the counted stories finished (`null` when none is counted), and share of the cap used | `progress()` |
+| `finished`, `total` | The newest report's counts over all five lanes | api.md 6.2 |
 | `trend` | `trend_of()`'s own dict without `chance` (that is `chance_on_time`): `delta`, `minutes`, `pace`, `proj`, `finish`, `recent_done`, `to_go`; `null` while too early | `trend_of()` |
-| `stalled` | No lane count changed in 45 minutes, measured at the newest report | `lane_sig()`, as `ingest()` uses it |
+| `stalled` | No lane count changed in 45 active minutes, measured at the newest report | `lane_sig()`, as `ingest()` uses it |
 | `mode` | `ratio` when total >= 3, else `count_and_time` | api.md 6.5 (D1) |
 | `color` | Card color: `done`, `red`, `yellow`, `gray` or `green` | api.md 6.6 (D1 included) |
 | `reason` | Which row of api.md 6.6's table matched first | api.md 6.6 (D1 included) |
@@ -104,16 +114,29 @@ pace, projection, finish, chance) within `1e-9`.
 | --- | --- | --- | --- | --- | --- | --- |
 | `afternoon` | Mock: mobile-onboarding | 0.46 | down | 2.0% | running_late | yellow |
 | `allgreen` | Mock: FGA T04 | 1.25 | sharp_up | 87.5% | on_time | green |
-| `keyboard` | Mock: localswim v2, a card in Needs Terry | 1.11 | sharp_up | 75.7% | on_time | red |
+| `keyboard` | Mock: localswim v2, a card in Needs Terry | 1.33 | sharp_up | 91.2% | on_time | red |
 | `silent` | Mock: mobile-onboarding | 0.89 | sharp_up | 51.1% | toss_up | yellow |
 | `morning` | Mock: FGA T05, too early | 1.14 | null | null | null | gray |
 | `stale` | Mock: docs-site, from the afternoon | 1.00 | sharp_down | 38.1% | toss_up | yellow |
-| `offline` | Mock: search-index, from the afternoon | 0.22 | sharp_down | 0.01% | running_late | red |
+| `offline` | Mock: search-index, from the afternoon | 0.27 | sharp_down | 0.1% | running_late | red |
 | `alldone` | Mock: FGA T04, finished | 3.01 | sharp_up | 100% | on_time | done |
 | `one-story` | Edge: 1 story, unfinished at 2h10m of 4h | 0.00 | flat | 40.6% | toss_up | green (D1, `under_budget`) |
 | `zero-progress` | Edge: 6 stories, none finished at 2h10m of 4h | 0.00 | flat | 2.5% | running_late | yellow |
 | `over-cap` | Edge: 2h cap, 2h50m used, 4 of 5 done | 0.57 | down | 0.0% | running_late | yellow |
 | `midnight-rollover` | Edge: 22:40 to 00:20 UTC | 1.25 | down | 73.4% | on_time | green |
+| `paused` | `allgreen`, then a three-hour pause with a report every 10 minutes | 1.25 | sharp_up | 87.5% | on_time | green |
+| `resumed` | `paused`, then 10 more minutes of work | 1.14 | flat | 70.4% | on_time | green |
+| `pause-in-look-back` | Edge: the look-back lands on a pause with a card finished in it | 1.43 | sharp_down | 82.9% | on_time | green |
+| `raised-cap` | Edge: the cap goes from 2h to 4h for the last two reports | 1.37 | sharp_up | 89.2% | on_time | green |
+| `restarted` | Edge: the hours start again after 2h | 1.99 | null | null | null | gray |
+| `only-terry-left` | Edge: 5 of 6 finished, the last waits on Terry | 2.00 | sharp_up | 100% | on_time | red, not done |
+| `all-waiting` | Edge: every card waits on Terry at the newest report, none finished | null | flat | 6.0% | running_late | red |
+
+**Every value of `paused` MUST equal `allgreen`'s.** The generator refuses to write the fixtures otherwise:
+it is Terry's "agent work shouldn't get punished because I took a nap" as a test. In `pause-in-look-back`
+the pause's reports share one moment in active time, all equally close to the look-back, and the first
+received is the comparison sample. In `all-waiting` the newest report stores no sample, so the trend is that
+of the samples before it while `rtr` and `work` are `null`.
 
 The `silent`, `stale` and `offline` scenarios differ from the others by time passing after the last
 report, or by the page losing the board. The frozen format has no "now", so those fixtures carry only
@@ -141,8 +164,9 @@ new `Spec`.
 The generator pins the prototype's tunables to their defaults (trend window 60 minutes, history 45
 minutes, block used 15%, stall 45 minutes) and exits if they differ. It also refuses any fixture whose
 verdict sits within `1e-6` of a threshold (a trend-bin edge, a call edge, the block-used gate), or
-whose samples sit within one second of the history gate or tie for the comparison sample. A value on
-an edge would flip between two correct implementations on floating-point noise alone.
+whose samples sit within one second of the history gate or tie for the comparison sample, unless they tie
+because they share one active time. A value on an edge would flip between two correct implementations on
+floating-point noise alone.
 
 ## Open for Terry
 
@@ -154,17 +178,16 @@ prototype's value. D1 is decided, so it is not here: see "Expected keys".
    history). The concept lists that as a defect. `trend_of()` itself has no day boundary, so the
    fixture expects the full-series value: `on_time`. If Terry wants the day boundary kept, this fixture
    flips to `too_early`.
-2. **Needs Terry counts against RTR (concept.md section 8, item 1, still unanswered).** The prototype
-   counts a Needs Terry card as unfinished. `keyboard` and `offline` depend on it. If Terry rules that
-   those cards leave the total, both change.
+2. **Needs Terry against RTR: decided.** Terry, 2026-12-15: "Leave them out". `keyboard` and `offline`
+   changed with it (API 2026-12-15).
 3. **"At least 4 samples lie in that span" (concept.md section 4.6).** The prototype counts the samples
    from the comparison sample (the one closest to 60 minutes back) through the newest, both included,
    not the samples in the 45-minute history span. The concept's wording allows either reading.
 4. **No time span gives no chance (concept.md section 4.4).** The concept says only that no time left
    gives 0. `chance_to_finish()` also returns 0 when the clock did not move over the look-back. No
    fixture hits this.
-5. **Almost every arrow is sharp (concept.md section 4.2, a known weakness).** Six of the eleven
-   fixtures with a trend are `sharp_up` or `sharp_down`. The bins are untuned, as the concept says.
+5. **Almost every arrow is sharp: decided.** The bins were measured on 191 real milestones and Terry kept
+   them (2026-12-15; `docs/planning/v0.08-metrics-data.md`).
 
 ## Notes for the Lead
 

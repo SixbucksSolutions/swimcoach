@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 # pyright: strict
-"""Generate swimcoach's golden metric fixtures from the prototype's own math.
+"""Generate swimcoach's golden metric fixtures with the prototype's own math.
 
 Each fixture in contract/fixtures/ is one (project, milestone): a cap, a timed series of reports, and
-the metrics the prototype computes after the newest report. This script owns the inputs. Every
-expected value comes from reference/prototype/server.py, loaded as a module and called directly:
-normalize() reads each report, progress() makes the stored sample, trend_of() makes the trend,
-projection and chance, and lane_sig() decides when a lane last moved. Only the page-side rules (the
-five trend bins, the call cutoffs) are restated here, because the prototype keeps them in
-reference/prototype/static/index.html, which Python cannot call. Each one cites its source line.
+the metrics after the newest report. This script owns the inputs. The math comes from
+reference/prototype/server.py, loaded as a module and called directly: normalize() reads each report,
+progress() gives work and clock, trend_of() makes the trend, projection and chance, and lane_sig()
+decides when a lane last moved. Only the page-side rules (the five trend bins, the call cutoffs) are
+restated here, because the prototype keeps them in reference/prototype/static/index.html, which Python
+cannot call. Each one cites its source line.
+
+What the math is fed is not the prototype's. Since API 2026-12-15 it counts active work only (Terry,
+2026-12-15; contract/api.md 6.3), so this script hands trend_of() each sample the way the contract
+reads it: timed in active seconds, its clock against the cap now in force, the cards waiting on Terry
+left out, and nothing from before the hours last went down.
 
 The card's display verdict (mode, color, reason) does not come from the prototype. It follows
 contract/api.md sections 6.5 and 6.6, which carry Terry's decision D1 (docs/planning/mvp-stories.md):
@@ -25,7 +30,7 @@ import importlib.util
 import json
 import os
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, cast
 
@@ -37,6 +42,7 @@ SERVER = ROOT / "reference" / "prototype" / "server.py"
 OUT = ROOT / "contract" / "fixtures"
 
 STEP_MIN = 10  # one report every 10 minutes, as in mocks/tools/make-scenarios.py
+PAUSE_REPORTS = 18  # a three-hour pause, far over the look-back and the stall timer in wall-clock time
 EPS = 1e-6  # a value this close to a threshold makes a fixture fragile across implementations
 
 # Thresholds the prototype keeps in its page, static/index.html lines 160 and 167, not in server.py.
@@ -94,6 +100,7 @@ class Report:
     at_hours: float
     active_hours: float
     lanes: Lanes
+    cap_hours: float
 
 
 @dataclass(frozen=True)
@@ -103,6 +110,12 @@ class Spec:
     The series follows make-scenarios.py's P() exactly: `hist` is the finished count at each report,
     oldest first; from report `held_from` on, one card sits in Needs Terry; one card is in progress
     while any card is unfinished and not held; the rest are ready for work.
+
+    Five things depart from that series, for the cases it cannot make. `held` is how many cards sit
+    there from `held_from` on. `first_cap` is the cap until report `raised_from`, and `cap_hours` from
+    then on. `pause_after` is a report that a pause follows: PAUSE_REPORTS copies of it go out, 10 minutes
+    apart, with the same hours. `pause_moves` finishes that many cards
+    halfway through the pause. `restart_at` is a report where the active hours start again from 0.17.
     """
 
     name: str
@@ -111,6 +124,12 @@ class Spec:
     total: int
     hist: tuple[int, ...]
     held_from: int | None = None
+    held: int = 1
+    first_cap: float | None = None
+    raised_from: int = 0
+    pause_after: int | None = None
+    pause_moves: int = 0
+    restart_at: int | None = None
 
 
 def load_prototype() -> ModuleType:
@@ -133,12 +152,22 @@ PROTO = load_prototype()
 STALL_SECONDS = float(PROTO.STALL_MIN) * 60
 
 
-def proto_normalize(report: Report, cap_hours: float) -> Snapshot:
+def active_seconds(hours: float) -> int:
+    """Active hours as whole seconds, which is how contract/api.md 6.3 compares active time."""
+    return round(hours * 3600)
+
+
+def counted(lanes: Lanes) -> Lanes:
+    """The lanes RTR counts: every one but Needs Terry (contract/api.md 6.3)."""
+    return {**lanes, "needs_terry": 0}
+
+
+def proto_normalize(active_hours: float, cap_hours: float, lanes: Lanes) -> Snapshot:
     """server.normalize() on the report the prototype would have received."""
     body: dict[str, object] = {
         "project": "fixture",
-        "hours": {"used": report.active_hours, "allocated": cap_hours},
-        "lanes": {LANE_NAMES[key]: count for key, count in report.lanes.items()},
+        "hours": {"used": active_hours, "allocated": cap_hours},
+        "lanes": {LANE_NAMES[key]: count for key, count in lanes.items()},
     }
     snap, _events = cast("tuple[Snapshot, list[object]]", PROTO.normalize(body))
     return snap
@@ -223,26 +252,43 @@ def card_verdict(card: CardInputs) -> tuple[str, str]:
     return next((color, reason) for color, reason, hit in rows if hit)
 
 
+def lanes_of(spec: Spec, i: int, done: int) -> Lanes:
+    """The lanes at report `i` with `done` cards finished."""
+    held = spec.held if spec.held_from is not None and i >= spec.held_from else 0
+    wip = 1 if done + held < spec.total else 0
+    return {
+        "ready_for_work": spec.total - done - wip - held,
+        "in_progress": wip,
+        "needs_terry": held,
+        "ready_for_review": done,
+        "completed": 0,
+    }
+
+
 def reports_of(spec: Spec) -> list[Report]:
-    """Build the fixture's reports the way make-scenarios.py builds the mock's."""
+    """Build the fixture's reports the way make-scenarios.py builds the mock's, plus the Spec's departures."""
     out: list[Report] = []
     for i, done in enumerate(spec.hist):
-        held = 1 if spec.held_from is not None and i >= spec.held_from else 0
-        wip = 1 if done + held < spec.total else 0
-        lanes: Lanes = {
-            "ready_for_work": spec.total - done - wip - held,
-            "in_progress": wip,
-            "needs_terry": held,
-            "ready_for_review": done,
-            "completed": 0,
-        }
+        step = i + 1
+        if spec.restart_at is not None and i >= spec.restart_at:
+            step -= spec.restart_at
+        cap = spec.cap_hours
+        if spec.first_cap is not None and i < spec.raised_from:
+            cap = spec.first_cap
         out.append(
             Report(
-                at_hours=round(i * STEP_MIN / 60, 4),
-                active_hours=round((i + 1) * STEP_MIN / 60, 2),
-                lanes=lanes,
+                at_hours=round(len(out) * STEP_MIN / 60, 4),
+                active_hours=round(step * STEP_MIN / 60, 2),
+                lanes=lanes_of(spec, i, done),
+                cap_hours=cap,
             ),
         )
+        if i == spec.pause_after:
+            before = out[-1]
+            for k in range(1, PAUSE_REPORTS + 1):
+                moved = spec.pause_moves if k > PAUSE_REPORTS // 2 else 0
+                at_hours = round(len(out) * STEP_MIN / 60, 4)
+                out.append(replace(before, at_hours=at_hours, lanes=lanes_of(spec, i, done + moved)))
     return out
 
 
@@ -258,7 +304,9 @@ def check_robust(name: str, samples: list[Sample], trend: Trend | None) -> None:
         gaps = sorted(abs((t1 - s[0]) - window) for s in samples[:-1] if t1 - s[0] >= history)
         if any(abs((t1 - s[0]) - history) < 1 for s in samples[:-1]):
             problems.append("a sample sits on the history gate")
-        if len(gaps) > 1 and gaps[1] - gaps[0] < 1:
+        times = {s[0] for s in samples[:-1] if t1 - s[0] >= history}
+        if len(gaps) > 1 and gaps[1] - gaps[0] < 1 and sum(abs((t1 - t) - window) - gaps[0] < 1 for t in times) > 1:
+            # Reports sent in one pause share their time exactly, and the first of them wins everywhere.
             problems.append("two samples tie for closest to the trend window")
     if trend is not None:
         if any(abs(abs(trend["delta"]) - b) < EPS for b in (BIN_SHARP, BIN_PLAIN)):
@@ -271,33 +319,39 @@ def check_robust(name: str, samples: list[Sample], trend: Trend | None) -> None:
 
 def expected_of(spec: Spec, reports: list[Report]) -> dict[str, JsonValue]:
     """Replay the reports through the prototype and read the metrics after the newest one."""
-    samples: list[Sample] = []
-    snap: Snapshot = {}
+    history: list[Report] = []
     prev_sig: object = None
-    last_move = 0.0
-    now = 0.0
+    last_move_active = 0.0
     for i, report in enumerate(reports):
-        now = report.at_hours * 3600
-        snap = proto_normalize(report, spec.cap_hours)
-        sig = proto_lane_sig(snap)
-        if i == 0 or sig != prev_sig:  # ingest(): last_move_at moves only when a lane count changes
-            last_move = now
+        sig = proto_lane_sig(proto_normalize(report.active_hours, report.cap_hours, report.lanes))
+        went_down = i > 0 and report.active_hours < reports[i - 1].active_hours
+        if went_down:  # api.md 4.4 step 4: active time has to run forward
+            history = []
+        if i == 0 or sig != prev_sig or went_down:  # api.md 4.4 step 3, in active time
+            last_move_active = report.active_hours
         prev_sig = sig
-        pr = proto_progress(snap, now)
+        history.append(report)
+    samples: list[Sample] = []
+    for report in history:
+        snap = proto_normalize(report.active_hours, spec.cap_hours, counted(report.lanes))
+        pr = proto_progress(snap, 0.0)
         if pr is not None:  # ingest() stores a sample only when progress() returns one
-            samples.append((now, *pr))
+            samples.append((active_seconds(report.active_hours), *pr))
     trend = proto_trend(samples)
     check_robust(spec.name, samples, trend)
 
-    latest = proto_progress(snap, now)
+    last = reports[-1]
+    latest = proto_progress(proto_normalize(last.active_hours, spec.cap_hours, counted(last.lanes)), 0.0)
     rtr = latest[0] / latest[1] if latest is not None else None
+    snap = proto_normalize(last.active_hours, spec.cap_hours, last.lanes)
     newest = reports[-1].lanes
     lanes_total = sum(newest.values())
     lanes_finished = newest["ready_for_review"] + newest["completed"]
     finished = lanes_total > 0 and lanes_finished == lanes_total  # "done" in contract/api.md 6.2
     if finished != (str(snap["status"]) == "done"):
         sys.exit(f"{spec.name}: api.md's done and the prototype's status disagree")
-    stalled = not finished and now - last_move > STALL_SECONDS
+    idle = active_seconds(last.active_hours) - active_seconds(last_move_active)
+    stalled = not finished and idle > STALL_SECONDS
     # The metrics do not depend on whether the card is finished; the color does.
     chance = trend["chance"] if trend is not None else None
     call = the_call(chance) if chance is not None else None
@@ -337,9 +391,9 @@ def expected_of(spec: Spec, reports: list[Report]) -> dict[str, JsonValue]:
         "too_early": trend is None,
         # Added keys: the rest of what the prototype computes for the newest report.
         "work": latest[0] if latest is not None else None,
-        "clock": latest[1] if latest is not None else None,
-        "finished": latest[2] if latest is not None else None,
-        "total": latest[3] if latest is not None else None,
+        "clock": last.active_hours / spec.cap_hours,
+        "finished": lanes_finished,
+        "total": lanes_total,
         "trend": trend_out,
         "stalled": stalled,
         # The card's display verdict: contract/api.md 6.5 and 6.6, decision D1 included.
@@ -356,7 +410,12 @@ def render(spec: Spec) -> str:
     sample_lines = [
         "    "
         + json.dumps(
-            {"at_hours": r.at_hours, "active_hours": r.active_hours, "lanes": r.lanes},
+            {
+                "at_hours": r.at_hours,
+                "active_hours": r.active_hours,
+                **({"cap_hours": r.cap_hours} if r.cap_hours != spec.cap_hours else {}),
+                "lanes": r.lanes,
+            },
             separators=(", ", ": "),
         )
         for r in reports
@@ -475,13 +534,84 @@ SPECS: tuple[Spec, ...] = (
         7,
         (0, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4),
     ),
+    # Active work only (Terry, 2026-12-15). `paused` and `resumed` are `allgreen` with a pause in it.
+    Spec(
+        "paused",
+        "The allgreen series, then a three-hour pause with a report every 10 minutes: every expected value "
+        "MUST equal allgreen's.",
+        *FGA_T04,
+        pause_after=10,
+    ),
+    Spec(
+        "resumed",
+        "The allgreen series, the same three-hour pause, then 10 more minutes of work: still green, not stalled.",
+        4.0,
+        7,
+        (*FGA_T04[2], 4),
+        pause_after=10,
+    ),
+    Spec(
+        "pause-in-look-back",
+        "A pause exactly one active hour back, with a card finished halfway through it: the trend compares with "
+        "the pause's first report.",
+        4.0,
+        7,
+        (0, 1, 1, 2, 2, 3, 4, 4, 4, 5, 5, 5),
+        pause_after=5,
+        pause_moves=1,
+    ),
+    Spec(
+        "raised-cap",
+        "The cap goes from 2h to 4h for the last two reports: every sample is read against 4h.",
+        4.0,
+        7,
+        (0, 0, 1, 1, 2, 2, 3, 3, 4, 4),
+        first_cap=2.0,
+        raised_from=8,
+    ),
+    Spec(
+        "restarted",
+        "The active hours start again after 2h: the trend reads nothing from before that, so it is too early to call.",
+        2.0,
+        6,
+        (0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4),
+        restart_at=12,
+    ),
+    Spec(
+        "only-terry-left",
+        "Five of six stories are finished and the last one waits on Terry: nothing is left to count, and the card "
+        "is red, not done.",
+        3.0,
+        6,
+        (0, 1, 1, 2, 3, 3, 4, 5, 5),
+        held_from=7,
+    ),
+    Spec(
+        "all-waiting",
+        "All four stories wait on Terry from the last report on, none finished: no RTR and no sample for it, and "
+        "the trend still reads the samples before.",
+        3.0,
+        4,
+        (0, 0, 0, 0, 0, 0, 0, 0, 0),
+        held_from=8,
+        held=4,
+    ),
 )
+
+
+def check_pause() -> None:
+    """Refuse to write `paused` unless its pause changed nothing (Terry: "because I took a nap")."""
+    by_name = {spec.name: spec for spec in SPECS}
+    green, paused = (expected_of(by_name[name], reports_of(by_name[name])) for name in ("allgreen", "paused"))
+    if green != paused:
+        sys.exit("paused: the pause changed an expected value")
 
 
 def main(argv: list[str]) -> int:
     """Write every fixture, or with --check report which files differ and exit 1."""
     check = "--check" in argv[1:]
     stale: list[str] = []
+    check_pause()
     OUT.mkdir(parents=True, exist_ok=True)
     for spec in SPECS:
         path = OUT / f"{spec.name}.json"

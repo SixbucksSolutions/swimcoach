@@ -1,6 +1,6 @@
 // @ts-check
 // Polling and the health box (concept.md 3.1; contract/api.md 6 and 6.7; mock lines 517-546). Polls
-// GET /api/2026-11-14/state every 20 s and when the page comes back into view, and keeps the status
+// GET /api/2026-12-15/state every 20 s and when the page comes back into view, and keeps the status
 // line's health box and warning line current every second.
 //
 // Sign-in (contract/api.md section 2). Once the Access session cookie expires, a poll comes back as a
@@ -20,7 +20,7 @@ import { toView } from "./state.js";
 /** @import { Health } from "./health.js" */
 /** @typedef {'ok'|'auth'|'fail'} Outcome */
 
-const STATE_PATH = "/api/2026-11-14/state";
+const STATE_PATH = "/api/2026-12-15/state";
 const POLL_TIMEOUT_MS = 8000;
 // LIVE needs a successful poll in the last 75 s; past that the box is OFFLINE (Terry, 2026-11-15;
 // concept.md 3.1, UX-204, UX-205). At the 20 s poll that holds through three failed polls.

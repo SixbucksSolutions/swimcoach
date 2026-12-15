@@ -1,6 +1,6 @@
 // @ts-check
 // The frozen projection (docs/planning/t4-interfaces.md, MVP-08). The controller (state.js) turns
-// GET /api/2026-11-14/state into one View per successful poll. Both renderers read only this; neither
+// GET /api/2026-12-15/state into one View per successful poll. Both renderers read only this; neither
 // reads the API body or recomputes a verdict (contract/api.md section 6).
 //
 // JSDoc types only: nothing here runs. Import them with
@@ -24,7 +24,7 @@
  * @property {'codex'|'claude'} agent
  * @property {Level} level
  * @property {string} reason          state.reason, unchanged
- * @property {string} why             the words for reason (api.md 6.6), aged to view.now; see below
+ * @property {string} why             the words for reason (api.md 6.6); see below
  * @property {string} callWhy         the words for the call without the ask; see below
  * @property {string|null} needsMe
  * @property {boolean} stale          state.stale; silentSeconds = now - updatedAt
@@ -37,7 +37,7 @@
  * @property {{delta:number, minutes:number, proj:number|null, recentDone:number, toGo:number}|null} trend   same nulls as dir, except that a silent card keeps it
  * @property {number|null} chance     metrics.chance_on_time, same nulls as dir
  * @property {number|null} marginSeconds   (cap_hours - projection_hours) * 3600; null when projection_hours is
- * @property {number|null} work
+ * @property {number|null} work       finished / total over all five lanes; null when total is 0
  * @property {number} clock
  * @property {number} finished
  * @property {number} total
@@ -55,7 +55,7 @@
 //   needs_terry    the needs_me text
 //   silent         "Agent silent for " + dur(silentSeconds)
 //   running_late   "Running late"
-//   stalled        "No ticket moved in " + dur(now - lastMoveAt)
+//   stalled        "No ticket moved in " + dur(active_minutes_since_move) + " of work"; not aged
 //   toss_up        "Toss-up"
 //   too_early      "Too early to call"
 //   on_time        "On time"

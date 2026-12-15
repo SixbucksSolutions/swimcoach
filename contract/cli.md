@@ -95,7 +95,7 @@ There is **no create command.** The first `report` for a (project, milestone) ad
 
 ## 2. `swimcoach report`
 
-Sends one complete status report to `POST /api/2026-11-14/report`.
+Sends one complete status report to `POST /api/2026-12-15/report`.
 
 | Flag | Report field | Value |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ Sends one complete status report to `POST /api/2026-11-14/report`.
 
 ## 3. `swimcoach stop`
 
-Tells swimcoach to stop tracking one (project, milestone), through `POST /api/2026-11-14/stop`. Both flags are
+Tells swimcoach to stop tracking one (project, milestone), through `POST /api/2026-12-15/stop`. Both flags are
 required. The server deletes the milestone and its history, and the card leaves the phone.
 
 When to run it (Terry, 2026-11-13): only after Terry tells the project's agent the milestone is
@@ -195,7 +195,7 @@ follows.
 
 ## 6. HTTP behavior
 
-- `report` sends `POST <url>/api/2026-11-14/report`; `stop` sends `POST <url>/api/2026-11-14/stop`.
+- `report` sends `POST <url>/api/2026-12-15/report`; `stop` sends `POST <url>/api/2026-12-15/stop`.
   Both carry `Content-Type: application/json`, `CF-Access-Client-Id` and `CF-Access-Client-Secret`.
 - The CLI MUST send to the dated paths of the API version it was built for ([`api.md`](api.md),
   "Versioning"). The unversioned `/api/...` paths answer `404`.

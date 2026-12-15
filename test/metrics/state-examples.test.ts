@@ -29,6 +29,7 @@ interface Card {
   readonly first_report_at: number;
   readonly updated_at: number;
   readonly last_move_at: number;
+  readonly active_minutes_since_move: number;
   readonly stale: boolean;
   readonly stalled: boolean;
   readonly mode: string;
@@ -76,6 +77,8 @@ function storedOf(card: Card): StoredMilestone {
     first_report_at: card.first_report_at,
     updated_at: card.updated_at,
     last_move_at: card.last_move_at,
+    last_move_active_hours: card.active_hours - card.active_minutes_since_move / 60,
+    history_from: null,
   };
 }
 

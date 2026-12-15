@@ -273,5 +273,5 @@ and `git fetch` in `C:\Projects\swimcoach`. Commit hashes stay identical.
 
 ## Open questions waiting on Terry
 
-See concept.md section 8. The two most visible: whether tickets in Needs Terry should count against RTR,
-and whether to keep the gray (too early) and dark slate (done) card colors beyond green, yellow and red.
+See concept.md section 8. The most visible: whether to keep the gray (too early) and dark
+slate (done) card colors beyond green, yellow and red.

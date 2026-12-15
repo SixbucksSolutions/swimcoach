@@ -86,7 +86,7 @@ async function replayFixture(
         project: names.project,
         milestone: names.milestone,
         active_hours: sample.active_hours,
-        cap_hours: fixture.cap_hours,
+        cap_hours: sample.cap_hours ?? fixture.cap_hours,
         lanes: sample.lanes,
       },
       last,
