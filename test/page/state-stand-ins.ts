@@ -78,7 +78,7 @@ function expectedWhy(m: Json, now: number): string {
     return `Agent silent for ${dur(now - (m.updated_at as number))}`;
   }
   if (m.reason === "stalled") {
-    return `No ticket moved in ${dur((m.active_minutes_since_move as number) * 60)} of work`;
+    return `No move in ${dur((m.active_minutes_since_move as number) * 60)} of work`;
   }
   return WORDS[m.reason as string] ?? "?";
 }

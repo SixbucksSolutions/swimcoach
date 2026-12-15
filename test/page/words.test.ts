@@ -22,7 +22,7 @@ describe("wordsFor", () => {
     ["done", "Done"],
     ["silent", "Agent silent for 35m"],
     ["running_late", "Running late"],
-    ["stalled", "No ticket moved in 52m of work"],
+    ["stalled", "No move in 52m of work"],
     ["toss_up", "Toss-up"],
     ["too_early", "Too early to call"],
     ["on_time", "On time"],

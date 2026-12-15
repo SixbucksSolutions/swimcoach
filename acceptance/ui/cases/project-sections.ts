@@ -7,9 +7,11 @@ import {
   boxOf,
   clockText,
   displayOf,
+  edit,
   find,
   plain,
   showProject,
+  squash,
   style,
   textOf,
   token,
@@ -91,7 +93,7 @@ export const sectionCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-085"],
+    ids: ["UX-226"],
     title:
       "A projection tile gives the chance on time, with how many landed lately and how many are to go",
     async run(ctx) {
@@ -101,13 +103,13 @@ export const sectionCases: UiCase[] = [
       assert.deepEqual(await tileOf(display.locator(".tiles .tile").nth(0)), [
         "Chance on time",
         "88%",
-        "3 landed in last 60m, 3 to go",
+        "3 landed in last 60m of work, 3 to go",
       ]);
       const falling = displayOf(ctx.page, "docs-site T02", body);
       assert.deepEqual(await tileOf(falling.locator(".tiles .tile").nth(0)), [
         "Chance on time",
         "38%",
-        "1 landed in last 60m, 2 to go",
+        "1 landed in last 60m of work, 2 to go",
       ]);
     },
   },
@@ -131,7 +133,7 @@ export const sectionCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-087"],
+    ids: ["UX-227"],
     title:
       "Projection tiles give the RTR at the end of the block and the RTR trend as a signed change",
     async run(ctx) {
@@ -145,7 +147,7 @@ export const sectionCases: UiCase[] = [
       assert.deepEqual(await tileOf(display.locator(".tiles .tile").nth(3)), [
         "RTR trend",
         "+0.56",
-        "over the last 60m",
+        "over the last 60m of work",
       ]);
       const falling = displayOf(ctx.page, "docs-site T02", body);
       assert.deepEqual(await tileOf(falling.locator(".tiles .tile").nth(2)), [
@@ -156,12 +158,12 @@ export const sectionCases: UiCase[] = [
       assert.deepEqual(await tileOf(falling.locator(".tiles .tile").nth(3)), [
         "RTR trend",
         "−0.50",
-        "over the last 60m",
+        "over the last 60m of work",
       ]);
     },
   },
   {
-    ids: ["UX-088"],
+    ids: ["UX-228"],
     title: "Too early to call: one tile says so and states the gates",
     async run(ctx) {
       const body = ctx.example("afternoon");
@@ -171,12 +173,12 @@ export const sectionCases: UiCase[] = [
       assert.deepEqual(await tileOf(tiles), [
         "The call",
         "Too early to call",
-        "Needs 45m of history and 15% of the time block used.",
+        "Needs 45m of work and 15% of the time block used.",
       ]);
     },
   },
   {
-    ids: ["UX-089"],
+    ids: ["UX-229"],
     title: "Work against time has two bars: tickets done of total, and hours used of allocated",
     async run(ctx) {
       const body = ctx.example("afternoon");
@@ -204,6 +206,54 @@ export const sectionCases: UiCase[] = [
           text.replaceAll(/\s+/gu, " "),
         ),
         ["4 of 6 tickets · 67%", "2 of 3.0 hrs · 67%"],
+      );
+    },
+  },
+  {
+    ids: ["UX-229", "UX-231"],
+    title:
+      "While a ticket waits on Terry the Work bar counts it and RTR does not, and no words explain it",
+    async run(ctx) {
+      // 4 of 6 tickets finished and one waiting, at 1.5 of 2.5 hours: 4/5 over 60% is 1.33, and 4/6
+      // would be 1.11.
+      const display = await showProject(ctx, ctx.example("keyboard"), "localswim V2 T06");
+      assert.equal(await textOf(display.locator(".hero")), "1.3 3 RTR · sharp up On time");
+      const captions = await display.locator(".meter .cap").allTextContents();
+      assert.deepEqual(captions.map(squash), ["4 of 6 tickets · 67%", "1.5 of 2.5 hrs · 60%"]);
+      assert.ok(
+        Math.abs((await fill(display.locator(".meter .bar").nth(0))) - 4 / 6) < BAR_SLACK,
+        "The tickets bar is 4 of 6 full.",
+      );
+      assert.equal(
+        (await tileOf(display.locator(".tiles .tile").nth(0)))[2],
+        "3 landed in last 60m of work, 1 to go",
+        "The waiting ticket is not one that is to go.",
+      );
+    },
+  },
+  {
+    ids: ["UX-231"],
+    title: "With every ticket waiting on Terry the display shows no RTR and the Work bar stays",
+    async run(ctx) {
+      const title = "localswim V2 T06";
+      const body = edit(ctx.example("keyboard"), title, (m) => {
+        m.lanes = {
+          ready_for_work: 0,
+          in_progress: 0,
+          needs_terry: 6,
+          ready_for_review: 0,
+          completed: 0,
+        };
+        m.finished = 0;
+        m.metrics = { ...(m.metrics as Record<string, unknown>), work: null, rtr: null };
+      });
+      const display = await showProject(ctx, body, title);
+      assert.equal(await display.locator(".hero .big").count(), 0, "There is no RTR to show.");
+      const captions = await display.locator(".meter .cap").allTextContents();
+      assert.equal(squash(captions[0]), "0 of 6 tickets · 0%");
+      assert.equal(
+        await ctx.page.locator("#pages .cards .pc b").first().textContent(),
+        "GO TO KEYBOARD",
       );
     },
   },

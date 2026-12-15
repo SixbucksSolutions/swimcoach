@@ -55,7 +55,7 @@
 //   needs_terry    the needs_me text
 //   silent         "Agent silent for " + dur(silentSeconds)
 //   running_late   "Running late"
-//   stalled        "No ticket moved in " + dur(active_minutes_since_move) + " of work"; not aged
+//   stalled        "No move in " + dur(active_minutes_since_move) + " of work"; not aged
 //   toss_up        "Toss-up"
 //   too_early      "Too early to call"
 //   on_time        "On time"

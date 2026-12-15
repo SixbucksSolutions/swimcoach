@@ -38,7 +38,7 @@ export function wordsFor(reason, needsMe, ages) {
     return `Agent silent for ${dur(ages.silent)}`;
   }
   if (reason === "stalled") {
-    return `No ticket moved in ${dur(ages.idle)} of work`;
+    return `No move in ${dur(ages.idle)} of work`;
   }
   return WORDS[reason] ?? null;
 }

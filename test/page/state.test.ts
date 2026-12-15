@@ -108,7 +108,7 @@ describe("toView: active time and the waiting tickets (API 2026-12-15)", () => {
     // A later poll that carries the same report: the server's clock moved, the active time did not.
     for (const later of [0, 600, 3 * 3600]) {
       body.now = now + later;
-      expect(toView(body).cards[0]?.why).toBe("No ticket moved in 52m of work");
+      expect(toView(body).cards[0]?.why).toBe("No move in 52m of work");
     }
   });
 
@@ -145,7 +145,7 @@ describe("toView: callWhy, the call a red display's hero shows (visual review MV
       { color: "red", reason: "needs_terry", needs_me: "Pick one", stalled: true },
       { call: "toss_up", chance_on_time: 0.99 },
     );
-    expect(toView(body).cards[0]?.callWhy.startsWith("No ticket moved in ")).toBe(true);
+    expect(toView(body).cards[0]?.callWhy.startsWith("No move in ")).toBe(true);
     Object.assign(first(body), { stalled: false });
     expect(toView(body).cards[0]?.callWhy).toBe("Toss-up");
   });

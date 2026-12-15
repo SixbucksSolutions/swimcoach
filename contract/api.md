@@ -352,7 +352,7 @@ makes the card red.
   (Versioning, above). `silent` keeps its place at row 3, so it still outranks every yellow row.
 
 The page's words for each reason: `done` "Done"; `silent` "Agent silent for 35m";
-`running_late` "Running late"; `stalled` "No ticket moved in 52m of work", from
+`running_late` "Running late"; `stalled` "No move in 52m of work", from
 `active_minutes_since_move`; `toss_up` "Toss-up"; `too_early` "Too early to call"; `on_time` "On time". The words for `over_budget` and `under_budget` are MVP-08's
 and the UX ledger's call. A `needs_terry` card is always `red`, and the overview's GO TO KEYBOARD
 slot lists red cards by title only, so the `needs_me` text shows only in the project display's "Go to

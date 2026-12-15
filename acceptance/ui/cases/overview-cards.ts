@@ -15,10 +15,9 @@ import {
   titleOf,
 } from "./overview-kit.ts";
 import { cardsOf, contrast, healthOf, styleOf } from "./overview-probe.ts";
+import { STALLED } from "./overview-stall.ts";
 
 const SILENT_SECONDS = 1920;
-const STALLED_SECONDS = 3000;
-
 /** The fill each card level paints with (docs/brand.md section 5). */
 const FILL = {
   done: COLOR.board,
@@ -46,7 +45,6 @@ function flipBoard(color: string, reason: string): Pick[] {
 
 /** One milestone for every rule of the precedence table, each holding fields that tempt a later rule. */
 function precedenceRows(now: number): Row[] {
-  const stalled = { reason: "stalled", stalled: true, last_move_at: now - STALLED_SECONDS };
   const silent = {
     reason: "silent",
     stale: true,
@@ -71,8 +69,8 @@ function precedenceRows(now: number): Row[] {
     {
       name: "p5",
       want: "yellow",
-      blurb: "No ticket moved in 50m",
-      pick: pick("yellow", "p5", stalled),
+      blurb: "No move in 50m of work",
+      pick: pick("yellow", "p5", STALLED),
     },
     { name: "p6", want: "yellow", blurb: "Toss-up", pick: pick("yellow", "p6") },
     { name: "p7", want: "gray", blurb: "Too early to call", pick: pick("gray", "p7") },
@@ -127,24 +125,19 @@ const cardCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-038", "UX-040", "UX-039"],
+    ids: ["UX-038", "UX-040", "UX-225"],
     title:
       "Yellow Cards: Running late, Toss-up and No ticket moved each name their reason on yellow",
     async run(ctx) {
-      const now = Number(ctx.example("afternoon").now);
       const cards = await overviewOf(ctx, [
         pick("yellow", "alpha"),
         pick("late", "bravo"),
-        pick("yellow", "charlie", {
-          reason: "stalled",
-          stalled: true,
-          last_move_at: now - STALLED_SECONDS,
-        }),
+        pick("yellow", "charlie", STALLED),
       ]);
       const expected: ReadonlyArray<readonly [string, string]> = [
         ["alpha T02", "Toss-up"],
         ["bravo M12", "Running late"],
-        ["charlie T02", "No ticket moved in 50m"],
+        ["charlie T02", "No move in 50m of work"],
       ];
       for (const [name, words] of expected) {
         const card = named(cards, name);
