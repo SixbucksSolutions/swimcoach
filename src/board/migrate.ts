@@ -11,12 +11,15 @@
 //   was raised in between, the hours read too high and then step down. A step down is read as hours
 //   that went down (api.md 4.4 step 4), so the trend starts again there and the card MAY be too early
 //   to call for up to 45 active minutes. A cap that was lowered leaves no such step, and its older
-//   hours read too low until they leave the look-back.
+//   hours read too low until they leave the look-back. The stall timer does not wait for that: the
+//   active time since a move is held to the wall-clock time since it, which it cannot outrun.
 // - How many cards waited on Terry is known only since the last lane move, when the lanes were what
 //   they are now. Before it they count as work, as they did when the sample was stored.
 
 import type { EpochSeconds } from "../contract.ts";
 import { activeSeconds } from "../metrics/core.ts";
+
+const SECONDS_PER_HOUR = 3600;
 
 const NEW_COLUMNS = [
   ["milestones", "last_move_active_hours", "REAL"],
@@ -26,7 +29,7 @@ const NEW_COLUMNS = [
 ] as const;
 
 /** Hours are reported to 0.01, so this only removes what multiplying the cap back in adds. */
-const HOURS_DECIMALS = 1_000_000;
+const HOURS_DECIMALS = 1_000_000_000;
 
 interface OldMilestone extends Record<string, SqlStorageValue> {
   key: string;
@@ -102,10 +105,12 @@ function fillMilestone(sql: SqlStorage, m: OldMilestone): void {
     );
   }
   const from = historyFromOf(m, samples);
-  const movedIn = samples.find((s) => s.at >= Math.max(m.last_move_at, from ?? 0));
+  const since = Math.max(m.last_move_at, from ?? 0);
+  const movedIn = samples.find((s) => s.at >= since);
+  const lowest = m.active_hours - (m.updated_at - since) / SECONDS_PER_HOUR;
   sql.exec(
     "UPDATE milestones SET last_move_active_hours = ?, history_from = ? WHERE key = ?",
-    Math.min(movedIn?.active_hours ?? m.active_hours, m.active_hours),
+    Math.min(Math.max(movedIn?.active_hours ?? m.active_hours, lowest), m.active_hours),
     from,
     m.key,
   );

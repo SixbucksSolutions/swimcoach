@@ -513,8 +513,15 @@ setting differs. And V2 implements one header, so the black-box suite runs again
 - Samples and events older than 14 days, measured on the same clock as section 9, MAY be deleted. Trend
   and `spark` then use what remains.
 - **Samples stored before API 2026-12-15 MUST stay readable.** They hold `work` and `clock` but neither the
-  cap nor the cards waiting on Terry. Their active hours are `clock` times the cap now in force. A cap raised
-  before then makes those hours step down, which is read as 4.4 step 4: the milestone MAY be too early to
-  call for up to 45 active minutes. Cards waiting on Terry are known only since the last lane move, and count
-  as work before it. Both limits end when those samples leave the look-back. V2 starts with no such samples.
+  cap nor the cards waiting on Terry. Their active hours are `clock` times the cap now in force, which
+  leaves three limits:
+  - A cap raised before then makes those hours step down, which is read as 4.4 step 4: the milestone MAY be
+    too early to call for up to 45 active minutes.
+  - A cap lowered before then makes the hours from before it read too low, so a trend that reaches back to
+    them MAY be wrong. `active_minutes_since_move` MUST NOT be more than the wall-clock minutes between that
+    move and the newest report, so `stalled` MAY be wrong only when more than 45 of those have passed, and
+    only until a lane next moves.
+  - Cards waiting on Terry are known only since the last lane move, and count as work before it.
+
+  For the trend, all three end when those samples leave the look-back. V2 starts with no such samples.
 - **A tracked milestone is never removed automatically.** Only `POST /api/2026-12-15/stop` removes it.

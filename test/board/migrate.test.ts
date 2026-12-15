@@ -115,6 +115,37 @@ describe("the limits of the rows before API 2026-12-15", () => {
     expect(found.card).toMatchObject({ stalled: false, metrics: { too_early: true, clock: 0.25 } });
   });
 
+  it("does not call a milestone stalled because its cap was lowered", async () => {
+    // Five reports at a cap of 8, then 4: the hours at the last move read 0.75, not 1.5, which would
+    // be 75 minutes of work since it. Only 30 minutes have passed.
+    const lowered = STEADY.map(
+      ([at, hours, , done, total], i): OldReport => [
+        at,
+        hours,
+        8 - 4 * Number(i >= 5),
+        done,
+        total,
+      ],
+    );
+    const card = await onOldTables((storage) => {
+      writeOld(storage, STEADY_ROW, lowered);
+      return cardOf(new SqlBoardStore(storage), T0 + 6 * STEP);
+    });
+    expect(card).toMatchObject({ active_minutes_since_move: 30, stalled: false });
+    expect(card?.spark).toHaveLength(7);
+  });
+
+  it("does not take rounding for hours that went down", async () => {
+    const m = await onOldTables((storage) => {
+      const report: OldReport = [T0, 1.500_138_7, 4, 2, 6];
+      writeOld(storage, { ...STEADY_ROW, active_hours: 1.500_138_7, updated_at: T0 }, [report]);
+      return new SqlBoardStore(storage).findMilestone("FGA", "T01");
+    });
+    expect(m?.history_from).toBeNull();
+  });
+});
+
+describe("a board from before API 2026-12-15 with gaps in it", () => {
   it("keeps a milestone that never stored a sample", async () => {
     const m = await onOldTables((storage) => {
       writeOld(storage, { ...STEADY_ROW, active_hours: 0, last_move_at: T0 }, []);
