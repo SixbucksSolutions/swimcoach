@@ -67,7 +67,7 @@ export const lifecycleCases: Case[] = [
       "An identical report within 60 s is a duplicate, a changed one is stored, and both refresh updated_at",
     tier: "clock-free",
     cites:
-      "api.md 4.4 step 4 and the note after it: a duplicate stores no sample but is a heartbeat",
+      "api.md 4.4 step 5 and the note after it: a duplicate stores no sample but is a heartbeat",
     async run(h) {
       const t = tracker(h);
       const project = h.project();
@@ -119,7 +119,7 @@ export const lifecycleCases: Case[] = [
       "No cards, or no active hours, stores no sample ('none'), yet the milestone is on the board",
     tier: "clock-free",
     cites:
-      "api.md 4.4 step 4, 6.3: total 0 or active_hours 0 leaves the sample undefined; work and rtr are null",
+      "api.md 4.4 step 5, 6.3: total 0 or active_hours 0 leaves the sample undefined; work and rtr are null",
     async run(h) {
       const t = tracker(h);
       const project = h.project();
