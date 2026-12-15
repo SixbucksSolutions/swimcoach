@@ -36,6 +36,13 @@ const FIXTURE_IDS: Record<string, string> = {
   "zero-progress": "API-109",
   "over-cap": "API-110",
   "midnight-rollover": "API-111",
+  paused: "API-113",
+  resumed: "API-114",
+  "pause-in-look-back": "API-115",
+  "raised-cap": "API-116",
+  restarted: "API-117",
+  "only-terry-left": "API-118",
+  "all-waiting": "API-119",
 };
 const MIDNIGHT_LOCAL_ID = "API-112";
 const MIDNIGHT = "midnight-rollover";
@@ -103,12 +110,16 @@ function expectCrossing(fixture: Fixture, startAt: number, zone: Zone): void {
   );
 }
 
-/** The spark api.md 6.9 gives for the fixture's samples, sent at startAt + at_hours. */
+/**
+ * The spark api.md 6.9 gives for the fixture's samples, sent at startAt + at_hours: wall-clock times, and
+ * RTR against the cap now in force without the cards waiting on Terry.
+ */
 function expectSpark(entry: MilestoneState, fixture: Fixture, startAt: number): void {
   const stored = fixture.samples
     .map((sample) => {
       const lanes = Object.values(sample.lanes);
-      const total = lanes.reduce((sum, count) => sum + count, 0);
+      const total =
+        lanes.reduce((sum, count) => sum + count, 0) - laneCount(sample.lanes, "needs_terry");
       const finished =
         laneCount(sample.lanes, "ready_for_review") + laneCount(sample.lanes, "completed");
       return {

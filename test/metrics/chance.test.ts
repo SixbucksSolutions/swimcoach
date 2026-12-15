@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import afternoon from "../../contract/fixtures/afternoon.json" with { type: "json" };
+import allWaiting from "../../contract/fixtures/all-waiting.json" with { type: "json" };
 import alldone from "../../contract/fixtures/alldone.json" with { type: "json" };
 import allgreen from "../../contract/fixtures/allgreen.json" with { type: "json" };
 import keyboard from "../../contract/fixtures/keyboard.json" with { type: "json" };
@@ -7,7 +8,13 @@ import midnightRollover from "../../contract/fixtures/midnight-rollover.json" wi
 import morning from "../../contract/fixtures/morning.json" with { type: "json" };
 import offline from "../../contract/fixtures/offline.json" with { type: "json" };
 import oneStory from "../../contract/fixtures/one-story.json" with { type: "json" };
+import onlyTerryLeft from "../../contract/fixtures/only-terry-left.json" with { type: "json" };
 import overCap from "../../contract/fixtures/over-cap.json" with { type: "json" };
+import pauseInLookBack from "../../contract/fixtures/pause-in-look-back.json" with { type: "json" };
+import paused from "../../contract/fixtures/paused.json" with { type: "json" };
+import raisedCap from "../../contract/fixtures/raised-cap.json" with { type: "json" };
+import restarted from "../../contract/fixtures/restarted.json" with { type: "json" };
+import resumed from "../../contract/fixtures/resumed.json" with { type: "json" };
 import silent from "../../contract/fixtures/silent.json" with { type: "json" };
 import stale from "../../contract/fixtures/stale.json" with { type: "json" };
 import zeroProgress from "../../contract/fixtures/zero-progress.json" with { type: "json" };
@@ -66,30 +73,41 @@ const FIXTURES: readonly Fixture[] = [
   afternoon,
   alldone,
   allgreen,
+  allWaiting,
   keyboard,
   midnightRollover,
   morning,
   offline,
   oneStory,
+  onlyTerryLeft,
   overCap,
+  paused,
+  pauseInLookBack,
+  raisedCap,
+  restarted,
+  resumed,
   silent,
   stale,
   zeroProgress,
 ];
 
-/** The samples the prototype stores: one per report that has a total and a clock (progress()). */
+/**
+ * The samples api.md 6.3 reads: one per report with hours and a card left to count, placed by its active
+ * hours and read against the fixture's cap_hours, which is the cap in force at the end. A report whose
+ * hours went down drops the ones before it (4.4 step 4).
+ */
 function storedSamples(fixture: Fixture): Stored[] {
+  const drop = fixture.samples.findLastIndex(
+    (sample, i) => sample.active_hours < (fixture.samples[i - 1]?.active_hours ?? 0),
+  );
   return fixture.samples
+    .slice(Math.max(0, drop))
     .map((sample) => {
       const { lanes } = sample;
       const total =
-        lanes.ready_for_work +
-        lanes.in_progress +
-        lanes.needs_terry +
-        lanes.ready_for_review +
-        lanes.completed;
+        lanes.ready_for_work + lanes.in_progress + lanes.ready_for_review + lanes.completed;
       return {
-        seconds: sample.at_hours * 3600,
+        seconds: Math.round(sample.active_hours * 3600),
         clock: sample.active_hours / fixture.cap_hours,
         done: lanes.ready_for_review + lanes.completed,
         total,
@@ -162,14 +180,14 @@ describe("chanceToFinish reproduces every golden fixture", () => {
     expect(Math.round((newest.seconds - older.seconds) / 60)).toBe(trend.minutes);
     expect(Math.max(0, newest.done - older.done)).toBe(trend.recent_done);
     expect(newest.total - newest.done).toBe(trend.to_go);
-    expect(newest.clock).toBe(expected.clock);
 
-    // api.md 6.3: chance_to_finish(recent_done, clock span, to_go, 1 - clock).
+    // api.md 6.3: chance_to_finish(recent_done, clock span, to_go, 1 - clock), at the newest sample. In
+    // all-waiting that is a report before the newest one, so its clock is not expected.clock.
     const chance = chanceToFinish(
       trend.recent_done,
-      expected.clock - older.clock,
+      newest.clock - older.clock,
       trend.to_go,
-      1 - expected.clock,
+      1 - newest.clock,
     );
     expect(expected.chance_on_time).not.toBeNull();
     expect(Math.abs(chance - (expected.chance_on_time ?? Number.NaN))).toBeLessThanOrEqual(

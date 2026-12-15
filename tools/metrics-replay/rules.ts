@@ -1,21 +1,16 @@
-// Runs replayed reports through swimcoach's own ingest and metric code, under today's rules or the
-// ones Terry decided on 2026-12-15.
+// Runs replayed reports through swimcoach's own metric code, under the rules in force before API
+// 2026-12-15, the ones Terry decided that day, or any mix. "Today" here is the day of the measurement,
+// 2026-12-15, before the decided rules were built. production.ts runs what the server does now.
 
-import type {
-  CardVerdict,
-  Lanes,
-  Metrics,
-  Report,
-  Sample,
-  StoredMilestone,
-} from "../../src/contract.ts";
-import { planReport } from "../../src/ingest/plan.ts";
-import { finishedOf, totalOf } from "../../src/metrics/core.ts";
-import { cardVerdict } from "../../src/metrics/verdict.ts";
+import type { CardVerdict, Lanes } from "../../src/contract.ts";
+import { activeSeconds, finishedOf, totalOf } from "../../src/metrics/core.ts";
+import { verdictAt as verdictOf } from "../../src/metrics/verdict.ts";
+import { type OldMilestone, type OldSample, planBefore } from "./before.ts";
 import type { Milestone, ReplayReport } from "./model.ts";
 import { metricsWith, type Numbers, thresholdsOf } from "./numbers.ts";
+import { type Row, sentReport } from "./row.ts";
 
-const SECONDS_PER_HOUR = 3600;
+const SECONDS_PER_MINUTE = 60;
 
 /** Which of Terry's decisions are in force. */
 interface Rules {
@@ -54,30 +49,13 @@ const DECIDED_RULES: Rules = {
   pausedSamplesOnce: false,
 };
 
-/** One report, and what the card says from it. */
-interface Row {
-  readonly report: ReplayReport;
-  readonly metrics: Metrics;
-  /** The verdict at the moment of the report. */
-  readonly verdict: CardVerdict;
-  /** The verdict at a later moment, with no newer report. */
-  readonly verdictAt: (now: number) => CardVerdict;
-  /** Work done per active hour, as these rules count cards: RTR divided by the cap. */
-  readonly workPerHour: number | null;
-}
-
 interface Kept {
   readonly active: number;
-  readonly sample: Sample;
-}
-
-/** Active hours as whole seconds: hours come rounded to 0.01, which is exactly 36 seconds. */
-function activeSeconds(hours: number): number {
-  return Math.round(hours * SECONDS_PER_HOUR);
+  readonly sample: OldSample;
 }
 
 /** The sample as the rules read it when `cap` is in force. */
-function readSample(kept: Kept, rules: Rules, cap: number): Sample {
+function readSample(kept: Kept, rules: Rules, cap: number): OldSample {
   let { at, clock } = kept.sample;
   if (rules.paceInActiveTime) {
     at = activeSeconds(kept.active);
@@ -103,28 +81,12 @@ function workPerHourOf(lanes: Lanes, active: number): number | null {
   return finishedOf(lanes) / total / active;
 }
 
-/** The report as the project's reporter sends it. A card waiting on Terry comes with needs_me. */
-function sentReport(milestone: Pick<Milestone, "name" | "project">, report: ReplayReport): Report {
-  const sent: Report = {
-    agent: "claude",
-    project: milestone.project,
-    milestone: milestone.name,
-    active_hours: report.active,
-    cap_hours: report.cap,
-    lanes: report.lanes,
-  };
-  if (report.lanes.needs_terry > 0) {
-    return { ...sent, needs_me: "A card waits on Terry." };
-  }
-  return sent;
-}
-
 /** One milestone as the server holds it, fed report by report. */
 class Tracker {
   readonly #milestone: Pick<Milestone, "name" | "project">;
   readonly #rules: Rules;
   readonly #numbers: Numbers;
-  #stored: StoredMilestone | null = null;
+  #stored: OldMilestone | null = null;
   #kept: Kept[] = [];
   #movedAtActive = 0;
   #previousActive = 0;
@@ -135,15 +97,11 @@ class Tracker {
     this.#numbers = numbers;
   }
 
-  /** Takes one report in, as the production ingest does, and returns the stored milestone. */
-  #ingest(report: ReplayReport): StoredMilestone {
-    const { project, name } = this.#milestone;
+  /** Takes one report in, as the server did before API 2026-12-15, and returns the stored milestone. */
+  #ingest(report: ReplayReport): OldMilestone {
     const sent = sentReport(this.#milestone, report);
-    const result = planReport(this.#stored, this.#kept.at(-1)?.sample ?? null, sent, report.at);
-    if (!result.ok) {
-      throw new Error(`${project} ${name}: The reports are out of order.`);
-    }
-    const { milestone, sample } = result.plan;
+    const newest = this.#kept.at(-1)?.sample ?? null;
+    const { milestone, sample } = planBefore(this.#stored, newest, sent, report.at);
     this.#stored = milestone;
     // Hours that go down mean the milestone was started afresh. Active time has to run forward, so
     // under the decided rules its history starts again there; today's rules keep every sample.
@@ -162,7 +120,7 @@ class Tracker {
   }
 
   /** Keeps the sample with its cards counted as the rules count them; with none left there is none. */
-  #keep(report: ReplayReport, sample: Sample): void {
+  #keep(report: ReplayReport, sample: OldSample): void {
     const lanes = lanesFor(this.#rules, report.lanes);
     const finished = finishedOf(lanes);
     const total = totalOf(lanes);
@@ -181,18 +139,30 @@ class Tracker {
     const stored = this.#ingest(report);
     const lanes = lanesFor(rules, report.lanes);
     const samples = this.#kept.map((k) => readSample(k, rules, report.cap));
-    const metrics = metricsWith({ ...stored, lanes }, samples, report.at, this.#numbers);
+    const picture = {
+      finished: finishedOf(lanes),
+      total: totalOf(lanes),
+      active_hours: report.active,
+      cap_hours: report.cap,
+    };
+    const metrics = metricsWith(picture, samples, this.#numbers);
     const thresholds = thresholdsOf(this.#numbers);
     const activeSinceMove = activeSeconds(report.active - this.#movedAtActive);
+    const milestone = {
+      ...stored,
+      last_move_active_hours: this.#movedAtActive,
+      history_from: null,
+    };
     // The verdict reads all five lanes, so a card in Needs Terry keeps the milestone red, in its mode,
     // and not done.
     function verdictAt(now: number): CardVerdict {
-      let shown = stored;
+      let idle = now - stored.last_move_at;
       if (rules.stallInActiveTime) {
         // With no newer report no more active time is known, so the timer stands where it was.
-        shown = { ...stored, last_move_at: now - activeSinceMove };
+        idle = activeSinceMove;
       }
-      return cardVerdict(shown, metrics, now, thresholds);
+      const moment = { now, idleMinutes: idle / SECONDS_PER_MINUTE };
+      return verdictOf(milestone, metrics, moment, thresholds);
     }
     return {
       report,
@@ -214,4 +184,4 @@ function runMilestone(
   return milestone.reports.map((report) => tracker.take(report));
 }
 
-export { ACTIVE_PACE_ONLY, DECIDED_RULES, type Row, type Rules, runMilestone, TODAYS_RULES };
+export { ACTIVE_PACE_ONLY, DECIDED_RULES, type Rules, runMilestone, TODAYS_RULES };

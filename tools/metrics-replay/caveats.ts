@@ -8,7 +8,8 @@ import { HALF_LINE, ofKind } from "./findings.ts";
 import type { Milestone } from "./model.ts";
 import { type Numbers, TODAYS_NUMBERS } from "./numbers.ts";
 import { landed } from "./outcome.ts";
-import { DECIDED_RULES, type Row, runMilestone } from "./rules.ts";
+import type { Row } from "./row.ts";
+import { DECIDED_RULES, runMilestone } from "./rules.ts";
 import { arrowPlain, type PairScore, scorePair } from "./score.ts";
 import { percent, signed, table } from "./shares.ts";
 

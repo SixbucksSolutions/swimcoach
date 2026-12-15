@@ -5,7 +5,8 @@ import type { Call } from "../../src/contract.ts";
 import type { Milestone } from "./model.ts";
 import type { Numbers } from "./numbers.ts";
 import { landed, type Reading } from "./outcome.ts";
-import { type Row, type Rules, runMilestone } from "./rules.ts";
+import type { Row } from "./row.ts";
+import { type Rules, runMilestone } from "./rules.ts";
 
 const POLL_SECONDS = 60;
 /** A card is followed at most this long after its last report. */

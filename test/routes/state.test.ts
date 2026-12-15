@@ -116,6 +116,7 @@ describe("stateBody D1 and silence", () => {
       project: "dotfiles",
       milestone: "M1",
       active_hours: 0.75,
+      last_move_active_hours: 0,
       cap_hours: 2,
       lanes: lanes({ in_progress: 1 }),
     });
@@ -136,13 +137,25 @@ describe("stateBody D1 and silence", () => {
   });
 
   it("marks a silent agent and a stalled lane count", () => {
-    const m = stored({ updated_at: T0 - 26 * MINUTE, last_move_at: T0 - 50 * MINUTE });
+    const m = stored({
+      updated_at: T0 - 26 * MINUTE,
+      active_hours: 1.8,
+      last_move_active_hours: 1,
+    });
     const [card] = build(snapshotOf([m]), T0).milestones;
     expect(card).toMatchObject({ stale: true, stalled: true, color: "gray", reason: "silent" });
   });
 
+  it("answers the same active minutes however long after the report it is asked (api.md 6.2)", () => {
+    const m = stored({ active_hours: 1.5, last_move_active_hours: 1, last_move_at: T0 - HOUR });
+    for (const later of [0, 20 * MINUTE, 9 * HOUR]) {
+      const [card] = build(snapshotOf([m]), T0 + later).milestones;
+      expect(card).toMatchObject({ active_minutes_since_move: 30, stalled: false });
+    }
+  });
+
   it("builds a spark from the milestone's own samples only", () => {
-    const own = [aSample(T0 - 600, 0.25), aSample(T0, 0.5)];
+    const own = [aSample(T0 - 600, 1), aSample(T0, 2)];
     const body = build(
       snapshotOf([stored(), stored({ milestone: "T05" })], { [milestoneKey("FGA", "T04")]: own }),
       T0,
@@ -206,7 +219,12 @@ describe("handleState through the Board", () => {
       milestone: "T04",
       needs_me: "1 ticket in Needs Terry",
       color: "red",
-      spark: [[T0, 0.8]],
+      // 1 of the 4 cards that do not wait on Terry, over a quarter of the cap.
+      spark: [[T0, 1]],
+      active_minutes_since_move: 0,
+      metrics: { work: 0.25 },
+      finished: 1,
+      total: 5,
     });
   });
 });

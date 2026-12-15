@@ -3,7 +3,7 @@
 // so a caller that does not await between a read and a write sees no other request in between.
 //
 // No events table. api.md section 5 says a stop deletes "its events", and section 10 lets events
-// age out, but nothing in GET /api/2026-11-14/state reads an event (api.md section 6), so the MVP
+// age out, but nothing in GET /api/2026-12-15/state reads an event (api.md section 6), so the MVP
 // stores none.
 // A stop that deletes the milestone and its samples therefore deletes everything the board holds
 // about it. Add the table when a route first needs to read one.
@@ -16,7 +16,10 @@ import type {
   Sample,
   StoredMilestone,
 } from "../contract.ts";
+import { migrate } from "./migrate.ts";
 
+// The tables as they were through API 2026-11-14; ./migrate.ts adds the columns since, on a new board
+// and an old one alike, so there is one path. work and clock are written and never read here.
 // Idempotent: every statement is IF NOT EXISTS, so the constructor runs it on every start.
 // The key column holds milestoneKey(); project and milestone hold the newest report's spelling.
 // Samples use a rowid rather than (key, at) as their primary key: two reports MAY carry the same
@@ -54,9 +57,10 @@ CREATE INDEX IF NOT EXISTS samples_by_at ON samples (at);
 
 const MILESTONE_COLUMNS =
   "project, milestone, agent, active_hours, cap_hours, ready_for_work, in_progress, needs_terry," +
-  " ready_for_review, completed, reported_needs_me, first_report_at, updated_at, last_move_at";
+  " ready_for_review, completed, reported_needs_me, first_report_at, updated_at, last_move_at," +
+  " last_move_active_hours, history_from";
 
-const SAMPLE_COLUMNS = "at, work, clock, finished, total";
+const SAMPLE_COLUMNS = "at, active_hours, finished, total, needs_terry";
 
 // The rows extend Record<string, SqlStorageValue> because SqlStorage.exec<T> requires it.
 interface MilestoneRow extends Record<string, SqlStorageValue> {
@@ -74,14 +78,16 @@ interface MilestoneRow extends Record<string, SqlStorageValue> {
   first_report_at: number;
   updated_at: number;
   last_move_at: number;
+  last_move_active_hours: number;
+  history_from: number | null;
 }
 
 interface SampleRow extends Record<string, SqlStorageValue> {
   at: number;
-  work: number;
-  clock: number;
+  active_hours: number;
   finished: number;
   total: number;
+  needs_terry: number;
 }
 
 interface KeyedSampleRow extends SampleRow {
@@ -117,16 +123,18 @@ function toMilestone(row: MilestoneRow): StoredMilestone {
     first_report_at: row.first_report_at,
     updated_at: row.updated_at,
     last_move_at: row.last_move_at,
+    last_move_active_hours: row.last_move_active_hours,
+    history_from: row.history_from,
   };
 }
 
 function toSample(row: SampleRow): Sample {
   return {
     at: row.at,
-    work: row.work,
-    clock: row.clock,
+    active_hours: row.active_hours,
     finished: row.finished,
     total: row.total,
+    needs_terry: row.needs_terry,
   };
 }
 
@@ -152,6 +160,7 @@ export class SqlBoardStore implements BoardStore {
     this.#storage = storage;
     this.#sql = storage.sql;
     this.#sql.exec(SCHEMA);
+    migrate(storage);
   }
 
   readonly findMilestone = (project: string, milestone: string): StoredMilestone | null => {
@@ -216,7 +225,7 @@ export class SqlBoardStore implements BoardStore {
       // REPLACE rewrites every column, which is api.md 4.4 step 2: the newest report wins whole.
       this.#sql.exec(
         `INSERT OR REPLACE INTO milestones (key, ${MILESTONE_COLUMNS})` +
-          " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         key,
         m.project,
         m.milestone,
@@ -232,17 +241,22 @@ export class SqlBoardStore implements BoardStore {
         m.first_report_at,
         m.updated_at,
         m.last_move_at,
+        m.last_move_active_hours,
+        m.history_from,
       );
       if (plan.sample !== null) {
         const s = plan.sample;
         this.#sql.exec(
-          `INSERT INTO samples (key, ${SAMPLE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO samples (key, ${SAMPLE_COLUMNS}, work, clock)` +
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
           key,
           s.at,
-          s.work,
-          s.clock,
+          s.active_hours,
           s.finished,
           s.total,
+          s.needs_terry,
+          s.finished / s.total,
+          s.active_hours / m.cap_hours,
         );
       }
     });

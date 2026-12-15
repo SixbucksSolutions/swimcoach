@@ -1,6 +1,6 @@
 // @ts-check
 // The state body to the frozen View (docs/planning/t4-interfaces.md, MVP-08 C). The controller calls
-// toView() once per successful poll of GET /api/2026-11-14/state; both renderers read only its result.
+// toView() once per successful poll of GET /api/2026-12-15/state; both renderers read only its result.
 // The server computes every metric and verdict (contract/api.md section 6). This module renames them,
 // applies the documented nulls, and words `why` and `callWhy` (words.js). It recomputes no verdict.
 //
@@ -195,7 +195,7 @@ function needsMeOf(m, path) {
  * The words for state.reason (words.js), or a TypeError naming the field that left none.
  * @param {string} reason
  * @param {string|null} needsMe
- * @param {{silent: number, idle: number}} ages   now - updated_at, now - last_move_at
+ * @param {{silent: number, idle: number}} ages   seconds: now - updated_at, and active time since a move
  * @param {string} path
  * @returns {string}
  */
@@ -292,11 +292,18 @@ function countsOf(m, metrics, path) {
   if (projection !== null) {
     marginSeconds = (capHours - projection) * 3600;
   }
+  const finished = num(m, "finished", path);
+  const total = num(m, "total", path);
+  // All five lanes, as the bar's caption counts. metrics.work leaves out Needs Terry (api.md 6.3).
+  let work = /** @type {number|null} */ (null);
+  if (total > 0) {
+    work = finished / total;
+  }
   return {
-    work: numOrNull(metrics, "work", mp),
+    work,
     clock: num(metrics, "clock", mp),
-    finished: num(m, "finished", path),
-    total: num(m, "total", path),
+    finished,
+    total,
     activeHours: num(m, "active_hours", path),
     capHours,
     lanes: lanesOf(m, path),
@@ -332,7 +339,8 @@ function cardOf(raw, now, path) {
   if (mode === "ratio") {
     shownRtr = rtr;
   }
-  const ages = { silent: now - updatedAt, idle: now - lastMoveAt };
+  // Active time stands still between reports (api.md 6.2), so it is never aged to now.
+  const ages = { silent: now - updatedAt, idle: num(m, "active_minutes_since_move", path) * 60 };
   const why = whyOf(reason, needsMe, ages, path);
   const stale = bool(m, "stale", path);
   const card = { reason, why, needsMe, mode, stale, tooEarly, ages };
@@ -365,7 +373,7 @@ function cardOf(raw, now, path) {
 }
 
 /**
- * The 200 body of GET /api/2026-11-14/state to the frozen View. Throws on any field it reads that is
+ * The 200 body of GET /api/2026-12-15/state to the frozen View. Throws on any field it reads that is
  * missing or of the wrong type.
  * @param {unknown} body
  * @returns {View}

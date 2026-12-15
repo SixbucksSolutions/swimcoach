@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { THRESHOLDS } from "../../../src/contract.ts";
-import { computeMetrics } from "../../../src/metrics/core.ts";
+import { metricsOf } from "../../../src/metrics/core.ts";
 import type { ReplayReport } from "../model.ts";
 import { metricsWith, type Numbers, samplesInSpan, TODAYS_NUMBERS, WHOLE } from "../numbers.ts";
+import { expectSameRows, runProduction } from "../production.ts";
 import { DECIDED_RULES, type Rules, runMilestone, TODAYS_RULES } from "../rules.ts";
 import { lanes, milestone, minute } from "./made-up.ts";
 
@@ -163,19 +164,45 @@ describe("hours that start again", () => {
   });
 });
 
+describe("the server's own code, against the decided rules", () => {
+  // Every turn at once: the steady milestone, a two-hour pause, a raised cap, a card that waits on
+  // Terry and then all of them, and hours that start again.
+  function at(i: number): number {
+    return minute(120 + i * 15);
+  }
+  const end = STEADY.at(-1) as ReplayReport;
+  const all: readonly ReplayReport[] = [
+    ...STEADY,
+    ...Array.from({ length: 8 }, (_, i) => ({ ...end, at: at(i + 1) })),
+    { at: at(9), active: 2.25, cap: 8, lanes: lanes(1, 1, 0, 2) },
+    { at: at(10), active: 2.5, cap: 8, lanes: lanes(0, 1, 1, 2) },
+    { at: at(11), active: 2.75, cap: 8, lanes: lanes(0, 0, 4, 0) },
+    ...[1, 2, 3, 4, 5].map((q) => ({
+      at: at(11 + q),
+      active: q / 4,
+      cap: 8,
+      lanes: lanes(1, 1, 1, 1),
+    })),
+  ];
+  const some = milestone(all);
+  const decided = runMilestone(some, DECIDED_RULES, TODAYS_NUMBERS);
+
+  it("gives the same metrics and verdict on every report", () => {
+    const production = runProduction(some);
+    expect(() => expectSameRows(some, production, decided)).not.toThrow();
+    expect(production.map((r) => r.workPerHour)).toEqual(decided.map((r) => r.workPerHour));
+    expect(new Set(production.map((r) => r.verdict.reason)).size).toBeGreaterThan(2);
+  });
+
+  it("is told apart from the rules before, so the check can fail", () => {
+    const today = runMilestone(some, TODAYS_RULES, TODAYS_NUMBERS);
+    expect(() => expectSameRows(some, runProduction(some), today)).toThrow("differs");
+    expect(() => expectSameRows(some, runProduction(some), decided.slice(0, 1))).toThrow();
+  });
+});
+
 describe("the variation layer", () => {
-  const stored = {
-    project: "made-up",
-    milestone: "v1",
-    agent: "claude" as const,
-    active_hours: 2,
-    cap_hours: 4,
-    lanes: lanes(1, 1, 0, 2),
-    reported_needs_me: null,
-    first_report_at: minute(0),
-    updated_at: minute(120),
-    last_move_at: minute(120),
-  };
+  const newest = { finished: 2, total: 4, active_hours: 2, cap_hours: 4 };
   const samples = STEADY.map((r) => ({
     at: r.at,
     work: r.lanes.ready_for_review / 4,
@@ -187,8 +214,8 @@ describe("the variation layer", () => {
   it("equals the production code at today's numbers, at every length of history", () => {
     for (let n = 0; n <= samples.length; n += 1) {
       const some = samples.slice(0, n);
-      expect(metricsWith(stored, some, minute(120), TODAYS_NUMBERS)).toStrictEqual(
-        computeMetrics(stored, some, minute(120), THRESHOLDS),
+      expect(metricsWith(newest, some, TODAYS_NUMBERS)).toStrictEqual(
+        metricsOf(newest, some, THRESHOLDS),
       );
     }
   });
@@ -197,21 +224,20 @@ describe("the variation layer", () => {
     // The look-back of 60 minutes reaches the sample at 60: 60, 75, 90, 105 and 120 are 5 samples.
     expect(samplesInSpan(samples, TODAYS_NUMBERS)).toBe(5);
     function tooEarly(n: number): boolean {
-      return metricsWith(stored, samples, minute(120), { ...TODAYS_NUMBERS, samples: n }).too_early;
+      return metricsWith(newest, samples, { ...TODAYS_NUMBERS, samples: n }).too_early;
     }
     expect([2, 4, 5, 6].map(tooEarly)).toEqual([false, false, false, true]);
     // Two samples an hour apart: production always refuses them, and a gate of 2 lets them through.
     const two = [samples[3], samples[7]].filter((s) => s !== undefined);
     function read(n: number) {
-      return metricsWith(stored, two, minute(120), { ...TODAYS_NUMBERS, samples: n })
-        .chance_on_time;
+      return metricsWith(newest, two, { ...TODAYS_NUMBERS, samples: n }).chance_on_time;
     }
     expect(read(4)).toBeNull();
     expect(read(2)).toBeCloseTo(STEADY_CHANCE, 12);
   });
 
   it("compares with the first sample when the look-back is the whole milestone", () => {
-    const { trend } = metricsWith(stored, samples, minute(120), {
+    const { trend } = metricsWith(newest, samples, {
       ...TODAYS_NUMBERS,
       lookBack: WHOLE,
     });
@@ -222,7 +248,7 @@ describe("the variation layer", () => {
     // From 1.50 hours (1/4 over 1.5/4, RTR 0.667) to 2.00 (RTR 1.00) is +0.333, over a 30-minute
     // look-back with 30 minutes of history.
     function bin(plain: number, sharp: number) {
-      return metricsWith(stored, samples, minute(120), {
+      return metricsWith(newest, samples, {
         ...TODAYS_NUMBERS,
         lookBack: 30,
         history: 30,

@@ -23,11 +23,11 @@ const WORDS = Object.freeze({
 });
 
 /**
- * The words for a reason, aged to the body's now (frozen in view.js). null for an unknown reason, or
- * for needs_terry without an ask.
+ * The words for a reason (frozen in view.js): silent is aged to the body's now, and stalled is active
+ * time, which is not aged. null for an unknown reason, or for needs_terry without an ask.
  * @param {string} reason
  * @param {string|null} needsMe
- * @param {{silent: number, idle: number}} ages   now - updated_at, now - last_move_at
+ * @param {{silent: number, idle: number}} ages   seconds: now - updated_at, and active time since a move
  * @returns {string|null}
  */
 export function wordsFor(reason, needsMe, ages) {
@@ -38,7 +38,7 @@ export function wordsFor(reason, needsMe, ages) {
     return `Agent silent for ${dur(ages.silent)}`;
   }
   if (reason === "stalled") {
-    return `No ticket moved in ${dur(ages.idle)}`;
+    return `No move in ${dur(ages.idle)} of work`;
   }
   return WORDS[reason] ?? null;
 }

@@ -88,13 +88,6 @@ describe("toView: the documented nulls and words", () => {
     ]);
   });
 
-  it("words a stalled card by the time since the last move", () => {
-    const body = example("allgreen");
-    const moved = (body.now as number) - 52 * 60;
-    Object.assign(first(body), { color: "yellow", reason: "stalled", last_move_at: moved });
-    expect(toView(body).cards[0]?.why).toBe("No ticket moved in 52m");
-  });
-
   it("lowercases only A-Z in the key, as the server does", () => {
     const body = example("allgreen");
     Object.assign(first(body), { project: "ÉCOLE Board", milestone: "T04" });
@@ -103,6 +96,28 @@ describe("toView: the documented nulls and words", () => {
       JSON.stringify(["École board", "t04"]),
       "ÉCOLE Board T04",
     ]);
+  });
+});
+
+describe("toView: active time and the waiting tickets (API 2026-12-15)", () => {
+  it("words a stalled card by the server's active minutes, whatever the clock says (UX-225)", () => {
+    const body = example("allgreen");
+    const patch = { color: "yellow", reason: "stalled", active_minutes_since_move: 52.2 };
+    Object.assign(first(body), patch);
+    const now = body.now as number;
+    // A later poll that carries the same report: the server's clock moved, the active time did not.
+    for (const later of [0, 600, 3 * 3600]) {
+      body.now = now + later;
+      expect(toView(body).cards[0]?.why).toBe("No move in 52m of work");
+    }
+  });
+
+  it("shares work over all five lanes while a ticket waits on Terry (UX-229)", () => {
+    // 4 of 6 finished, 1 waiting: the server's work is 4/5, for RTR; the bar stays 4/6.
+    const body = example("keyboard");
+    const waiting = toView(body).cards.find((c) => c.title === "localswim V2 T06");
+    expect([waiting?.work, waiting?.finished, waiting?.total]).toEqual([4 / 6, 4, 6]);
+    expect(waiting?.rtr).toBeCloseTo(0.8 / 0.6, 12);
   });
 });
 
@@ -130,20 +145,20 @@ describe("toView: callWhy, the call a red display's hero shows (visual review MV
       { color: "red", reason: "needs_terry", needs_me: "Pick one", stalled: true },
       { call: "toss_up", chance_on_time: 0.99 },
     );
-    expect(toView(body).cards[0]?.callWhy.startsWith("No ticket moved in ")).toBe(true);
+    expect(toView(body).cards[0]?.callWhy.startsWith("No move in ")).toBe(true);
     Object.assign(first(body), { stalled: false });
     expect(toView(body).cards[0]?.callWhy).toBe("Toss-up");
   });
 });
 
-// Every field toView() reads. One it does not read (first_report_at, trend_minutes,
+// Every field toView() reads. One it does not read (first_report_at, trend_minutes, metrics.work,
 // min_stories_for_rtr, trend.pace, trend.finish) is not listed. "m" is the first card.
 const READ = [
   "now last_report_at feed thresholds milestones",
   "thresholds.stale_minutes thresholds.stall_minutes thresholds.min_history_minutes",
   "thresholds.min_block_used m.project m.milestone m.agent m.active_hours m.cap_hours m.lanes",
-  "m.needs_me m.updated_at m.last_move_at m.finished m.total m.stale m.stalled m.mode m.color",
-  "m.reason m.metrics m.spark metrics.work metrics.clock metrics.rtr metrics.too_early",
+  "m.needs_me m.updated_at m.last_move_at m.active_minutes_since_move m.total m.stale",
+  "m.stalled m.mode m.color m.reason m.metrics m.spark metrics.clock metrics.rtr metrics.too_early",
   "metrics.call metrics.trend",
   "metrics.trend_bin metrics.projection_hours metrics.chance_on_time trend.delta trend.minutes",
   "trend.proj trend.recent_done trend.to_go lanes.ready_for_work lanes.in_progress",

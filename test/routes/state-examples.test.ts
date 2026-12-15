@@ -120,13 +120,20 @@ describe("stateBody reproduces the examples", () => {
 });
 
 // Every card of state.small-blocks.json is too early to call, so its samples only need to give the
-// spark back: work / clock is the spark value at each stored time.
+// spark back: at the full cap the share finished is the RTR, and samples that share one active time
+// give no history.
 describe("stateBody reproduces state.small-blocks.json", () => {
   const want = exampleNamed("small-blocks");
 
   function samplesFromSpark(card: Card): Sample[] {
     return card.spark.map(
-      ([at, rtr]): Sample => ({ at, work: rtr, clock: 1, finished: 0, total: 1 }),
+      ([at, rtr]): Sample => ({
+        at,
+        active_hours: card.cap_hours,
+        finished: rtr,
+        total: 1,
+        needs_terry: 0,
+      }),
     );
   }
 

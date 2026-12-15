@@ -244,10 +244,12 @@ describe("renderProject RTR today chart", () => {
 describe("renderProject projection tiles", () => {
   it("shows the four tiles with the trend numbers", () => {
     const html = render(card());
-    expect(html).toContain("<b>80%</b><span>3 landed in last 60m, 3 to go</span>");
+    expect(html).toContain("<b>80%</b><span>3 landed in last 60m of work, 3 to go</span>");
     expect(html).toContain("<small>Lands</small><b>1h 10m early</b><span>projected landing</span>");
     expect(html).toContain("<small>RTR at end of block</small><b>1.31</b>");
-    expect(html).toContain("<small>RTR trend</small><b>+0.12</b><span>over the last 60m</span>");
+    expect(html).toContain(
+      "<small>RTR trend</small><b>+0.12</b><span>over the last 60m of work</span>",
+    );
   });
 
   it("clamps the odds to 1..99 and shows a dash when there is none", () => {
@@ -281,7 +283,7 @@ describe("renderProject projection tiles", () => {
     });
     const html = renderProject(c, view([c]));
     expect(html).toContain("<b>Too early to call</b>");
-    expect(html).toContain("Needs 30m of history and 20% of the time block used.");
+    expect(html).toContain("Needs 30m of work and 20% of the time block used.");
     expect(html).not.toContain("Chance on time");
   });
 

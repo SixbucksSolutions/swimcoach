@@ -19,12 +19,14 @@ function aMilestone(overrides: Partial<StoredMilestone> = {}): StoredMilestone {
     first_report_at: T0,
     updated_at: T0,
     last_move_at: T0,
+    last_move_active_hours: 2,
+    history_from: null,
     ...overrides,
   };
 }
 
-function aSample(at: number, work = 3 / 7): Sample {
-  return { at, work, clock: 0.25, finished: 3, total: 7 };
+function aSample(at: number, activeHours = 2): Sample {
+  return { at, active_hours: activeHours, finished: 3, total: 7, needs_terry: 0 };
 }
 
 function aPlan(milestone: StoredMilestone, sample: Sample | null): ReportPlan {
@@ -58,7 +60,7 @@ describe("SqlBoardStore writes", () => {
   it("commits nothing when any part of a report fails", async () => {
     const state = await withStore((store) => {
       // NOT NULL refuses the sample after the milestone row is written; both MUST roll back.
-      const broken = aPlan(aMilestone(), { ...aSample(T0), work: Number.NaN });
+      const broken = aPlan(aMilestone(), { ...aSample(T0), finished: Number.NaN });
       let threw = false;
       try {
         store.commitReport(broken);

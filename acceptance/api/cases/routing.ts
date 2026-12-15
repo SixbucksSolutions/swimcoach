@@ -85,21 +85,24 @@ export const routingCases: Case[] = [
     async run(h) {
       await expectNotFound(h, "GET", [
         "/api/2026-11-13/state",
+        "/api/2026-11-14/state",
         "/api/2026-11-15/state",
         "/api/2025-11-14/state",
         "/api/v1/state",
-        "/api/2026-11-14",
-        "/api/2026-11-14/",
-        "/api/2026-11-14/nope",
-        "/api/2026-11-14/state/extra",
+        "/api/2026-12-15",
+        "/api/2026-12-15/",
+        "/api/2026-12-15/nope",
+        "/api/2026-12-15/state/extra",
         "/nope",
         "/healthz/extra",
       ]);
       await expectNotFound(h, "POST", [
         "/api/2026-11-13/report",
         "/api/2026-11-13/stop",
+        "/api/2026-11-14/report",
+        "/api/2026-11-14/stop",
         "/api/2026-11-15/report",
-        "/api/2026-11-14/create",
+        "/api/2026-12-15/create",
       ]);
     },
   },
@@ -109,8 +112,8 @@ export const routingCases: Case[] = [
     tier: "clock-free",
     cites: "api.md 1: no trailing-slash variants",
     async run(h) {
-      await expectNotFound(h, "GET", ["/api/2026-11-14/state/", "/healthz/"]);
-      await expectNotFound(h, "POST", ["/api/2026-11-14/report/", "/api/2026-11-14/stop/"]);
+      await expectNotFound(h, "GET", ["/api/2026-12-15/state/", "/healthz/"]);
+      await expectNotFound(h, "POST", ["/api/2026-12-15/report/", "/api/2026-12-15/stop/"]);
     },
   },
   {

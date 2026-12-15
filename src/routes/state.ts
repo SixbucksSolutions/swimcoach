@@ -1,4 +1,4 @@
-// GET /api/2026-11-14/state (MVP-07 A): contract/api.md section 6. Pure body builder plus the
+// GET /api/2026-12-15/state (MVP-07 A): contract/api.md section 6. Pure body builder plus the
 // thin handler.
 
 import type { BoardSnapshot } from "../board/board.ts";
@@ -7,7 +7,7 @@ import type { EpochSeconds, StoredMilestone } from "../contract.ts";
 import { THRESHOLDS } from "../contract.ts";
 import { boardStub, jsonResponse } from "../http.ts";
 import { computeMetrics, finishedOf, isDone, totalOf } from "../metrics/core.ts";
-import { cardVerdict, sparkOf } from "../metrics/verdict.ts";
+import { activeMinutesSinceMove, cardVerdict, sparkOf } from "../metrics/verdict.ts";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -87,6 +87,7 @@ export function stateBody(snapshot: BoardSnapshot, now: EpochSeconds): unknown {
       first_report_at: m.first_report_at,
       updated_at: m.updated_at,
       last_move_at: m.last_move_at,
+      active_minutes_since_move: activeMinutesSinceMove(m),
       finished: finishedOf(m.lanes),
       total: totalOf(m.lanes),
       stale: verdict.stale,
@@ -95,7 +96,7 @@ export function stateBody(snapshot: BoardSnapshot, now: EpochSeconds): unknown {
       color: verdict.color,
       reason: verdict.reason,
       metrics,
-      spark: sparkOf(samples),
+      spark: sparkOf(samples, m.cap_hours),
     };
   });
   return {
@@ -107,7 +108,7 @@ export function stateBody(snapshot: BoardSnapshot, now: EpochSeconds): unknown {
   };
 }
 
-/** GET /api/2026-11-14/state: reads the Board's snapshot and answers 200 with the section 6 body. */
+/** GET /api/2026-12-15/state: reads the Board's snapshot and answers 200 with the section 6 body. */
 export async function handleState(env: Env, now: EpochSeconds): Promise<Response> {
   const snapshot = await boardStub(env).snapshot();
   return jsonResponse(stateBody(snapshot, now));

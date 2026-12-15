@@ -28,6 +28,7 @@
       "first_report_at": 1794572443,
       "updated_at": 1794573043.0,
       "last_move_at": 1794573043.0,
+      "active_minutes_since_move": 0.0,
       "finished": 1,
       "total": 6,
       "stale": false,
@@ -74,6 +75,7 @@
       "first_report_at": 1794566443,
       "updated_at": 1794573043.0,
       "last_move_at": 1794571243.0,
+      "active_minutes_since_move": 30.0,
       "finished": 4,
       "total": 6,
       "stale": false,
@@ -168,6 +170,7 @@
       "first_report_at": 1794567043,
       "updated_at": 1794573043.0,
       "last_move_at": 1794572443.0,
+      "active_minutes_since_move": 9.6,
       "finished": 4,
       "total": 7,
       "stale": false,
@@ -258,6 +261,7 @@
       "first_report_at": 1794568843,
       "updated_at": 1794573043.0,
       "last_move_at": 1794573043.0,
+      "active_minutes_since_move": 0.0,
       "finished": 5,
       "total": 5,
       "stale": false,
@@ -336,6 +340,7 @@
       "first_report_at": 1794565843,
       "updated_at": 1794573043.0,
       "last_move_at": 1794571243.0,
+      "active_minutes_since_move": 30.0,
       "finished": 3,
       "total": 9,
       "stale": false,
@@ -434,6 +439,7 @@
       "first_report_at": 1794567043,
       "updated_at": 1794573043.0,
       "last_move_at": 1794571843.0,
+      "active_minutes_since_move": 19.8,
       "finished": 1,
       "total": 5,
       "stale": false,
@@ -442,22 +448,22 @@
       "color": "red",
       "reason": "needs_terry",
       "metrics": {
-        "work": 0.2,
+        "work": 0.25,
         "clock": 0.915,
-        "rtr": 0.2185792349726776,
+        "rtr": 0.27322404371584696,
         "too_early": false,
         "trend": {
-          "delta": -0.263348475870696,
+          "delta": -0.20870366712752658,
           "minutes": 60,
-          "pace": 0.0,
-          "proj": 0.2,
-          "finish": null,
+          "pace": 0.09999999999999998,
+          "proj": 0.2585,
+          "finish": 8.415000000000003,
           "recent_done": 0,
-          "to_go": 4
+          "to_go": 3
         },
         "trend_bin": "sharp_down",
-        "projection_hours": null,
-        "chance_on_time": 0.00012967546406117414,
+        "projection_hours": 16.830000000000005,
+        "chance_on_time": 0.0010159051015340426,
         "call": "running_late"
       },
       "spark": [
@@ -495,15 +501,15 @@
         ],
         [
           1794571843,
-          0.2667
+          0.3333
         ],
         [
           1794572443,
-          0.2395
+          0.2994
         ],
         [
           1794573043,
-          0.2186
+          0.2732
         ]
       ]
     }

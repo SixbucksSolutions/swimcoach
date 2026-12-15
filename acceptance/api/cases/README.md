@@ -13,8 +13,9 @@ RFC 2119 keywords; the capitals are load-bearing.
 | API-049        | `names.ts`      | timed      | Names with no `zz acceptance` prefix                            |
 | API-060 to 066 | `lifecycle.ts`  | clock-free | Add, duplicate, none, replace, stop, re-add, order              |
 | API-080        | `production.ts` | clock-free | `test_clock_disabled` (a no-op in the `full` tier)              |
-| API-100 to 112 | `golden.ts`     | timed      | Every `contract/fixtures/*.json`; `midnight-rollover` twice     |
+| API-100 to 119 | `golden.ts`     | timed      | Every `contract/fixtures/*.json`; `midnight-rollover` twice     |
 | API-120 to 125 | `time.ts`       | timed      | Test clock, 409, 60 s window, `last_move_at`, stale, stalled    |
+| API-126 to 129 | `active.ts`     | timed      | A pause, waiting cards, a raised cap, hours that go down        |
 | API-130 to 141 | `feed.ts`       | timed      | `feed` states, `spark` thinning                                 |
 | API-150 to 151 | `needs-me.ts`   | timed      | `needs_me` and the Needs Terry sentence                         |
 

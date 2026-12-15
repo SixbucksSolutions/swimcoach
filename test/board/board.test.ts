@@ -57,10 +57,14 @@ describe("Board.report, an untracked milestone", () => {
         first_report_at: T0,
         updated_at: T0,
         last_move_at: T0,
+        last_move_active_hours: 2,
+        history_from: null,
       },
     ]);
     expect(snap.samples).toEqual({
-      [milestoneKey("FGA", "M12")]: [{ at: T0, work: 3 / 7, clock: 0.25, finished: 3, total: 7 }],
+      [milestoneKey("FGA", "M12")]: [
+        { at: T0, active_hours: 2, finished: 3, total: 7, needs_terry: 0 },
+      ],
     });
   });
 });

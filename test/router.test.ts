@@ -143,12 +143,12 @@ describe("the router's routes", () => {
     expect(await response.json()).toEqual({ ok: true });
   });
 
-  it("dates the API with 2026-11-14", () => {
-    expect(API_VERSION).toBe("2026-11-14");
+  it("dates the API with 2026-12-15", () => {
+    expect(API_VERSION).toBe("2026-12-15");
   });
 
-  it("no longer serves the retired 2026-11-13 date", async () => {
-    const response = await call("/api/2026-11-13/state");
+  it.each(["2026-11-13", "2026-11-14"])("no longer serves the retired %s date", async (date) => {
+    const response = await call(`/api/${date}/state`);
     expect(response.status).toBe(404);
   });
 

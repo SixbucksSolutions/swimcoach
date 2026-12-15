@@ -142,7 +142,7 @@ function projection(card, view) {
   if (card.level === "done") {
     tiles = `<div ${WIDE}><small>The call</small><b>Done</b><span>Every ticket in this block is finished.</span></div>`;
   } else if (card.tooEarly) {
-    const gates = `Needs ${view.thresholds.minHistoryMinutes}m of history and ${Math.round(view.thresholds.minBlockUsed * 100)}% of the time block used.`;
+    const gates = `Needs ${view.thresholds.minHistoryMinutes}m of work and ${Math.round(view.thresholds.minBlockUsed * 100)}% of the time block used.`;
     tiles = `<div ${WIDE}><small>The call</small><b>Too early to call</b><span>${gates}</span></div>`;
   } else if (trend) {
     let odds = "&ndash;";
@@ -168,10 +168,10 @@ function projection(card, view) {
       sign = "+";
     }
     tiles =
-      `<div class="tile"><small>Chance on time</small><b>${odds}</b><span>${trend.recentDone} landed in last ${trend.minutes}m, ${trend.toGo} to go</span></div>` +
+      `<div class="tile"><small>Chance on time</small><b>${odds}</b><span>${trend.recentDone} landed in last ${trend.minutes}m of work, ${trend.toGo} to go</span></div>` +
       `<div class="tile"><small>Lands</small><b>${lands}</b><span>${landsNote}</span></div>` +
       `<div class="tile"><small>RTR at end of block</small><b>${proj}</b><span>if the recent pace holds</span></div>` +
-      `<div class="tile"><small>RTR trend</small><b>${sign}${Math.abs(trend.delta).toFixed(2)}</b><span>over the last ${trend.minutes}m</span></div>`;
+      `<div class="tile"><small>RTR trend</small><b>${sign}${Math.abs(trend.delta).toFixed(2)}</b><span>over the last ${trend.minutes}m of work</span></div>`;
   } else {
     tiles = `<div ${WIDE}><small>The call</small><b>${esc(card.why)}</b></div>`;
   }

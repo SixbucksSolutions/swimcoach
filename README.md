@@ -147,7 +147,7 @@ C:\Projects\swimcoach\bin\swimcoach.cmd stop -p FGA -m M12
 ## In one paragraph
 
 Agents POST per-project lane counts and hours to the server. The server computes **RTR** (share of
-tickets Ready for Review ÷ share of the time block used), a five-bin trend, a projection, and the
+tickets Ready for Review ÷ share of the time block used, with tickets waiting on Terry left out), a five-bin trend, a projection, and the
 chance of landing inside the block, and holds back a verdict while history is thin. The phone shows a
 ruthlessly minimal row of project cards (green, yellow, red only for *Needs Terry*), a GO TO KEYBOARD
 banner when Terry has to act, one swipe-over detail display per project, and a LIVE indicator so a

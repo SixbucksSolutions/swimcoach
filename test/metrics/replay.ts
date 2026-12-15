@@ -6,7 +6,7 @@ import type { EpochSeconds, Lanes, Sample, StoredMilestone } from "../../src/con
 import { finishedOf, totalOf } from "../../src/metrics/core.ts";
 
 const SECONDS_PER_HOUR = 3600;
-/** api.md 4.4 step 4: the duplicate window. */
+/** api.md 4.4 step 5: the duplicate window. */
 const DUPLICATE_SECONDS = 60;
 /** contract/fixtures/README.md: numbers compare with this absolute tolerance. */
 const TOLERANCE = 1e-9;
@@ -14,6 +14,8 @@ const TOLERANCE = 1e-9;
 interface FixtureSample {
   readonly at_hours: number;
   readonly active_hours: number;
+  /** The report's cap, when it is not the fixture's own, which is the cap in force at the end. */
+  readonly cap_hours?: number;
   readonly lanes: Lanes;
 }
 
@@ -31,24 +33,24 @@ function isDuplicate(newest: Sample | undefined, sample: Sample): boolean {
   return (
     newest !== undefined &&
     sample.at - newest.at < DUPLICATE_SECONDS &&
-    newest.work === sample.work &&
-    newest.clock === sample.clock &&
+    newest.active_hours === sample.active_hours &&
     newest.finished === sample.finished &&
-    newest.total === sample.total
+    newest.total === sample.total &&
+    newest.needs_terry === sample.needs_terry
   );
 }
 
-/** api.md 4.4 step 4: the sample a report stores, or null when total or active_hours is 0. */
-function sampleOf(report: FixtureSample, capHours: number, at: EpochSeconds): Sample | null {
-  const total = totalOf(report.lanes);
-  if (total === 0 || report.active_hours === 0) {
+/** api.md 4.4 step 5: the sample a report stores, or null with no hours or no card left to count. */
+function sampleOf({ lanes, active_hours }: FixtureSample, at: EpochSeconds): Sample | null {
+  const total = totalOf(lanes);
+  if (total === lanes.needs_terry || active_hours === 0) {
     return null;
   }
-  const finished = finishedOf(report.lanes);
-  return { at, work: finished / total, clock: report.active_hours / capHours, finished, total };
+  const { needs_terry } = lanes;
+  return { at, active_hours, finished: finishedOf(lanes), total, needs_terry };
 }
 
-/** api.md 4.4 steps 1-3: the milestone row after one report. */
+/** api.md 4.4 steps 1-4: the milestone row after one report. */
 function rowAfter(
   prev: StoredMilestone | null,
   fixture: Fixture,
@@ -60,20 +62,29 @@ function rowAfter(
     milestone: "M1",
     agent: "claude",
     active_hours: report.active_hours,
-    cap_hours: fixture.cap_hours,
+    cap_hours: report.cap_hours ?? fixture.cap_hours,
     lanes: report.lanes,
     reported_needs_me: null,
     first_report_at: at,
     updated_at: at,
     last_move_at: at,
+    last_move_active_hours: report.active_hours,
+    history_from: null,
   };
   if (prev === null) {
     return row;
   }
-  if (sameLanes(prev.lanes, report.lanes)) {
-    return { ...row, first_report_at: prev.first_report_at, last_move_at: prev.last_move_at };
+  const { first_report_at } = prev;
+  let { history_from, last_move_at, last_move_active_hours } = prev;
+  if (!sameLanes(prev.lanes, report.lanes)) {
+    last_move_at = at;
+    last_move_active_hours = report.active_hours;
   }
-  return { ...row, first_report_at: prev.first_report_at };
+  if (report.active_hours < prev.active_hours) {
+    history_from = at;
+    last_move_active_hours = report.active_hours;
+  }
+  return { ...row, first_report_at, last_move_at, last_move_active_hours, history_from };
 }
 
 function numberMismatch(actual: unknown, expected: number, path: string): string[] {
@@ -120,7 +131,7 @@ export function replay(fixture: Fixture, base: EpochSeconds): Replayed {
   for (const report of fixture.samples) {
     const at = base + report.at_hours * SECONDS_PER_HOUR;
     milestone = rowAfter(milestone, fixture, report, at);
-    const sample = sampleOf(report, fixture.cap_hours, at);
+    const sample = sampleOf(report, at);
     if (sample !== null && !isDuplicate(samples.at(-1), sample)) {
       samples.push(sample);
     }

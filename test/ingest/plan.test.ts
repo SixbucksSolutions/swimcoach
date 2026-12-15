@@ -51,11 +51,13 @@ const PREV: StoredMilestone = {
   first_report_at: T0,
   updated_at: T0 + 1800,
   last_move_at: T0 + 600,
+  last_move_active_hours: 0.5,
+  history_from: null,
 };
 
-/** The sample REPORT makes at time `at`: finished 4 of 7, clock 1.85 / 4. */
+/** The sample REPORT makes at time `at`: finished 4 of 7 after 1.85 hours. */
 function sampleAt(at: number): Sample {
-  return { at, work: 4 / 7, clock: 1.85 / 4, finished: 4, total: 7 };
+  return { at, active_hours: 1.85, finished: 4, total: 7, needs_terry: 0 };
 }
 
 function planOf(
@@ -87,6 +89,8 @@ describe("step 1: an untracked milestone is added", () => {
         first_report_at: T,
         updated_at: T,
         last_move_at: T,
+        last_move_active_hours: 1.85,
+        history_from: null,
       },
       sample: sampleAt(T),
       sampleOutcome: "stored",
@@ -113,6 +117,8 @@ describe("step 2: the snapshot is replaced", () => {
       first_report_at: T0,
       updated_at: T,
       last_move_at: T0 + 600,
+      last_move_active_hours: 0.5,
+      history_from: null,
     });
   });
 
@@ -150,7 +156,40 @@ describe("step 3: last_move_at moves only with a lane count", () => {
   });
 });
 
-describe("step 4: the sample's values", () => {
+describe("step 3: the active hours at the last move", () => {
+  it("follow a lane change, and stay when only the hours changed", () => {
+    const lanes = { ...LANES, in_progress: 0, ready_for_review: 4 };
+    const moved = planOf(PREV, null, { ...REPORT, lanes }, T).milestone;
+    expect(moved.last_move_active_hours).toBe(1.85);
+    expect(planOf(PREV, null, REPORT, T).milestone.last_move_active_hours).toBe(0.5);
+  });
+});
+
+describe("step 4: hours that go down start active time again", () => {
+  const down = { ...REPORT, active_hours: 0.25 };
+
+  it("marks when, restarts the stall timer, and leaves last_move_at alone", () => {
+    const { milestone } = planOf(PREV, null, down, T);
+    expect([milestone.history_from, milestone.last_move_active_hours]).toEqual([T, 0.25]);
+    expect(milestone.last_move_at).toBe(T0 + 600);
+  });
+
+  it("keeps the mark afterwards, and not for hours that stand still", () => {
+    const after = planOf(planOf(PREV, null, down, T).milestone, null, REPORT, T + 600).milestone;
+    expect([after.history_from, after.last_move_active_hours]).toEqual([T, 0.25]);
+    const still = { ...REPORT, active_hours: PREV.active_hours };
+    expect(planOf(PREV, null, still, T).milestone.history_from).toBeNull();
+  });
+
+  it("never takes a sample from before it for a duplicate", () => {
+    // 1.85 hours, down to 0 with no sample, and back to 1.85 within the minute.
+    const zero = planOf({ ...PREV, active_hours: 1.85 }, null, { ...REPORT, active_hours: 0 }, T);
+    const back = planOf(zero.milestone, sampleAt(T - 10), REPORT, T + 20);
+    expect(back.sampleOutcome).toBe("stored");
+  });
+});
+
+describe("step 5: the sample's values", () => {
   it("uses finished = ready_for_review + completed and total = all five lanes", () => {
     const lanes = {
       ready_for_work: 1,
@@ -162,16 +201,11 @@ describe("step 4: the sample's values", () => {
     const report = { ...REPORT, active_hours: 1, cap_hours: 4, lanes };
     expect(planOf(null, null, report, T).sample).toEqual({
       at: T,
-      work: 9 / 15,
-      clock: 0.25,
+      active_hours: 1,
       finished: 9,
       total: 15,
+      needs_terry: 3,
     });
-  });
-
-  it("lets clock exceed 1", () => {
-    const report = { ...REPORT, active_hours: 6, cap_hours: 4 };
-    expect(planOf(null, null, report, T).sample?.clock).toBe(1.5);
   });
 
   it("stores a sample when there is no newest one", () => {
@@ -179,11 +213,12 @@ describe("step 4: the sample's values", () => {
   });
 });
 
-describe('step 4: "none"', () => {
+describe('step 5: "none"', () => {
   it.each([
     ["total is 0", { ...REPORT, lanes: ZERO_LANES }],
     ["active_hours is 0", { ...REPORT, active_hours: 0 }],
     ["both are 0", { ...REPORT, active_hours: 0, lanes: ZERO_LANES }],
+    ["every card waits on Terry", { ...REPORT, lanes: { ...ZERO_LANES, needs_terry: 7 } }],
   ])("stores none when %s, even beside a matching newest sample", (_, report) => {
     const plan = planOf(PREV, sampleAt(T - 1), report, T);
     expect(plan.sample).toBeNull();
@@ -191,7 +226,7 @@ describe('step 4: "none"', () => {
   });
 });
 
-describe('step 4: "duplicate" inside the 60-second window', () => {
+describe('step 5: "duplicate" inside the 60-second window', () => {
   it("treats an identical sample under 60 seconds old as a duplicate", () => {
     const plan = planOf(PREV, sampleAt(T - 59.999), REPORT, T);
     expect(plan.sample).toBeNull();
@@ -220,10 +255,10 @@ describe('step 4: "duplicate" inside the 60-second window', () => {
   });
 });
 
-describe('step 4: not a "duplicate" when anything differs', () => {
+describe('step 5: not a "duplicate" when anything differs', () => {
   it.each([
-    ["work", { work: 0.5 }],
-    ["clock", { clock: 0.5 }],
+    ["active_hours", { active_hours: 1.84 }],
+    ["needs_terry", { needs_terry: 1 }],
     ["finished", { finished: 5 }],
     ["total", { total: 8 }],
   ])("stores a recent sample that differs in %s", (_, change) => {
@@ -231,10 +266,9 @@ describe('step 4: not a "duplicate" when anything differs', () => {
     expect(planOf(PREV, newest, REPORT, T).sampleOutcome).toBe("stored");
   });
 
-  it("stores the same work over a different total: 2 of 4 after 1 of 2", () => {
-    const lanes = { ...ZERO_LANES, ready_for_work: 2, ready_for_review: 2 };
-    const newest: Sample = { at: T - 10, work: 0.5, clock: 1.85 / 4, finished: 1, total: 2 };
-    expect(planOf(PREV, newest, { ...REPORT, lanes }, T).sampleOutcome).toBe("stored");
+  it("takes a raised cap alone for a duplicate, because no sample holds a cap", () => {
+    const raised = planOf(PREV, sampleAt(T - 10), { ...REPORT, cap_hours: 8 }, T);
+    expect([raised.sampleOutcome, raised.milestone.cap_hours]).toEqual(["duplicate", 8]);
   });
 });
 

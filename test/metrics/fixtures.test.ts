@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import afternoon from "../../contract/fixtures/afternoon.json" with { type: "json" };
+import allWaiting from "../../contract/fixtures/all-waiting.json" with { type: "json" };
 import alldone from "../../contract/fixtures/alldone.json" with { type: "json" };
 import allgreen from "../../contract/fixtures/allgreen.json" with { type: "json" };
 import keyboard from "../../contract/fixtures/keyboard.json" with { type: "json" };
@@ -10,7 +11,13 @@ import midnightRollover from "../../contract/fixtures/midnight-rollover.json" wi
 import morning from "../../contract/fixtures/morning.json" with { type: "json" };
 import offline from "../../contract/fixtures/offline.json" with { type: "json" };
 import oneStory from "../../contract/fixtures/one-story.json" with { type: "json" };
+import onlyTerryLeft from "../../contract/fixtures/only-terry-left.json" with { type: "json" };
 import overCap from "../../contract/fixtures/over-cap.json" with { type: "json" };
+import pauseInLookBack from "../../contract/fixtures/pause-in-look-back.json" with { type: "json" };
+import paused from "../../contract/fixtures/paused.json" with { type: "json" };
+import raisedCap from "../../contract/fixtures/raised-cap.json" with { type: "json" };
+import restarted from "../../contract/fixtures/restarted.json" with { type: "json" };
+import resumed from "../../contract/fixtures/resumed.json" with { type: "json" };
 import silent from "../../contract/fixtures/silent.json" with { type: "json" };
 import stale from "../../contract/fixtures/stale.json" with { type: "json" };
 import zeroProgress from "../../contract/fixtures/zero-progress.json" with { type: "json" };
@@ -23,12 +30,19 @@ const FIXTURES: readonly Fixture[] = [
   afternoon,
   alldone,
   allgreen,
+  allWaiting,
   keyboard,
   midnightRollover,
   morning,
   offline,
   oneStory,
+  onlyTerryLeft,
   overCap,
+  paused,
+  pauseInLookBack,
+  raisedCap,
+  restarted,
+  resumed,
   silent,
   stale,
   zeroProgress,
@@ -76,9 +90,10 @@ function problemsOf(fixture: Fixture, base: number): string[] {
 }
 
 describe("golden fixtures, contract/fixtures/", () => {
-  it("covers the twelve fixtures of the README's scenario table", () => {
+  it("covers the nineteen fixtures of the README's scenario table", () => {
     expect(FIXTURES.map((f) => f.name).toSorted()).toEqual([
       "afternoon",
+      "all-waiting",
       "alldone",
       "allgreen",
       "keyboard",
@@ -86,7 +101,13 @@ describe("golden fixtures, contract/fixtures/", () => {
       "morning",
       "offline",
       "one-story",
+      "only-terry-left",
       "over-cap",
+      "pause-in-look-back",
+      "paused",
+      "raised-cap",
+      "restarted",
+      "resumed",
       "silent",
       "stale",
       "zero-progress",
@@ -109,6 +130,12 @@ describe("golden fixtures, contract/fixtures/", () => {
       });
     }
   }
+
+  it("paused expects exactly what allgreen does, three hours of pause later", () => {
+    expect(paused.expected).toEqual(allgreen.expected);
+    const hours = paused.samples.map((sample) => sample.at_hours);
+    expect((hours.at(-1) ?? 0) - (allgreen.samples.at(-1)?.at_hours ?? 0)).toBeCloseTo(3, 3);
+  });
 
   it("midnight-rollover crosses 00:00 UTC when the first report is at 22:40 UTC", () => {
     const { samples } = replay(midnightRollover, LATE_EVENING_UTC);

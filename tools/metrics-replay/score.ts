@@ -2,7 +2,7 @@
 
 import type { Milestone } from "./model.ts";
 import { landed } from "./outcome.ts";
-import type { Row } from "./rules.ts";
+import type { Row } from "./row.ts";
 
 /** What an undecided card costs, beside 1 for a wrong one. */
 const UNDECIDED = 0.3;

@@ -29,6 +29,7 @@ export interface Card {
   readonly first_report_at: number;
   readonly updated_at: number;
   readonly last_move_at: number;
+  readonly active_minutes_since_move: number;
   readonly stale: boolean;
   readonly stalled: boolean;
   readonly mode: string;
@@ -74,12 +75,15 @@ export function stored(overrides: Partial<StoredMilestone> = {}): StoredMileston
     first_report_at: T0 - HOUR,
     updated_at: T0,
     last_move_at: T0,
+    last_move_active_hours: 1,
+    history_from: null,
     ...overrides,
   };
 }
 
-export function aSample(at: number, work: number): Sample {
-  return { at, work, clock: 0.25, finished: 1, total: 4 };
+/** `finished` of 4 after an hour, which is a quarter of stored()'s cap. */
+export function aSample(at: number, finished: number): Sample {
+  return { at, active_hours: 1, finished, total: 4, needs_terry: 0 };
 }
 
 export function snapshotOf(
@@ -116,6 +120,8 @@ export function storedFrom(card: Card): StoredMilestone {
     first_report_at: card.first_report_at,
     updated_at: card.updated_at,
     last_move_at: card.last_move_at,
+    last_move_active_hours: card.active_hours - card.active_minutes_since_move / 60,
+    history_from: null,
   };
 }
 
@@ -139,6 +145,7 @@ export function sparkMismatches(actual: Card, want: Card, title: string): string
 /** The fields of a card that come from the verdict, for one comparison. */
 export function verdictOf(card: Card): Record<string, unknown> {
   return {
+    active_minutes_since_move: card.active_minutes_since_move,
     needs_me: card.needs_me,
     stale: card.stale,
     stalled: card.stalled,

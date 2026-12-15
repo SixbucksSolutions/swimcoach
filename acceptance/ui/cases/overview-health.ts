@@ -215,7 +215,7 @@ const healthCases: UiCase[] = [
   signInCase(401),
   signInCase(403),
   {
-    ids: ["UX-196"],
+    ids: ["UX-230"],
     title: "The page polls every 20 seconds, not sooner",
     async run(ctx) {
       const polls = countPolls(ctx);

@@ -31,7 +31,12 @@ export interface Harness {
 export interface Fixture {
   name: string;
   cap_hours: number;
-  samples: { at_hours: number; active_hours: number; lanes: Record<string, number> }[];
+  samples: {
+    at_hours: number;
+    active_hours: number;
+    cap_hours?: number; // since 2026-12-15: the report's cap, when it is not the fixture's
+    lanes: Record<string, number>;
+  }[];
   expected: Record<string, unknown>;
 }
 export interface Case {

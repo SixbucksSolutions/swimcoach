@@ -78,7 +78,7 @@ function expectedWhy(m: Json, now: number): string {
     return `Agent silent for ${dur(now - (m.updated_at as number))}`;
   }
   if (m.reason === "stalled") {
-    return `No ticket moved in ${dur(now - (m.last_move_at as number))}`;
+    return `No move in ${dur((m.active_minutes_since_move as number) * 60)} of work`;
   }
   return WORDS[m.reason as string] ?? "?";
 }
@@ -164,7 +164,8 @@ function expectedCard(m: Json, now: number): CardView {
     rtr,
     ...expectedCall(m),
     marginSeconds,
-    work: metrics.work as number | null,
+    // Every example holds at least one ticket, so the share over all five lanes is never null.
+    work: (m.finished as number) / (m.total as number),
     clock: metrics.clock as number,
     finished: m.finished as number,
     total: m.total as number,

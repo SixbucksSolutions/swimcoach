@@ -11,7 +11,7 @@ import {
   THRESHOLDS,
   type Thresholds,
 } from "../../src/contract.ts";
-import { cardVerdict, needsMeOf } from "../../src/metrics/verdict.ts";
+import { activeMinutesSinceMove, cardVerdict, needsMeOf } from "../../src/metrics/verdict.ts";
 
 const NOW = 1_800_000_000;
 const MINUTE = 60;
@@ -44,6 +44,8 @@ function milestoneOf(overrides: Partial<StoredMilestone>): StoredMilestone {
     first_report_at: NOW - 120 * MINUTE,
     updated_at: NOW,
     last_move_at: NOW,
+    last_move_active_hours: 1,
+    history_from: null,
     ...overrides,
   };
 }
@@ -97,15 +99,21 @@ const RATIO_ROWS: readonly Row[] = [
   ],
   [
     "running_late beats stalled",
-    { last_move_at: NOW - 60 * MINUTE },
+    { last_move_active_hours: 0 },
     { call: "running_late" },
     "yellow",
     "running_late",
   ],
-  ["over_budget does not apply", { active_hours: 5 }, {}, "green", "on_time"],
+  [
+    "over_budget does not apply",
+    { active_hours: 5, last_move_active_hours: 5 },
+    {},
+    "green",
+    "on_time",
+  ],
   [
     "stalled beats toss_up",
-    { last_move_at: NOW - 60 * MINUTE },
+    { last_move_active_hours: 0 },
     { call: "toss_up" },
     "yellow",
     "stalled",
@@ -148,7 +156,7 @@ const COUNT_ROWS: readonly Row[] = [
   ],
   [
     "stalled, the call and too_early do not apply",
-    { lanes: ONE, last_move_at: NOW - 90 * MINUTE },
+    { lanes: ONE, active_hours: 2, last_move_active_hours: 0.5 },
     { call: "running_late", too_early: true },
     "green",
     "under_budget",
@@ -184,27 +192,53 @@ describe("needs_me, api.md 6.4", () => {
 
 describe("stale and stalled, api.md 6.2", () => {
   it("are false at exactly the threshold", () => {
-    const v = verdictOf({ updated_at: NOW - 25 * MINUTE, last_move_at: NOW - 45 * MINUTE });
+    const v = verdictOf({ updated_at: NOW - 25 * MINUTE, last_move_active_hours: 0.25 });
     expect([v.stale, v.stalled]).toEqual([false, false]);
   });
 
   it("are true one second past the threshold", () => {
-    const v = verdictOf({ updated_at: NOW - 25 * MINUTE - 1, last_move_at: NOW - 45 * MINUTE - 1 });
+    const v = verdictOf({
+      updated_at: NOW - 25 * MINUTE - 1,
+      last_move_active_hours: 0.25 - 1 / 3600,
+    });
     expect([v.stale, v.stalled]).toEqual([true, true]);
+  });
+
+  it("are false at exactly 45 active minutes, whatever the decimals", () => {
+    // 1.15 - 0.4 is 0.7499999999999999 and 2.3 - 1.55 is 0.7499999999999998; 1.1 - 0.35 is over.
+    for (const [activeHours, lastMoveActiveHours] of [
+      [1.15, 0.4],
+      [2.3, 1.55],
+      [1.1, 0.35],
+      [8.2, 7.45],
+    ] as const) {
+      const m = milestoneOf({
+        active_hours: activeHours,
+        last_move_active_hours: lastMoveActiveHours,
+      });
+      expect([activeMinutesSinceMove(m), verdictOf(m).stalled]).toEqual([45, false]);
+    }
+  });
+
+  it("do not stall for time that passes with no active hours in it", () => {
+    const m = milestoneOf({ last_move_at: NOW - 600 * MINUTE, last_move_active_hours: 0.5 });
+    const later = cardVerdict(m, metricsOf({}), NOW + 20 * MINUTE, THRESHOLDS);
+    expect([activeMinutesSinceMove(m), later.stalled, later.color]).toEqual([30, false, "green"]);
   });
 
   it("are false once the milestone is done", () => {
     const v = verdictOf({
       lanes: { ...FIVE, ready_for_work: 0, in_progress: 0, completed: 3 },
       updated_at: NOW - 600 * MINUTE,
-      last_move_at: NOW - 600 * MINUTE,
+      active_hours: 12,
+      last_move_active_hours: 2,
     });
     expect([v.stale, v.stalled, v.color, v.reason]).toEqual([false, false, "done", "done"]);
   });
 
   it("follow the thresholds passed in", () => {
     const tight: Thresholds = { ...THRESHOLDS, stale_minutes: 1, stall_minutes: 2 };
-    const m = milestoneOf({ updated_at: NOW - 90, last_move_at: NOW - 150 });
+    const m = milestoneOf({ updated_at: NOW - 90, last_move_active_hours: 0.95 });
     const v = cardVerdict(m, metricsOf({}), NOW, tight);
     expect([v.stale, v.stalled]).toEqual([true, true]);
   });
@@ -219,6 +253,20 @@ describe("mode, api.md 6.5 (decision D1)", () => {
   it("is ratio from 3 stories", () => {
     const three = { ...FIVE, ready_for_work: 1, ready_for_review: 1 };
     expect(verdictOf({ lanes: three }).mode).toBe("ratio");
+  });
+});
+
+describe("only Terry's cards left, api.md 6.2 and 6.6", () => {
+  it("is red and not done, in the mode all five lanes give", () => {
+    const left = { ...FIVE, ready_for_work: 0, in_progress: 0, needs_terry: 1, completed: 2 };
+    const v = verdictOf({ lanes: left });
+    expect([v.color, v.reason, v.mode]).toEqual(["red", "needs_terry", "ratio"]);
+  });
+
+  it("is red with no report text and every card waiting", () => {
+    const all = { ...FIVE, ready_for_work: 0, in_progress: 0, needs_terry: 3, ready_for_review: 0 };
+    const v = verdictOf({ lanes: all }, { work: null, rtr: null });
+    expect([v.color, v.mode, v.needs_me]).toEqual(["red", "ratio", "3 tickets in Needs Terry"]);
   });
 });
 

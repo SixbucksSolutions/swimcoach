@@ -193,7 +193,7 @@ export const feedCases: Case[] = [
     id: "API-140",
     title: "spark holds one point per stored sample, oldest first, up to 80 samples",
     tier: "timed",
-    cites: "api.md 6.9: [round(ts), round(work / clock, 4)] per sample; step is 1 while n < 160",
+    cites: "api.md 6.9: [round(ts), round(rtr, 4)] per sample; step is 1 while n < 160",
     async run(h) {
       await checkSpark(h, 80, "spark 80");
     },
