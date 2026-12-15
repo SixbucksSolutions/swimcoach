@@ -1,53 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Color, Mode, Reason, TrendBin } from "../../../src/contract.ts";
-import type { Row } from "../rules.ts";
+import type { TrendBin } from "../../../src/contract.ts";
 import { type ScoreName, scorePair } from "../score.ts";
-import { lanes, milestone, minute } from "./made-up.ts";
-
-interface Said {
-  readonly active: number;
-  readonly cap?: number;
-  readonly chance?: number | null;
-  readonly color?: Color;
-  readonly reason?: Reason;
-  readonly mode?: Mode;
-  readonly bin?: TrendBin | null;
-  readonly workPerHour?: number | null;
-}
-
-/** A row that says only what a score reads. */
-function row(said: Said): Row {
-  const verdict = {
-    needs_me: null,
-    stale: false,
-    stalled: false,
-    mode: said.mode ?? "ratio",
-    color: said.color ?? "green",
-    reason: said.reason ?? "on_time",
-  };
-  return {
-    report: {
-      at: minute(said.active * 60),
-      active: said.active,
-      cap: said.cap ?? 4,
-      lanes: lanes(1, 1, 0, 1),
-    },
-    metrics: {
-      work: null,
-      clock: 0,
-      rtr: null,
-      too_early: false,
-      trend: null,
-      trend_bin: said.bin ?? null,
-      projection_hours: null,
-      chance_on_time: said.chance ?? null,
-      call: null,
-    },
-    verdict,
-    verdictAt: () => verdict,
-    workPerHour: said.workPerHour ?? null,
-  };
-}
+import { milestone, row, type Said } from "./made-up.ts";
 
 // It finished at 3.00 active hours: landed under a cap of 4, not under a cap of 2.5.
 const FINISHED = milestone([], { finishActive: 3, finishClass: "by_end", endActive: 3 });

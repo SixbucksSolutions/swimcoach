@@ -2,6 +2,7 @@
 // picked", and prints every candidate's scores, intervals and steps.
 
 import process from "node:process";
+import { alwaysTable, gateTable } from "./caveats.ts";
 import {
   Bench,
   CHOICES,
@@ -20,13 +21,9 @@ import { ended } from "./findings.ts";
 import type { Milestone } from "./model.ts";
 import { type Numbers, TODAYS_NUMBERS } from "./numbers.ts";
 import { DECIDED_RULES, TODAYS_RULES } from "./rules.ts";
-import { table } from "./shares.ts";
+import { signed, table } from "./shares.ts";
 
 const USAGE = "node tools/metrics-replay/pick.ts --data FOLDER";
-
-function signed(value: number): string {
-  return `${value < 0 ? "-" : "+"}${Math.abs(value).toFixed(3)}`;
-}
 
 /** Each step's result. Steps 2 and 3 ask about a candidate that passed step 1, so they wait for it. */
 function stepsOf({ step1, step2, step3 }: Verdict): string[] {
@@ -198,6 +195,8 @@ await main(() => {
     ]),
   );
   readingsTable(bench, reported("replay-as-first-version.json"));
+  alwaysTable(milestones, picked);
+  gateTable(milestones, picked);
   shareTables(milestones, [
     ["Today", TODAYS_RULES, TODAYS_NUMBERS],
     ["Decided, today's numbers", DECIDED_RULES, TODAYS_NUMBERS],

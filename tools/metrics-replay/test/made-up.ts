@@ -1,8 +1,9 @@
 // Made-up milestones for the replay tool's tests. Minute 0 is a whole minute long after every real
 // milestone, so no rule with a date in it turns on by accident; `minute(n)` is n minutes later.
 
-import type { Lanes } from "../../../src/contract.ts";
+import type { Call, Color, Lanes, Mode, Reason, TrendBin } from "../../../src/contract.ts";
 import type { BoardLane, Card, Life, Milestone, ReplayReport } from "../model.ts";
+import type { Row } from "../rules.ts";
 
 const START = "2027-01-04T15:00:00Z";
 const ZERO = Date.parse(START) / 1000;
@@ -72,4 +73,51 @@ function milestone(reports: readonly ReplayReport[], outcome: Partial<Milestone>
   };
 }
 
-export { byTicket, card, lanes, life, milestone, minute, START };
+/** What a made-up card said at one report. */
+interface Said {
+  readonly active: number;
+  readonly cap?: number;
+  readonly chance?: number | null;
+  readonly color?: Color;
+  readonly reason?: Reason;
+  readonly mode?: Mode;
+  readonly bin?: TrendBin | null;
+  readonly call?: Call;
+  readonly workPerHour?: number | null;
+}
+
+/** A row that says only what a score reads. */
+function row(said: Said): Row {
+  const verdict = {
+    needs_me: null,
+    stale: false,
+    stalled: false,
+    mode: said.mode ?? "ratio",
+    color: said.color ?? "green",
+    reason: said.reason ?? "on_time",
+  };
+  return {
+    report: {
+      at: minute(said.active * 60),
+      active: said.active,
+      cap: said.cap ?? 4,
+      lanes: lanes(1, 1, 0, 1),
+    },
+    metrics: {
+      work: null,
+      clock: 0,
+      rtr: null,
+      too_early: false,
+      trend: null,
+      trend_bin: said.bin ?? null,
+      projection_hours: null,
+      chance_on_time: said.chance ?? null,
+      call: said.call ?? null,
+    },
+    verdict,
+    verdictAt: () => verdict,
+    workPerHour: said.workPerHour ?? null,
+  };
+}
+
+export { byTicket, card, lanes, life, milestone, minute, row, type Said, START };

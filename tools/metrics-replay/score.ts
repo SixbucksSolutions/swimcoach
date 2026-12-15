@@ -163,4 +163,4 @@ function scorePair(pair: Pair, name: ScoreName, plain: number): PairScore | null
   return { base: base / reports, candidate: candidate / reports, reports };
 }
 
-export { type Pair, type PairScore, type ScoreName, scorePair };
+export { arrowPlain, type Pair, type PairScore, type ScoreName, scorePair };

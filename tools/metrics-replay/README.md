@@ -51,7 +51,7 @@ given the same one. swimcoach's own milestones come from this repository's `orig
 | `milestones.ts` | Every commit on `main` that touched `scripts/milestones.json` | `milestones.json` |
 | `replay.ts` | Both | `replay.json`, and `replay-as-first-version.json` |
 | `reproduce.ts` | All of them | Findings 1 to 5, published beside recomputed |
-| `pick.ts` | The replays | Every candidate's scores, the picks, and what the cards would show |
+| `pick.ts` | The replays | Every candidate's scores, the picks, what qualifies them (`caveats.ts`), and what the cards would show |
 
 ## How it reads the data
 
