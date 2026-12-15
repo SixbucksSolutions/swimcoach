@@ -37,8 +37,8 @@ auto-merge, and push docs-only changes straight to `main`.
 5. **Check the board is reachable:** `scripts/localswim.sh card list 62728944-eac7-482c-bd46-4d8f206e5381`.
    It answers only while Terry is connected. If it refuses, ask the keeper for what you need from
    the board rather than work without a card.
-6. **Tell Terry in a few lines where things stand** ([Where it stands](#where-it-stands)) and ask
-   what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
+6. **Tell Terry in a few lines where things stand** ([Where it stands](#where-it-stands)), then carry on
+   with [the next piece of work](#next-plan-release-v008) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
 
 ## What you own
 
@@ -52,8 +52,8 @@ auto-merge, and push docs-only changes straight to `main`.
   then `gh pr merge --auto --squash`. CI's `check` gates the merge, and CI deploys it.
 - **The board**, through `scripts/localswim.sh` while it is reachable: cards you will work are
   created in Ready For Work, never Backlog; In Progress while the branch is open; Ready For Review
-  once merged and deployed, with the pull request and commit commented. Bot cannot move a card out
-  of Backlog or into Completed; those are Terry's.
+  once merged and deployed, with the pull request and commit commented. Moving a card out
+  of Backlog or into Completed is Terry's: the first needs his word, and the second is never Bot's.
 - **Dev leads**, when a change is big enough to split ([Dev leads](#dev-leads)).
 - **swimcoach's own milestones**: every release and turn MUST be a milestone
   ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md), "Releases and turns in an
@@ -106,29 +106,93 @@ auto-merge, and push docs-only changes straight to `main`.
   times as `h:mmam`. Its pull requests are yours to review and merge.
 - **Archive a dev lead** once its pull requests are merged and its worktrees removed.
 
+## Next: plan release v0.08
+
+**Terry, 2026-12-15:** the architect recommended v0.08 (epic #0077, "Metrics that match real work")
+and asked whether to move it to In Progress and plan it. He answered: "write the handoff and then give
+me a post clear prompt so you have fresh context memory to attack it with". The prompt he pastes after
+the `/clear` says what he approves. **Planning is approved by it; building is not:** a dev lead MUST NOT
+start until he approves the plan and says to start it.
+
+**What v0.08 is for.** It decides what makes a card green, yellow or red. Its three stories are in the
+epic's description, and the two decisions come first because the tuning depends on them:
+
+| Story | Question | Where to read |
+| --- | --- | --- |
+| Was #0029 | **Terry's decision:** do tickets in Needs Terry count against RTR? They count as unfinished today, so RTR drops while a project waits on him | `docs/concept.md` section 8 item 1 and section 4; `contract/api.md` section 6; `src/metrics/` |
+| Was #0028 | **Terry's decision (D2):** `estimate_hours`. Three options: counts only and retire that half of D2; an optional per-lane hours figure the server ignores; a per-ticket list. The contract refuses the field today. The architect told Terry it leans toward counts only | `contract/README.md`, "Open for Terry" item 1; `docs/concept.md` section 8 item 11 |
+| Was #0024 | Tune the thresholds with real agent data | `contract/api.md` section 6.8; `docs/concept.md` section 8 item 2 |
+
+**Find the data before planning the tuning.** swimcoach keeps little history: `stop` deletes a milestone
+with all its samples (`contract/api.md` section 5, `src/board/store.ts`), and old samples are trimmed
+(section 10). So v0.07's reports are gone, and every other stopped milestone's are too. The architect
+told Terry there were real reports to tune against before checking this, and corrected it. Places to look:
+
+- **The board's activity log has every card move, so a release's lanes over time can be rebuilt.** Tested
+  2026-12-15 on #0084, with moves found from its whole life. The command is `scripts/localswim.sh
+  activity list --view full --ticket <n> --limit 200 62728944-eac7-482c-bd46-4d8f206e5381 "2026-12-14
+  17:00:00+00:00" "2026-12-15 20:00:00+00:00"`; a move is an entry whose `field` is `lane_id`, with `at`,
+  `before` and `after`. `scripts/milestones.json`'s git history has each milestone's start, cap and
+  tickets. Active hours are not in either; `scripts/report-milestones.ps1` says when that clock runs (at
+  least one card In Progress), so they can be estimated. Only swimcoach's own board was tested; its
+  releases are small, so larger projects' boards would say more, if Bot can read them.
+- The live board's `GET /api/2026-11-14/state` holds only what is tracked now. It is behind Cloudflare
+  Access, so anything from it goes through the keeper.
+- If that is not enough, say so to Terry. Keeping a stopped milestone's samples is then a possible story,
+  and a contract change.
+
+**How to plan it:**
+
+1. Read the sources above and work out, with numbers from real or rebuilt milestones, what each choice
+   would have shown.
+2. Put the two decisions to Terry one at a time, each with a recommendation and what it changes on his
+   screen.
+3. Lay out the turns and stories (AGENTS.md, "Releases, turns and stories"): titles
+   `E0.08-T<nn>-S<mm>: `, every story in a turn workable independently. A threshold or RTR change moves
+   the contract table, the golden fixtures, the UX ledger if a rule changes, and the suites together.
+4. Move epic #0077 to In Progress, create its story cards in Ready For Work under it, and write the
+   turn plan, with its `agentspace-plan` block, into the epic's description. `v0.08` is a
+   milestone from when the epic enters In Progress on his approval: add it to `scripts/milestones.json`
+   with its tickets, by pull request, and tell the keeper.
+5. Give Terry the plan and ask for his word to start turn T01's dev lead. Then ask the keeper for the
+   turn's lease.
+
 ## Where it stands
 
-**As of 2026-12-15, 1:09pm Eastern.** Terry had the keeper take a size `m` lease and start the
-architect on 2026-12-14 for one quick card, #0075; it then ran release v0.07. The architect's lease expires at 7:11pm Eastern on 2026-12-15. If a line here is
-stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
+**As of 2026-12-15, 3:27pm Eastern.** Nothing is in flight: `main` is clean, no pull request is open, no
+dev lead is running and no milestone is reported. If a line here is stale, `git log`, the board and
+[docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
-| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. The primary viewer is Terry's iPad Air 11 inch (M2) in portrait, home-screen app: since #0073 (PR #79, 2026-12-13) a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221, superseding UX-214, UX-215 and UX-218), no wake-lock cap (UX-217); the iPhone 16 Pro is unchanged |
-| #0073 | Nine half rows on the iPad at 1.09: Terry chose it over a 13 inch iPad Air ($799 for the same one extra row; two columns did not feel like good UX to him). Merged as `c531a19`, deployed as Worker version `f933fd99`, and completed by Terry 2026-12-13 ("Reviewed & approved"). It ran as a lone card, not as a release or turn milestone |
-| #0075 | Alerts start on (Terry: "it's very rare if ever that I'd run the swimcoach app and not want audio alerts on"). WebKit plays no sound before a tap, so the bell opens as the on bell at half strength, the first tap anywhere brings sound to life, and a tap on the dimmed bell goes to full on, never off, with a 1.5 s wait before a still-dimmed bell can be turned off (UX-222 to UX-224; UX-129 superseded). PR #80, merged as `005388f`, deployed as Worker version `1ae38535`, and completed by Terry 2026-12-14 ("Reviewed & approved"). **Checked by Terry on his iPad, 2026-12-14:** "all tests passed -- started dimmed, tapped it and it came full on. closed and tapped a card and it came full on. Tapped when on and it toggles off/on/off/on properly". Asked whether he heard the chime on the dimmed bell's tap: "Yes, heard it". The ledger's manual cells for UX-222 to UX-224 still read "not yet checked"; the ledger is code, so the next pull request that touches it SHOULD record this check there. The reviewer's open design note, Terry's call: an asking tap on the dimmed bell never expires while sound stays off, so hours later the next tap on a still-dimmed bell turns alerts off. It ran as a lone card, not as a release or turn milestone |
-| The board | Every card through #0071, #0073 to #0075, and #0081 to #0083, completed by Terry. #0076 and #0084 are in Ready For Review. Backlog holds the four proposed release epics, #0077 to #0080 |
-| Proposed releases | v0.08 to v0.11 are proposals until Terry pulls one: none has a milestone or a turn plan, and the numbers are only a suggested order. v0.07 is done (next row). Numbering (Terry, 2026-12-14): two digits after the point, v0.07 to v0.11, following v0.6; he first wrote 1.07 to 1.11 and corrected it the same hour. v0.07 (#0076): a green browser suite on the host, was #0072. v0.08 (#0077): metrics that match real work, was #0024, #0028, #0029. v0.09 (#0078): a page that moves with the news, was #0025, #0030, #0041. v0.10 (#0079): reporting and deploy hygiene, was #0026, #0031. v0.11 (#0080): ready for V2, was #0021 to #0023 and #0027. Terry, 2026-12-14: "replace all cards in backlog with these epics", so each of the 13 story cards was folded into its epic's description word for word (#0072's comment too) and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
-| v0.07, done | Epic #0076, in Ready For Review since 2026-12-15 (AGENTS.md, "An epic card"): Terry completed #0081 to #0083 that day, and #0084 is in Ready For Review. Findings and figures are in `docs/qualification/webkit-host-failures.md`. **T01** (#0081, `0ab6098`): no failure was a page defect; the cases read the page too early. **T02** (#0082, PR #84; #0083, PR #85): the cases wait for the page, and an empty Mesa shader cache explains the late first fades on a fresh machine (E7). **T03** (#0084, PR #88 `d62704f`, PR #91 `8a33d98`): the browser suite runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"), and `check` takes about 5 minutes. The first run on `main` stalled 28 minutes on Azure's Ubuntu mirror, so the install step now times out its downloads and retries from Ubuntu's own servers (Terry: "yes, have the dev lead add it"). Both milestones left the file in PR #90 (`44429a1`); the keeper stopped `v0.07` and released T03's lease. The T03 dev lead was archived on Terry's word ("Yes, archive it"), and the keeper was then asked to stop `v0.07-T03`. **Left open:** one run crashed WebKit's page in nearly every case after reusing another CPU's Mesa cache, cause not established; the cache is now kept per CPU (E8). If "Page crashed" recurs, make a card: stop the suite after a few crashes in a row, and retry once with that cache cleared. Three small notes on the install step are in PR #91's approval comment |
-| Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. Stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone. The host is released after an hour without activity, so a long quiet wait on it MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14) |
-| The UX ledger | 224 rows, 64 superseded. Nine slots at once (UX-219) is not yet seen on Terry's iPad; UX-220's scale is, in his 2026-12-13 screenshot of six Cards |
-| Milestones | `scripts/milestones.json` is empty; nothing is being reported |
-| In flight | Nothing. No release is planned or approved after v0.07; Terry picks the next from Backlog |
-| Known gap | None known in the browser suite on the host since T02: it passed 153 of 153 on `main`. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail (`docs/qualification/webkit-host-failures.md`). It runs in CI's `check` too, since #0084. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit (the same record, Recommendations) |
-| Still open from before | The fake-data motion test (RESUME, "Next") |
-| The host | Architect on Fable 5.2 from 2026-12-14, and on Opus 5.5 since Terry switched the session with `/model` on 2026-12-15. `npm ci` and `npm run check` pass; `gh` is signed in; `uv` is installed; Playwright's Chromium and WebKit are installed, with their system libraries. Root disk 19 GiB, 55% used; 2 vCPU, 7.5 GiB. Agentspace releases a lease after an hour with no proof of life (agentspace `docs/using-agentspace.md`, "Proof of life"); a working session is proof |
-| The board from the host | `scripts/localswim.sh` answers. `card list` returns only its first 50 cards and refused the `--cursor` it returned (HTTP 400); `board get --view lanes <board>` returns every card with its lane, and is the one to use |
-| The keeper | Not listed by `ListAgents` from the host (Remote Control off); reachable by its session id, which the architect's start prompt gives |
+| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
+| The board | Every card is completed by Terry except four proposed release epics in Backlog: #0077 to #0080 |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 is next (above). v0.09 (#0078, a page that moves with the news), v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one, and the order is only suggested. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| CI | The browser suite, 153 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
+| The browser suite on the host | Passed 153 of 153 on `main`, 2026-12-14. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail |
+| Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
+| Session tool calls | `stop_session`, `set_session_model` and `archive_session` usually fail once with "a hook changed this call's input". Send the call again with exactly the input the error quotes |
+| The host | Size `m` lease, made 3:24pm, to 11:24pm Eastern on 2026-12-15; no turn lease is held. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
+| The architect's model | AGENTS.md says Fable (Terry, 2026-12-14). Terry switched the session to Opus 5.5 with `/model` on 2026-12-15 and gave no reason. The model is his to set in the app |
+| The board from the host | `scripts/localswim.sh` answers while Terry is connected. Use `board get --view lanes <board>`, which returns every card with its lane; `card list` returns only its first 50. Bot moved epic #0076 out of Backlog on Terry's word, so Backlog does not block Bot, but leaving it is Terry's call |
+| The keeper | Not listed by `ListAgents` from the host; reachable by its session id, which is the `from` on its messages |
+
+**Small things left open:**
+
+- **The UX ledger's manual cells for UX-222 to UX-224** still read "not yet checked". Terry checked them on
+  his iPad on 2026-12-14: "all tests passed -- started dimmed, tapped it and it came full on. closed and
+  tapped a card and it came full on. Tapped when on and it toggles off/on/off/on properly", and on the
+  chime, "Yes, heard it". The ledger is code, so the next pull request that touches it SHOULD record this.
+- **Nine slots at once (UX-219)** is not yet seen on Terry's iPad.
+- **The dimmed bell, Terry's call:** a tap that asked for sound never expires while sound stays off, so a
+  tap hours later on a still-dimmed bell turns alerts off. The reviewer of #0075 suggested an expiry.
+- **The WebKit crash in CI:** one run crashed the page in nearly every case after reusing another CPU's Mesa
+  cache; the cause is not established, and the cache is now kept per CPU (the record, E8). If "Page
+  crashed" recurs, make a card: stop the suite after a few crashes in a row, and retry once with that
+  cache cleared.
+- **Three small notes on CI's install step** are in PR #91's approval comment.
+- **Five finished worktrees** are under `.claude/worktrees/`, all clean and pushed.
+- **The fake-data motion test** (RESUME, "Next") is still not done.
 
 ## Terry
 
