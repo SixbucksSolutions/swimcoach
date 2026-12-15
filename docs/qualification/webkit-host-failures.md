@@ -476,7 +476,7 @@ passed the files on at 110 kB/s.
 | Job | What happened | Install step | Suite |
 | --- | --- | --- | --- |
 | Cold, no caches | 190 MB in 5 s, on the first try | 39 s | 153 of 153 |
-| Warm, the cold job's caches | 224 packages cached, 76 kB to download | 44 s | 153 of 153 |
+| Warm, the cold job's caches | 224 packages cached, 76 kB to download from this runner's AWS mirror | 44 s | 153 of 153 |
 | First mirror crawls | Stopped at 180 s; the retry took the other 171 MB from `archive.ubuntu.com` in 50 s | 279 s | 153 of 153 |
 | Playwright's server crawls once | Stopped at 120 s; the retry took about 6 s | 160 s | 153 of 153 |
 | Every mirror crawls | Three tries, then `check` failed with the error above | 799 s | Not run |
@@ -486,9 +486,9 @@ real Azure mirror crawled unforced, 13 MB in 180 s, and the retry took the other
 `archive.ubuntu.com` in 30 s. In another of its jobs `archive.ubuntu.com` itself served about 147 MB in
 180 s, and the third try finished; that is why a retry now gets 300 s.
 
-**How the caches age.** A cache that a pull request saves is scoped to that pull request; the first
-push to `main` after this one merges runs cold, as 49410176574 did, and saves the caches every later
-pull request restores. Mesa's is saved once per CPU, so the first job on each CPU model runs cold,
+**How the caches age.** A cache that a pull request saves is scoped to that pull request, so the first
+push to `main` after PR #88 merged ran cold: attempt 1 stalled, as above, and attempt 2 saved the
+caches every later pull request restores. Mesa's is saved once per CPU, so the first job on each CPU model runs cold,
 and GitHub hands out at least six models. A key that hits exactly is never saved again, so shaders
 that a later change to `public/` first compiles are not kept until the runner image or the lock file
 changes the key. Mesa itself comes from the job's apt install, not the image (26.2.4 unpacked over
