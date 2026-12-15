@@ -38,7 +38,7 @@ auto-merge, and push docs-only changes straight to `main`.
    It answers only while Terry is connected. If it refuses, ask the keeper for what you need from
    the board rather than work without a card.
 6. **Tell Terry in a few lines where things stand** ([Where it stands](#where-it-stands)), then carry on
-   with [the next piece of work](#next-plan-release-v008) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
+   with [the next piece of work](#next-release-v008-waiting-for-terrys-word-on-the-plan) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
 
 ## What you own
 
@@ -106,78 +106,35 @@ auto-merge, and push docs-only changes straight to `main`.
   times as `h:mmam`. Its pull requests are yours to review and merge.
 - **Archive a dev lead** once its pull requests are merged and its worktrees removed.
 
-## Next: plan release v0.08
+## Next: release v0.08, waiting for Terry's word on the plan
 
-**Terry, 2026-12-15:** the architect recommended v0.08 (epic #0077, "Metrics that match real work")
-and asked whether to move it to In Progress and plan it. He answered: "write the handoff and then give
-me a post clear prompt so you have fresh context memory to attack it with". The prompt he pastes after
-the `/clear` says what he approves. **Planning is approved by it; building is not:** a dev lead MUST NOT
-start until he approves the plan and says to start it.
+**Planned 2026-12-15; no dev lead has started.** A dev lead MUST NOT start until Terry approves the plan
+and says to start it. The plan, with its `agentspace-plan` block, is in epic #0077's description, and the
+evidence is [v0.08-metrics-data.md](planning/v0.08-metrics-data.md).
 
-**What v0.08 is for.** It decides what makes a card green, yellow or red. Its three stories are in the
-epic's description, and the two decisions come first because the tuning depends on them:
-
-| Story | Question | Where to read |
-| --- | --- | --- |
-| Was #0029 | **Terry's decision:** do tickets in Needs Terry count against RTR? They count as unfinished today, so RTR drops while a project waits on him | `docs/concept.md` section 8 item 1 and section 4; `contract/api.md` section 6; `src/metrics/` |
-| Was #0028 | **Terry's decision (D2):** `estimate_hours`. Three options: counts only and retire that half of D2; an optional per-lane hours figure the server ignores; a per-ticket list. The contract refuses the field today. The architect told Terry it leans toward counts only | `contract/README.md`, "Open for Terry" item 1; `docs/concept.md` section 8 item 11 |
-| Was #0024 | Tune the thresholds with real agent data | `contract/api.md` section 6.8; `docs/concept.md` section 8 item 2 |
-
-**The data is found and measured (2026-12-15):** [v0.08-metrics-data.md](planning/v0.08-metrics-data.md)
-rebuilds 187 real milestones across four projects. It found that a paused release reads "Running late"
-because the look-back is wall-clock time, which is now the center of the tuning story. Epic #0077 is In
-Progress. **Decision 1 is made** (Terry, 2026-12-15: "Leave them out"): tickets in Needs Terry stop
-counting against RTR, and a project whose only unfinished tickets wait on him stays red, never done.
-He also settled the pause (same day): trend, pace and the stall timer count active time only
-(`docs/concept.md` section 8 item 16). Decision 2, `estimate_hours`, is in front of him, with counts only
-recommended. The scripts are on
-branch `localswim/0077-metrics-replay`. The next paragraphs are how the search started.
-
-**Find the data before planning the tuning.** swimcoach keeps little history: `stop` deletes a milestone
-with all its samples (`contract/api.md` section 5, `src/board/store.ts`), and old samples are trimmed
-(section 10). So v0.07's reports are gone, and every other stopped milestone's are too. The architect
-told Terry there were real reports to tune against before checking this, and corrected it. Places to look:
-
-- **The board's activity log has every card move, so a release's lanes over time can be rebuilt.** Tested
-  2026-12-15 on #0084, with moves found from its whole life. The command is `scripts/localswim.sh
-  activity list --view full --ticket <n> --limit 200 62728944-eac7-482c-bd46-4d8f206e5381 "2026-12-14
-  17:00:00+00:00" "2026-12-15 20:00:00+00:00"`; a move is an entry whose `field` is `lane_id`, with `at`,
-  `before` and `after`. `scripts/milestones.json`'s git history has each milestone's start, cap and
-  tickets. Active hours are not in either; `scripts/report-milestones.ps1` says when that clock runs (at
-  least one card In Progress), so they can be estimated. Only swimcoach's own board was tested; its
-  releases are small, so larger projects' boards would say more, if Bot can read them.
-- The live board's `GET /api/2026-11-14/state` holds only what is tracked now. It is behind Cloudflare
-  Access, so anything from it goes through the keeper.
-- If that is not enough, say so to Terry. Keeping a stopped milestone's samples is then a possible story,
-  and a contract change.
-
-**How to plan it:**
-
-1. Read the sources above and work out, with numbers from real or rebuilt milestones, what each choice
-   would have shown.
-2. Put the two decisions to Terry one at a time, each with a recommendation and what it changes on his
-   screen.
-3. Lay out the turns and stories (AGENTS.md, "Releases, turns and stories"): titles
-   `E0.08-T<nn>-S<mm>: `, every story in a turn workable independently. A threshold or RTR change moves
-   the contract table, the golden fixtures, the UX ledger if a rule changes, and the suites together.
-4. Move epic #0077 to In Progress, create its story cards in Ready For Work under it, and write the
-   turn plan, with its `agentspace-plan` block, into the epic's description. `v0.08` is a
-   milestone from when the epic enters In Progress on his approval: add it to `scripts/milestones.json`
-   with its tickets, by pull request, and tell the keeper.
-5. Give Terry the plan and ask for his word to start turn T01's dev lead. Then ask the keeper for the
-   turn's lease.
+- **Terry's decisions, 2026-12-15** ([concept.md](concept.md) section 8, items 1, 11 and 16): tickets in
+  Needs Terry stop counting against RTR ("Leave them out", against the architect's recommendation); trend,
+  pace and the stall timer count active time only; reports carry counts only, with no `estimate_hours`.
+  None is built yet.
+- **T01, 2.5 hours, #0085:** a replay tool, and the numbers it picks. Its first version, unreviewed, is on
+  branch `localswim/0077-metrics-replay`. Then show Terry what the numbers change on his screen.
+- **T02, 4 hours, #0086, after T01:** RTR, trend and stall count active work only, as one pull request
+  with one new API date. The old date stops being served, so the keeper MUST be told before the merge and
+  pull the laptop's checkout right after the deploy, or every project's reports fail.
+- **To start T01 on his yes:** ask the keeper for the turn's lease, start the dev lead
+  ([Dev leads](#dev-leads)), and add `v0.08-T01` to `scripts/milestones.json` once it is confirmed running.
 
 ## Where it stands
 
-**As of 2026-12-15, 3:27pm Eastern.** Nothing is in flight: `main` is clean, no pull request is open, no
-dev lead is running and no milestone is reported. If a line here is stale, `git log`, the board and
+**As of 2026-12-15, 3:43pm Eastern.** Release v0.08 is planned and waits for Terry's word; no dev lead is
+running. `v0.08` becomes a reported milestone with pull request #92. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Every card is completed by Terry except four proposed release epics in Backlog: #0077 to #0080 |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 is next (above). v0.09 (#0078, a page that moves with the news), v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one, and the order is only suggested. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| The board | Epic #0077 (v0.08) is In Progress, with its stories #0085 and #0086 in Ready For Work. Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077) is planned (above). v0.09 (#0078, a page that moves with the news), v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one, and the order is only suggested. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 153 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 153 of 153 on `main`, 2026-12-14. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
