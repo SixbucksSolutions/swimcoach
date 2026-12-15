@@ -3,15 +3,15 @@
 
 import type { Kind } from "./model.ts";
 
-export const SEED = 85;
-export const RESAMPLES = 2000;
+const SEED = 85;
+const RESAMPLES = 2000;
 /** A 90% interval: 5% of the resampled means lie outside it at each end. */
 const TAIL = 0.05;
 
-export type Half = "check" | "pick";
+type Half = "check" | "pick";
 
 /** The candidate's score minus the number in force's, over milestones. Below 0 is better. */
-export interface Difference {
+interface Difference {
   readonly milestones: number;
   readonly base: number;
   readonly candidate: number;
@@ -21,9 +21,9 @@ export interface Difference {
 }
 
 /** Null where no milestone of that kind and half could be scored. */
-export type Evidence = Readonly<Record<Half, Readonly<Record<Kind, Difference | null>>>>;
+type Evidence = Readonly<Record<Half, Readonly<Record<Kind, Difference | null>>>>;
 
-export interface Verdict {
+interface Verdict {
   readonly step1: readonly Kind[];
   readonly step2: boolean;
   readonly step3: boolean;
@@ -31,13 +31,15 @@ export interface Verdict {
 }
 
 /** Mulberry32: a small seeded generator of numbers from 0 up to 1. */
-export function generator(seed: number): () => number {
+function generator(seed: number): () => number {
   let state = seed;
   return () => {
     state = (state + 0x6d_2b_79_f5) % 2 ** 32;
+    // biome-ignore-start lint/suspicious/noBitwiseOperators: The generator is defined in 32-bit operations.
     let t = Math.imul(state ^ (state >>> 15), state | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+    // biome-ignore-end lint/suspicious/noBitwiseOperators: The generator ends here.
   };
 }
 
@@ -46,7 +48,7 @@ function meanOf(values: readonly number[]): number {
 }
 
 /** Compares paired per-milestone scores, resampling whole milestones. */
-export function compare(
+function compare(
   pairs: readonly { readonly base: number; readonly candidate: number }[],
 ): Difference | null {
   if (pairs.length === 0) {
@@ -54,7 +56,9 @@ export function compare(
   }
   const gaps = pairs.map((p) => p.candidate - p.base);
   const random = generator(SEED);
-  const draw = (): number => gaps[Math.floor(random() * gaps.length)] as number;
+  function draw(): number {
+    return gaps[Math.floor(random() * gaps.length)] as number;
+  }
   const means = Array.from({ length: RESAMPLES }, () =>
     meanOf(Array.from({ length: gaps.length }, draw)),
   ).toSorted((a, b) => a - b);
@@ -77,8 +81,10 @@ const KINDS: readonly Kind[] = ["release", "turn"];
  * check half; `eitherWill` asks it of one, with no harm to the other, and only pick.ts's comparison of
  * readings uses it.
  */
-export function judge(evidence: Evidence, eitherWill = false): Verdict {
-  const harmed = (d: Difference | null): boolean => d !== null && d.low > 0;
+function judge(evidence: Evidence, eitherWill = false): Verdict {
+  function harmed(d: Difference | null): boolean {
+    return d !== null && d.low > 0;
+  }
   const step1 = KINDS.filter((k) => (evidence.pick[k]?.high ?? 0) < 0);
   const others = KINDS.filter((k) => !step1.includes(k));
   const step2 = step1.length > 0 && others.every((k) => !harmed(evidence.pick[k]));
@@ -96,17 +102,19 @@ export function judge(evidence: Evidence, eitherWill = false): Verdict {
  * unless another of them clearly beats that one in turn. With none, today's number stays.
  * Candidates as near as each other are tried in the order given.
  */
-export function pick(
+function pick(
   todays: number,
   candidates: readonly number[],
   beats: (candidate: number, over: number) => boolean,
 ): number {
   // Rounded, so 0.2 and 0.4 are equally near 0.3 whatever floating point makes of them.
-  const distance = (c: number): number => Math.round(Math.abs(c - todays) * 1e6);
+  function distance(c: number): number {
+    return Math.round(Math.abs(c - todays) * 1e6);
+  }
   const passing = candidates
     .filter((c) => c !== todays && beats(c, todays))
     .toSorted((a, b) => distance(a) - distance(b));
-  let chosen = passing[0];
+  let [chosen] = passing;
   if (chosen === undefined) {
     return todays;
   }
@@ -117,3 +125,16 @@ export function pick(
   }
   return chosen;
 }
+
+export {
+  compare,
+  type Difference,
+  type Evidence,
+  generator,
+  type Half,
+  judge,
+  pick,
+  RESAMPLES,
+  SEED,
+  type Verdict,
+};

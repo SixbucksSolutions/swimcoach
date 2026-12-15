@@ -59,7 +59,11 @@ function score(
   candidate: readonly Said[] = base,
   m = FINISHED,
 ) {
-  return scorePair({ milestone: m, base: base.map(row), candidate: candidate.map(row) }, name, 0.05);
+  return scorePair(
+    { milestone: m, base: base.map(row), candidate: candidate.map(row) },
+    name,
+    0.05,
+  );
 }
 
 describe("the Brier score of the chance", () => {
@@ -96,8 +100,9 @@ describe("the Brier score of the chance", () => {
 
 describe("the cost of what the card says", () => {
   it("is 0 for right, 1 for wrong and 0.3 for undecided, and leaves red out", () => {
-    const cost = (said: Omit<Said, "active">): number | undefined =>
-      score("card_cost", [{ active: 1, ...said }])?.base;
+    function cost(said: Omit<Said, "active">): number | undefined {
+      return score("card_cost", [{ active: 1, ...said }])?.base;
+    }
     expect(cost({ reason: "on_time" })).toBe(0);
     expect(cost({ reason: "on_time", cap: 2.5 })).toBe(1);
     expect(cost({ reason: "running_late", color: "yellow" })).toBe(1);
@@ -122,13 +127,19 @@ describe("the cost of what the card says", () => {
 describe("the arrow", () => {
   // Work per active hour, so RTR is four times it under a cap of 4. From 1.00 to 2.00 hours RTR goes
   // from 1.00 to 1.04: up, by less than the plain step of 0.05. On the way, at 1.50, it was 1.08.
-  const rising = (bin: TrendBin): Said[] => [
-    { active: 1, workPerHour: 0.25, bin },
-    { active: 1.5, workPerHour: 0.27 },
-    { active: 2, workPerHour: 0.26 },
-  ];
-  const plain = (bin: TrendBin): number | undefined => score("arrow_plain", rising(bin))?.base;
-  const sharp = (bin: TrendBin): number | undefined => score("arrow_sharp", rising(bin))?.base;
+  function rising(bin: TrendBin): Said[] {
+    return [
+      { active: 1, workPerHour: 0.25, bin },
+      { active: 1.5, workPerHour: 0.27 },
+      { active: 2, workPerHour: 0.26 },
+    ];
+  }
+  function plain(bin: TrendBin): number | undefined {
+    return score("arrow_plain", rising(bin))?.base;
+  }
+  function sharp(bin: TrendBin): number | undefined {
+    return score("arrow_sharp", rising(bin))?.base;
+  }
 
   it("is right when RTR goes its way over the next 60 active minutes", () => {
     expect([plain("up"), plain("sharp_up")]).toEqual([0, 0]);
@@ -140,7 +151,9 @@ describe("the arrow", () => {
     // It was up 0.08 at 1.50, which is at least 0.05.
     expect([sharp("sharp_up"), sharp("sharp_down"), sharp("up")]).toEqual([0, 1, 0.3]);
     expect(sharp("flat")).toBeUndefined();
-    const little = rising("sharp_up").map((r) => (r.active === 1.5 ? { ...r, workPerHour: 0.26 } : r));
+    const little = rising("sharp_up").map((r) =>
+      r.active === 1.5 ? { ...r, workPerHour: 0.26 } : r,
+    );
     expect(score("arrow_sharp", little)?.base).toBe(1);
   });
 
@@ -157,5 +170,12 @@ describe("the arrow", () => {
       { active: 2, workPerHour: 0.2, cap: 8 },
     ];
     expect(score("arrow_plain", raised)?.base).toBe(0);
+    // Work per hour rose by 0.01: 0.04 of RTR under the cap of 4 at the arrow, under the plain step,
+    // though 0.08 under the cap of 8 that came later.
+    const little = [
+      { active: 1, workPerHour: 0.25, bin: "sharp_up" as const },
+      { active: 2, workPerHour: 0.26, cap: 8 },
+    ];
+    expect(score("arrow_sharp", little)?.base).toBe(1);
   });
 });

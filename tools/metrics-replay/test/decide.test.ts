@@ -53,13 +53,12 @@ describe("clearly beats", () => {
   });
 });
 
-describe("the pick", () => {
-  /** A `beats` that knows only the pairs listed, each as "candidate over other". */
-  const knows =
-    (...pairs: readonly string[]) =>
-    (candidate: number, over: number): boolean =>
-      pairs.includes(`${candidate} over ${over}`);
+/** A `beats` that knows only the pairs listed, each as "candidate over other". */
+function knows(...pairs: readonly string[]): (candidate: number, over: number) => boolean {
+  return (candidate, over) => pairs.includes(`${candidate} over ${over}`);
+}
 
+describe("the pick", () => {
   it("keeps today's number when nothing clearly beats it", () => {
     expect(pick(60, [60, 120, 240], knows("240 over 120"))).toBe(60);
   });
@@ -110,10 +109,10 @@ describe("the interval", () => {
   });
 
   it("draws from a generator that repeats for a seed and differs between seeds", () => {
-    const draw = (seed: number): number[] => {
+    function draw(seed: number): number[] {
       const next = generator(seed);
       return [next(), next(), next()];
-    };
+    }
     expect(draw(85)).toEqual(draw(85));
     expect(draw(85)).not.toEqual(draw(86));
     expect(draw(85).every((n) => n >= 0 && n < 1)).toBe(true);

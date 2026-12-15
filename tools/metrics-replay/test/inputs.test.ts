@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import { cardsOf, epoch, estimateOf, laneAt, lanesAt, type RawActivity } from "../board.ts";
 import { dataFolder, REPO, readArgs, readCutoff, UsageError } from "../cli.ts";
 import { livesOf } from "../history.ts";
+import { TODAYS_NUMBERS } from "../numbers.ts";
+import { TODAYS_RULES } from "../rules.ts";
 import { minutesOf, quantile, runAll, shareOf, timeShares } from "../shares.ts";
-import { TODAYS_NUMBERS, TODAYS_RULES } from "../rules.ts";
 import { lanes, milestone, minute } from "./made-up.ts";
 
 describe("the board's history", () => {
@@ -22,14 +23,16 @@ describe("the board's history", () => {
     lane_id: "lane-c",
     description: "Estimate: about 1.5 hours.",
   };
-  const event = (revision: number, time: string, rest: Partial<RawActivity>): RawActivity => ({
-    at: `2026-12-01 ${time}:00+00:00`,
-    revision,
-    resource_type: "card",
-    resource_id: "card-1",
-    field: "lane_id",
-    ...rest,
-  });
+  function event(revision: number, time: string, rest: Partial<RawActivity>): RawActivity {
+    return {
+      at: `2026-12-01 ${time}:00+00:00`,
+      revision,
+      resource_type: "card",
+      resource_id: "card-1",
+      field: "lane_id",
+      ...rest,
+    };
+  }
   // Newest first, as localswim lists them.
   const activity = [
     event(5, "14:00", { before: "lane-b", after: "lane-c" }),
@@ -45,7 +48,9 @@ describe("the board's history", () => {
     if (only === undefined) {
       throw new Error("No card.");
     }
-    const at = (time: string): number => epoch(`2026-12-01T${time}:00Z`);
+    function at(time: string): number {
+      return epoch(`2026-12-01T${time}:00Z`);
+    }
     expect(["09:59", "10:00", "11:00", "12:30", "14:00"].map((t) => laneAt(only, at(t)))).toEqual([
       null,
       "ready_for_work",
@@ -60,7 +65,7 @@ describe("the board's history", () => {
   });
 
   it("knows nothing after the cutoff, and counts a missing move", () => {
-    const early = cardsOf([raw], activity, keys, epoch("2026-12-01T10:30:00Z")).cards[0];
+    const [early] = cardsOf([raw], activity, keys, epoch("2026-12-01T10:30:00Z")).cards;
     expect([early?.firstLane, early?.moves, early?.archives]).toEqual(["ready_for_work", [], []]);
     const holed = activity.map((a) => (a.revision === 5 ? { ...a, before: "lane-a" } : a));
     expect(cardsOf([raw], holed, keys, epoch("2026-12-01T15:00:00Z")).gaps).toBe(1);
@@ -74,8 +79,8 @@ describe("the board's history", () => {
 });
 
 describe("scripts/milestones.json, commit by commit", () => {
-  const listing = (...entries: readonly (readonly [string, number])[]): string =>
-    JSON.stringify({
+  function listing(...entries: readonly (readonly [string, number])[]): string {
+    return JSON.stringify({
       milestones: entries.map(([name, cap]) => ({
         name,
         start: "2026-12-01T10:00:00Z",
@@ -83,6 +88,7 @@ describe("scripts/milestones.json, commit by commit", () => {
         tickets: [1],
       })),
     });
+  }
 
   it("follows a cap change, an end, and a name that comes back", () => {
     const found = livesOf("made-up", [

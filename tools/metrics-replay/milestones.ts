@@ -34,7 +34,7 @@ await main(() => {
   const args = readArgs(process.argv.slice(2), USAGE, ["data", "repos"], ["until"]);
   const folder = dataFolder(args.data);
   const until = readCutoff(args.until);
-  const all = Object.keys(BOARDS).flatMap((project) => {
+  const all = [...BOARDS.keys()].flatMap((project) => {
     let repo = join(args.repos, project);
     if (project === "swimcoach") {
       repo = REPO;

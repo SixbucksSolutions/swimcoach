@@ -4,7 +4,7 @@
 import type { Life, NamedMilestone, Version } from "./model.ts";
 
 /** One commit that touched scripts/milestones.json, and the file's text in it. */
-export interface Commit {
+interface Commit {
   readonly at: number;
   readonly text: string;
 }
@@ -27,7 +27,7 @@ interface Building {
  * The milestones of one project, from its commits oldest first. A name in a commit is listed from
  * that commit's time until the first later commit without it.
  */
-export function livesOf(project: string, commits: readonly Commit[]): NamedMilestone[] {
+function livesOf(project: string, commits: readonly Commit[]): NamedMilestone[] {
   const names = new Map<string, Building[]>();
   for (const { at, text } of commits) {
     const { milestones } = JSON.parse(text) as { readonly milestones: readonly Entry[] };
@@ -59,6 +59,8 @@ export function livesOf(project: string, commits: readonly Commit[]): NamedMiles
 }
 
 /** The first measurement's reading of a name that came back: one life, its gap filled in. */
-export function joined(lives: readonly Life[]): Life[] {
+function joined(lives: readonly Life[]): Life[] {
   return [{ versions: lives.flatMap((l) => l.versions), end: lives.at(-1)?.end ?? null }];
 }
+
+export { type Commit, joined, livesOf };

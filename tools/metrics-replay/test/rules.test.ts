@@ -2,17 +2,8 @@ import { describe, expect, it } from "vitest";
 import { THRESHOLDS } from "../../../src/contract.ts";
 import { computeMetrics } from "../../../src/metrics/core.ts";
 import type { ReplayReport } from "../model.ts";
-import {
-  DECIDED_RULES,
-  metricsWith,
-  type Numbers,
-  type Rules,
-  runMilestone,
-  samplesInSpan,
-  TODAYS_NUMBERS,
-  TODAYS_RULES,
-  WHOLE,
-} from "../rules.ts";
+import { metricsWith, type Numbers, samplesInSpan, TODAYS_NUMBERS, WHOLE } from "../numbers.ts";
+import { DECIDED_RULES, type Rules, runMilestone, TODAYS_RULES } from "../rules.ts";
 import { lanes, milestone, minute } from "./made-up.ts";
 
 // Four cards, cap 4 hours, a report every 15 active minutes with no pause. The first card lands at
@@ -205,13 +196,16 @@ describe("the variation layer", () => {
   it("applies the samples gate it is given", () => {
     // The look-back of 60 minutes reaches the sample at 60: 60, 75, 90, 105 and 120 are 5 samples.
     expect(samplesInSpan(samples, TODAYS_NUMBERS)).toBe(5);
-    const tooEarly = (n: number): boolean =>
-      metricsWith(stored, samples, minute(120), { ...TODAYS_NUMBERS, samples: n }).too_early;
+    function tooEarly(n: number): boolean {
+      return metricsWith(stored, samples, minute(120), { ...TODAYS_NUMBERS, samples: n }).too_early;
+    }
     expect([2, 4, 5, 6].map(tooEarly)).toEqual([false, false, false, true]);
     // Two samples an hour apart: production always refuses them, and a gate of 2 lets them through.
     const two = [samples[3], samples[7]].filter((s) => s !== undefined);
-    const read = (n: number) =>
-      metricsWith(stored, two, minute(120), { ...TODAYS_NUMBERS, samples: n }).chance_on_time;
+    function read(n: number) {
+      return metricsWith(stored, two, minute(120), { ...TODAYS_NUMBERS, samples: n })
+        .chance_on_time;
+    }
     expect(read(4)).toBeNull();
     expect(read(2)).toBeCloseTo(STEADY_CHANCE, 12);
   });
@@ -227,8 +221,8 @@ describe("the variation layer", () => {
   it("moves the arrow's steps", () => {
     // From 1.50 hours (1/4 over 1.5/4, RTR 0.667) to 2.00 (RTR 1.00) is +0.333, over a 30-minute
     // look-back with 30 minutes of history.
-    const bin = (plain: number, sharp: number) =>
-      metricsWith(stored, samples, minute(120), {
+    function bin(plain: number, sharp: number) {
+      return metricsWith(stored, samples, minute(120), {
         ...TODAYS_NUMBERS,
         lookBack: 30,
         history: 30,
@@ -236,6 +230,7 @@ describe("the variation layer", () => {
         plain,
         sharp,
       }).trend_bin;
+    }
     expect([bin(0.05, 0.2), bin(0.05, 0.4), bin(0.35, 0.5)]).toEqual(["sharp_up", "up", "flat"]);
   });
 });

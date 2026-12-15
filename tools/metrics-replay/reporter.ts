@@ -34,11 +34,13 @@ const SECONDS_PER_HOUR = 3600;
 const GRACE_SECONDS = 600;
 const SOON_SECONDS = 2 * SECONDS_PER_HOUR;
 const CENTS = 100;
+/** A turn is named T3 or v0.8-T03; anything else is a release. */
+const TURN = /-T\d|^T\d/u;
 
 /** When agentspace's reporter began restarting hours on a changed start: its commit cca48ad. */
-export const RESTART_SINCE = epoch("2026-12-02T18:01:11Z");
+const RESTART_SINCE = epoch("2026-12-02T18:01:11Z");
 
-export interface ReplayOptions {
+interface ReplayOptions {
   /** A name that was removed and added again is two milestones, and nothing reports in between. */
   readonly splitLives: boolean;
   /** agentspace's hours go back to 0 when a start changes, from RESTART_SINCE on. */
@@ -46,9 +48,9 @@ export interface ReplayOptions {
 }
 
 /** What the reporters did. */
-export const AS_REPORTED: ReplayOptions = { splitLives: true, restartHours: true };
+const AS_REPORTED: ReplayOptions = { splitLives: true, restartHours: true };
 /** The first measurement's reading: one life per name, its gap filled in, and no restart. */
-export const AS_FIRST_VERSION: ReplayOptions = { splitLives: false, restartHours: false };
+const AS_FIRST_VERSION: ReplayOptions = { splitLives: false, restartHours: false };
 
 /** What the reporter keeps for one milestone name between polls. */
 interface State {
@@ -59,7 +61,7 @@ interface State {
   start: string | null;
 }
 
-export function rounded(hours: number): number {
+function rounded(hours: number): number {
   return Math.min(Math.max(Math.round(hours * CENTS) / CENTS, 0), MAX_ACTIVE_HOURS);
 }
 
@@ -77,9 +79,7 @@ function countHours(
     state.start = version.start;
   }
   let active =
-    state.active ??
-    version.seed ??
-    Math.max((now - epoch(version.start)) / SECONDS_PER_HOUR, 0);
+    state.active ?? version.seed ?? Math.max((now - epoch(version.start)) / SECONDS_PER_HOUR, 0);
   if (state.polled !== null && poll.inProgress > 0) {
     const minutes = Math.min((now - state.polled) / 60, MAX_POLL_MINUTES);
     active += Math.max(minutes, 0) / 60;
@@ -153,7 +153,7 @@ function allFinished(cards: readonly Card[], at: number): boolean {
  * into a finished lane before the end when all were finished at the end, else the first moment after
  * it at which all were. Null when that never happened up to the cutoff.
  */
-export function finishMoment(cards: readonly Card[], end: number, until: number): number | null {
+function finishMoment(cards: readonly Card[], end: number, until: number): number | null {
   const moves = cards.flatMap((c) => c.moves.map((m) => m.at)).toSorted((a, b) => a - b);
   if (allFinished(cards, end)) {
     const open = moves.findLast((at) => at <= end && !allFinished(cards, at - 1));
@@ -162,7 +162,7 @@ export function finishMoment(cards: readonly Card[], end: number, until: number)
   return moves.find((at) => at > end && at <= until && allFinished(cards, at)) ?? null;
 }
 
-export function classOf(finished: number | null, end: number): FinishClass {
+function classOf(finished: number | null, end: number): FinishClass {
   if (finished === null) {
     return "never";
   }
@@ -178,8 +178,8 @@ export function classOf(finished: number | null, end: number): FinishClass {
   return "later";
 }
 
-export function kindOf(name: string): Kind {
-  if (/-T\d|^T\d/.test(name)) {
+function kindOf(name: string): Kind {
+  if (TURN.test(name)) {
     return "turn";
   }
   return "release";
@@ -192,21 +192,22 @@ function hoursAt(hours: Played["hours"], at: number): number {
 }
 
 /** Replays every life of one milestone name. */
-export function replayName(
+function replayName(
   named: NamedMilestone,
   byTicket: ReadonlyMap<number, Card>,
   until: number,
   options: ReplayOptions = AS_REPORTED,
 ): Milestone[] {
   const state: State = { active: null, polled: null, reportedAt: null, lanes: null, start: null };
-  const cardsOf = (v: Version): Card[] =>
-    v.tickets.map((t) => {
+  function cardsOf(v: Version): Card[] {
+    return v.tickets.map((t) => {
       const card = byTicket.get(t);
       if (card === undefined) {
         throw new Error(`${named.project} ${named.name} lists ticket ${t}, which the board lacks.`);
       }
       return card;
     });
+  }
   let { lives } = named;
   if (!options.splitLives) {
     lives = joined(lives);
@@ -257,7 +258,20 @@ function countLanes(cards: readonly Card[], at: number): Record<string, number> 
 }
 
 /** Whether the milestone's last report still had an open card. */
-export function lastReportOpen(m: Milestone): boolean {
+function lastReportOpen(m: Milestone): boolean {
   const last = m.reports.at(-1);
   return last !== undefined && finishedOf(last.lanes) !== totalOf(last.lanes);
 }
+
+export {
+  AS_FIRST_VERSION,
+  AS_REPORTED,
+  classOf,
+  finishMoment,
+  kindOf,
+  lastReportOpen,
+  RESTART_SINCE,
+  type ReplayOptions,
+  replayName,
+  rounded,
+};

@@ -1,7 +1,7 @@
 // The scores of "How the numbers are picked" in docs/planning/v0.08-metrics-data.md. Lower is better.
 
-import { landed } from "./outcome.ts";
 import type { Milestone } from "./model.ts";
+import { landed } from "./outcome.ts";
 import type { Row } from "./rules.ts";
 
 /** What an undecided card costs, beside 1 for a wrong one. */
@@ -10,17 +10,17 @@ const WRONG = 1;
 /** Active hours are rounded to 0.01, so an hour later is reached within half of that. */
 const HOUR = 0.995;
 
-export type ScoreName = "arrow_plain" | "arrow_sharp" | "brier" | "card_cost";
+type ScoreName = "arrow_plain" | "arrow_sharp" | "brier" | "card_cost";
 
 /** One milestone run twice: under the number in force and under a candidate for it. */
-export interface Pair {
+interface Pair {
   readonly milestone: Milestone;
   readonly base: readonly Row[];
   readonly candidate: readonly Row[];
 }
 
 /** A milestone's mean score under each, over the same reports. */
-export interface PairScore {
+interface PairScore {
   readonly base: number;
   readonly candidate: number;
   readonly reports: number;
@@ -28,7 +28,7 @@ export interface PairScore {
 
 type OneScore = (rows: readonly Row[], i: number, m: Milestone) => number | null;
 
-const brier: OneScore = (rows, i, m) => {
+function brier(rows: readonly Row[], i: number, m: Milestone): number | null {
   const row = rows[i] as Row;
   const chance = row.metrics.chance_on_time;
   const hit = landed(m, row.report.cap);
@@ -36,9 +36,9 @@ const brier: OneScore = (rows, i, m) => {
     return null;
   }
   return (chance - Number(hit)) ** 2;
-};
+}
 
-const cardCost: OneScore = (rows, i, m) => {
+function cardCost(rows: readonly Row[], i: number, m: Milestone): number | null {
   const { verdict, report } = rows[i] as Row;
   const hit = landed(m, report.cap);
   if (verdict.color === "red" || hit === null) {
@@ -51,7 +51,7 @@ const cardCost: OneScore = (rows, i, m) => {
     return hit ? WRONG : 0;
   }
   return UNDECIDED;
-};
+}
 
 /** The reports in the 60 active minutes after report `i`, or null when the milestone ended sooner. */
 function nextHour(rows: readonly Row[], i: number): readonly Row[] | null {
@@ -84,7 +84,7 @@ function directionOf(row: Row): number {
   }
 }
 
-const arrowPlain: OneScore = (rows, i) => {
+function arrowPlain(rows: readonly Row[], i: number): number | null {
   const row = rows[i] as Row;
   const later = nextHour(rows, i)?.at(-1);
   if (row.metrics.trend_bin === null || later === undefined) {
@@ -99,26 +99,24 @@ const arrowPlain: OneScore = (rows, i) => {
     return UNDECIDED;
   }
   return Math.sign(change) === direction ? 0 : WRONG;
-};
+}
 
-const arrowSharp =
-  (plain: number): OneScore =>
-  (rows, i) => {
-    const row = rows[i] as Row;
-    const hour = nextHour(rows, i);
-    const direction = directionOf(row);
-    if (hour === null || direction === 0) {
-      return null;
-    }
-    const changes = hour.map((r) => rtrChange(row, r)).filter((c) => c !== null);
-    if (changes.length === 0) {
-      return null;
-    }
-    if (row.metrics.trend_bin === "up" || row.metrics.trend_bin === "down") {
-      return UNDECIDED;
-    }
-    return changes.some((c) => c * direction >= plain) ? 0 : WRONG;
-  };
+function arrowSharp(rows: readonly Row[], i: number, plain: number): number | null {
+  const row = rows[i] as Row;
+  const hour = nextHour(rows, i);
+  const direction = directionOf(row);
+  if (hour === null || direction === 0) {
+    return null;
+  }
+  const changes = hour.map((r) => rtrChange(row, r)).filter((c) => c !== null);
+  if (changes.length === 0) {
+    return null;
+  }
+  if (row.metrics.trend_bin === "up" || row.metrics.trend_bin === "down") {
+    return UNDECIDED;
+  }
+  return changes.some((c) => c * direction >= plain) ? 0 : WRONG;
+}
 
 function scoreOf(name: ScoreName, plain: number): OneScore {
   switch (name) {
@@ -129,7 +127,7 @@ function scoreOf(name: ScoreName, plain: number): OneScore {
     case "arrow_plain":
       return arrowPlain;
     default:
-      return arrowSharp(plain);
+      return (rows, i) => arrowSharp(rows, i, plain);
   }
 }
 
@@ -138,7 +136,7 @@ function scoreOf(name: ScoreName, plain: number): OneScore {
  * it is in ratio mode, before the milestone was done, both sides have a score for it, and its active
  * hours moved since the last report that counted. Null when no report counts.
  */
-export function scorePair(pair: Pair, name: ScoreName, plain: number): PairScore | null {
+function scorePair(pair: Pair, name: ScoreName, plain: number): PairScore | null {
   const score = scoreOf(name, plain);
   let base = 0;
   let candidate = 0;
@@ -164,3 +162,5 @@ export function scorePair(pair: Pair, name: ScoreName, plain: number): PairScore
   }
   return { base: base / reports, candidate: candidate / reports, reports };
 }
+
+export { type Pair, type PairScore, type ScoreName, scorePair };

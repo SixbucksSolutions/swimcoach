@@ -1,7 +1,7 @@
 // Whether a milestone landed: finished inside the cap in force at the report being scored.
 
-import type { Milestone } from "./model.ts";
 import { finishedOf, totalOf } from "../../src/metrics/core.ts";
+import type { Milestone } from "./model.ts";
 
 /**
  * Three ways to read how a milestone ended.
@@ -11,7 +11,7 @@ import { finishedOf, totalOf } from "../../src/metrics/core.ts";
  * - first_version: what findings 1 and 5 published. One that ended with cards open in its last report
  *   counts as finished at that report.
  */
-export type Reading = "board" | "first_version" | "last_report";
+type Reading = "board" | "first_version" | "last_report";
 
 /** Active hours at the first report of the last unbroken run of reports with every card finished. */
 function finishByReports(m: Milestone): number | null {
@@ -28,7 +28,7 @@ function finishByReports(m: Milestone): number | null {
 }
 
 /** True when it landed under this cap, false when it did not, null when that is unknown. */
-export function landed(m: Milestone, cap: number, reading: Reading = "board"): boolean | null {
+function landed(m: Milestone, cap: number, reading: Reading = "board"): boolean | null {
   if (m.end === null) {
     return null;
   }
@@ -47,3 +47,5 @@ export function landed(m: Milestone, cap: number, reading: Reading = "board"): b
   }
   return null;
 }
+
+export { landed, type Reading };

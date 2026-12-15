@@ -18,7 +18,7 @@ await main(() => {
     readonly milestones: readonly NamedMilestone[];
   }>(folder, "milestones.json", "milestones.ts");
   const boards = new Map<string, ReadonlyMap<number, Card>>();
-  for (const project of Object.keys(BOARDS)) {
+  for (const project of BOARDS.keys()) {
     const board = readStep<BoardFile>(folder, join("boards", `${project}.json`), "fetch.ts");
     if (board.until !== until) {
       throw new UsageError(

@@ -24,7 +24,9 @@ function localswim(args: readonly string[]): unknown {
     return JSON.parse(text);
   } catch (error) {
     const said = String((error as { stderr?: unknown }).stderr ?? (error as Error).message).trim();
-    throw new UsageError(`The board could not be read, so nothing more was fetched. ${said}`);
+    throw new UsageError(`The board could not be read, so nothing more was fetched. ${said}`, {
+      cause: error,
+    });
   }
 }
 
@@ -83,7 +85,7 @@ await main(() => {
   const now = new Date(Math.floor(Date.now() / 1000) * 1000);
   const nowText = now.toISOString().replace("T", " ").replace(".000Z", "+00:00");
   mkdirSync(folder, { recursive: true });
-  for (const [project, board] of Object.entries(BOARDS)) {
+  for (const [project, board] of BOARDS) {
     const { lanes } = localswim(["board", "get", "--view", "lanes", board]) as {
       readonly lanes: readonly { readonly id: string; readonly key: BoardLane }[];
     };

@@ -3,13 +3,13 @@
 import { join } from "node:path";
 import process from "node:process";
 import { BOARDS, dataFolder, main, print, readArgs, readStep } from "./cli.ts";
+import { finding4 } from "./estimates.ts";
 import {
   ended,
   type Figures,
   finding1,
   finding2,
   finding3,
-  finding4,
   finding5,
   ofKind,
   totals,
@@ -30,6 +30,25 @@ const CLASSES: readonly (readonly [FinishClass, string])[] = [
   ["never", "Never, up to the cutoff"],
 ];
 
+/** Sums counts by lane over milestones, as "lane count" text. */
+function laneSums(counts: readonly (readonly (readonly [lane: string, n: number])[])[]): string {
+  const sums = new Map<string, number>();
+  for (const [lane, n] of counts.flat()) {
+    sums.set(lane, (sums.get(lane) ?? 0) + n);
+  }
+  return [...sums].map(([lane, n]) => `${lane} ${n}`).join(", ") || "None";
+}
+
+function nameOf(m: Milestone): string {
+  if (m.finishedAfterHours === null) {
+    return `${m.project} ${m.name}`;
+  }
+  return `${m.project} ${m.name} (${(m.finishedAfterHours * 60).toFixed(0)} min after)`;
+}
+
+const OPEN_LANES = ["ready_for_work", "in_progress", "needs_terry"] as const;
+const FINISHED_LANES = ["ready_for_review", "completed"];
+
 function openAtEnd(all: readonly Milestone[]): void {
   for (const kind of ["release", "turn"] as const satisfies readonly Kind[]) {
     const open = ended(ofKind(all, kind)).filter(lastReportOpen);
@@ -39,36 +58,43 @@ function openAtEnd(all: readonly Milestone[]): void {
       const some = open.filter((m) => m.finishClass === key);
       let names = "";
       if (kind === "release" || key !== "by_end") {
-        names = some
-          .map((m) => {
-            const after = m.finishedAfterHours;
-            const late = after === null ? "" : ` (${(after * 60).toFixed(0)} min after)`;
-            return `${m.project} ${m.name}${late}`;
-          })
-          .join(", ");
+        names = some.map(nameOf).join(", ");
       }
       return [`  ${label}`, String(some.length), names];
     });
     print(table(rows));
-    const lanes = new Map<string, number>();
-    for (const m of open) {
-      const last = m.reports.at(-1);
-      for (const key of ["ready_for_work", "in_progress", "needs_terry"] as const) {
-        lanes.set(key, (lanes.get(key) ?? 0) + (last?.lanes[key] ?? 0));
-      }
-    }
-    print(`  Open cards in those last reports: ${[...lanes].map(([k, n]) => `${k} ${n}`).join(", ")}`);
-    const still = new Map<string, number>();
-    for (const m of open) {
-      for (const [lane, n] of Object.entries(m.lanesAtEnd)) {
-        if (lane !== "completed" && lane !== "ready_for_review") {
-          still.set(lane, (still.get(lane) ?? 0) + n);
-        }
-      }
-    }
-    print(`  Open cards at the end itself, on the board: ${[...still].map(([k, n]) => `${k} ${n}`).join(", ") || "None"}`);
+    const last = open.map((m) =>
+      OPEN_LANES.map((l) => [l, m.reports.at(-1)?.lanes[l] ?? 0] as const),
+    );
+    print(`  Open cards in those last reports: ${laneSums(last)}`);
+    const atEnd = open.map((m) =>
+      Object.entries(m.lanesAtEnd).filter(([lane]) => !FINISHED_LANES.includes(lane)),
+    );
+    print(`  Open cards at the end itself, on the board: ${laneSums(atEnd)}`);
   }
 }
+
+/** One finding: each figure as published, then under each reading. */
+function printFigures(title: string, columns: readonly Figures[]): void {
+  const rows = (columns[0] ?? []).map(([name], i) => [
+    name,
+    PUBLISHED.get(name) ?? "Not published",
+    ...columns.map((c) => c[i]?.[1] ?? ""),
+  ]);
+  const head = ["Figure", "Published", "First replay", "Corrected replay", "Board", "Last report"];
+  print();
+  print(title);
+  print(table([head, ...rows]));
+}
+
+const INTRODUCTION = `Findings 1 to 5 of docs/planning/v0.08-metrics-data.md, recomputed
+
+- Published: The document.
+- First replay: This code on the data as the first version read it, with its landing rule.
+- Corrected replay: Names that came back are split, and hours start again where agentspace's reporter
+  restarts them. Still the first landing rule.
+- Board: The corrected replay, with landing read from the board. This is the rule in force.
+- Last report: The corrected replay, with landing read from the last report.`;
 
 await main(() => {
   const args = readArgs(process.argv.slice(2), USAGE, ["data"]);
@@ -76,17 +102,12 @@ await main(() => {
   const asFirst = readStep<Milestone[]>(folder, "replay-as-first-version.json", "replay.ts");
   const replayed = readStep<Milestone[]>(folder, "replay.json", "replay.ts");
   const boards = new Map(
-    Object.keys(BOARDS).map((project): [string, ReadonlyMap<number, Card>] => {
+    [...BOARDS.keys()].map((project): [string, ReadonlyMap<number, Card>] => {
       const { cards } = readStep<BoardFile>(folder, join("boards", `${project}.json`), "fetch.ts");
       return [project, new Map(cards.map((c) => [c.ticket, c]))];
     }),
   );
-  print("Findings 1 to 5 of docs/planning/v0.08-metrics-data.md, recomputed");
-  print();
-  print("Published: the document. First replay: this code on the data as the first version read it,");
-  print("and its landing rule. Corrected replay: names that came back split, hours restarted where");
-  print("agentspace's reporter restarts them, still the first landing rule. Board: the corrected");
-  print("replay with landing read from the board. Last report: landing read from the last report.");
+  print(INTRODUCTION);
   const sections: readonly [string, (all: readonly Milestone[], r: Reading) => Figures][] = [
     ["The data", totals],
     ["Finding 1", finding1],
@@ -96,25 +117,12 @@ await main(() => {
     ["Finding 5", finding5],
   ];
   for (const [title, figures] of sections) {
-    const columns = [
+    printFigures(title, [
       figures(asFirst, "first_version"),
       figures(replayed, "first_version"),
       figures(replayed, "board"),
       figures(replayed, "last_report"),
-    ];
-    const rows = (columns[0] ?? []).map(([name], i) => [
-      name,
-      PUBLISHED[name] ?? "Not published",
-      ...columns.map((c) => c[i]?.[1] ?? ""),
     ]);
-    print();
-    print(title);
-    print(
-      table([
-        ["Figure", "Published", "First replay", "Corrected replay", "Board", "Last report"],
-        ...rows,
-      ]),
-    );
   }
   openAtEnd(replayed);
   print();

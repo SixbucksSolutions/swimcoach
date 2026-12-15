@@ -76,7 +76,7 @@ describe("one milestone, poll by poll", () => {
 });
 
 describe("a last card that finishes after the end", () => {
-  const ending = (finish: number): ReturnType<typeof replayName>[number] => {
+  function ending(finish: number): ReturnType<typeof replayName>[number] {
     const only = card(1, "in_progress", [[finish, "ready_for_review"]]);
     const [m] = replayName(
       { project: "made-up", name: "v1", lives: [life(0, 20, [1])] },
@@ -87,7 +87,7 @@ describe("a last card that finishes after the end", () => {
       throw new Error("Nothing was replayed.");
     }
     return m;
-  };
+  }
 
   it("settles the outcome when it is a few minutes later", () => {
     // The end is minute 20 and the card finishes at 24. Polls 1 to 19 make 19 minutes by the end
@@ -134,11 +134,12 @@ describe("a last card that finishes after the end", () => {
 
 describe("where the hours start", () => {
   const running = byTicket([card(1, "in_progress")]);
-  const first = (project: string, l: ReturnType<typeof life>[], options = AS_REPORTED) =>
-    replayName({ project, name: "v1", lives: l }, running, UNTIL, options).map((m) => [
+  function first(project: string, l: ReturnType<typeof life>[], options = AS_REPORTED) {
+    return replayName({ project, name: "v1", lives: l }, running, UNTIL, options).map((m) => [
       m.reports.map((r) => r.active),
       m.endActive,
     ]);
+  }
 
   it("counts wall-clock time from the start to the first poll, or takes the seed", () => {
     // First listed 30 minutes after its start: 0.50 at once, and 5 more polls make 35 min = 0.58.
@@ -165,8 +166,12 @@ describe("where the hours start", () => {
     // At minute 12 the start changes: poll 12 sets 0 and then adds its own minute, so poll 19, the
     // last, makes 8 minutes = 0.13. The reports at 0 and 10 are from before it.
     const one = life(0, 20, [1]);
-    const changed = { ...one.versions[0]!, at: minute(12), start: "2027-01-04T15:12:00Z" };
-    const lives = [{ ...one, versions: [...one.versions, changed] }];
+    const changed = one.versions.map((v) => ({
+      ...v,
+      at: minute(12),
+      start: "2027-01-04T15:12:00Z",
+    }));
+    const lives = [{ ...one, versions: [...one.versions, ...changed] }];
     expect(first("agentspace", lives)).toEqual([[[0, 0.17], 0.13]]);
     expect(first("ItineraryWatch", lives)).toEqual([[[0, 0.17], 0.32]]);
   });
