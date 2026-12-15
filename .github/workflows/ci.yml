@@ -34,9 +34,17 @@ jobs:
       # docs/qualification/webkit-host-failures.md, Recommendations and E7: it runs in its full
       # order, and Mesa's shader cache is kept between jobs, because a fresh runner draws its first
       # fades late while Mesa compiles WebKit's shaders.
-      - name: Read the runner image
+      #
+      # Mesa's software renderer compiles shaders to machine code for the CPU it runs on, and its
+      # cache key does not tell every CPU model apart: a cache made on one Intel model crashed
+      # WebKit's page in every case on another (record, E8). So the Mesa cache is kept per CPU, by
+      # a hash of the CPU's model and feature flags.
+      - name: Read the runner image and CPU
         id: image
-        run: echo "key=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "key=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+          echo "cpu=$(lscpu | grep -E '^(Model name|Flags)' | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          lscpu | grep -E '^Model name' || echo "CPU model not reported"
       - name: Cache Playwright's browsers
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -46,9 +54,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/mesa_shader_cache
-          key: mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
+          key: mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.cpu }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
           restore-keys: |
-            mesa-${{ runner.os }}-${{ runner.arch }}-
+            mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.cpu }}-
       # WebKit's system libraries are about 190 MB of Ubuntu packages, and the mirror once served
       # them at about 70 KB/s, a 24-minute install. apt keeps the packages it downloads in a cached
       # directory, so a later job installs from disk and downloads only what the mirror has updated.
@@ -71,9 +79,8 @@ jobs:
           sudo apt-get autoclean -q
           sudo chown -R "$(id -u):$(id -g)" ~/.cache/apt-archives
           find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Packages after the install:"
-      - name: Report the runner's CPU and Mesa's shader cache before the suite
+      - name: Report Mesa's shader cache before the suite
         run: |
-          lscpu | grep -E '^Model name' || echo "CPU model not reported"
           du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
       - name: Run the browser suite
         run: node acceptance/ui/run.ts --local public
