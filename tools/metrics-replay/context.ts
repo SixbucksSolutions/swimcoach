@@ -2,15 +2,22 @@
 // and what the cards would have shown.
 
 import { isDeepStrictEqual } from "node:util";
-import { type Sample, type StoredMilestone, THRESHOLDS } from "../../src/contract.ts";
-import { computeMetrics, finishedOf, totalOf } from "../../src/metrics/core.ts";
+import { THRESHOLDS } from "../../src/contract.ts";
+import {
+  finishedOf,
+  metricsOf,
+  type Picture,
+  type Reading,
+  totalOf,
+} from "../../src/metrics/core.ts";
 import { HALF_NAMES, HALVES, KIND_NAMES, KINDS } from "./choices.ts";
 import { print } from "./cli.ts";
 import { HALF_LINE, ofKind } from "./findings.ts";
 import type { Milestone } from "./model.ts";
 import { metricsWith, type Numbers, TODAYS_NUMBERS, WHOLE } from "./numbers.ts";
 import { landed } from "./outcome.ts";
-import { DECIDED_RULES, type Rules } from "./rules.ts";
+import { expectSameRows, runProduction } from "./production.ts";
+import { DECIDED_RULES, runMilestone } from "./rules.ts";
 import {
   callShare,
   coverage,
@@ -27,12 +34,12 @@ function name(value: number): string {
   return value === WHOLE ? "Whole" : String(value);
 }
 
-/** A milestone's samples up to each report, as the server would hold them, in either kind of time. */
+/** A milestone's samples up to each report, over all five lanes, in either kind of time. */
 function readingsOf(
   m: Milestone,
   inActiveTime: boolean,
-): { readonly stored: StoredMilestone; readonly samples: readonly Sample[] }[] {
-  const samples = m.reports.map((r): Sample => {
+): { readonly newest: Picture; readonly samples: readonly Reading[] }[] {
+  const samples = m.reports.map((r): Reading => {
     const finished = finishedOf(r.lanes);
     const total = totalOf(r.lanes);
     let { at } = r;
@@ -42,17 +49,11 @@ function readingsOf(
     return { at, work: finished / total, clock: r.active / r.cap, finished, total };
   });
   return m.reports.map((r, i) => ({
-    stored: {
-      project: m.project,
-      milestone: m.name,
-      agent: "claude",
+    newest: {
+      finished: finishedOf(r.lanes),
+      total: totalOf(r.lanes),
       active_hours: r.active,
       cap_hours: r.cap,
-      lanes: r.lanes,
-      reported_needs_me: null,
-      first_report_at: r.at,
-      updated_at: r.at,
-      last_move_at: r.at,
     },
     samples: samples.slice(0, i + 1).filter((s) => s.total > 0 && s.clock > 0),
   }));
@@ -60,26 +61,38 @@ function readingsOf(
 
 /** Checks the variation layer against the production code on every report, in both kinds of time. */
 function checkLayer(milestones: readonly Milestone[]): void {
-  const readings = milestones.flatMap((m) => [...readingsOf(m, false), ...readingsOf(m, true)]);
-  for (const { stored, samples } of readings) {
-    const now = stored.updated_at;
-    const ours = metricsWith(stored, samples, now, TODAYS_NUMBERS);
-    if (!isDeepStrictEqual(ours, computeMetrics(stored, samples, now, THRESHOLDS))) {
-      throw new Error(`${stored.project} ${stored.milestone}: The tool differs from src/metrics.`);
+  let readings = 0;
+  for (const m of milestones) {
+    for (const { newest, samples } of [...readingsOf(m, false), ...readingsOf(m, true)]) {
+      const ours = metricsWith(newest, samples, TODAYS_NUMBERS);
+      if (!isDeepStrictEqual(ours, metricsOf(newest, samples, THRESHOLDS))) {
+        throw new Error(`${m.project} ${m.name}: The tool differs from src/metrics.`);
+      }
+      readings += 1;
     }
   }
   print(
-    `Checked: at today's numbers the tool's metrics equal src/metrics exactly on all ${readings.length} readings.`,
+    `Checked: at today's numbers the tool's metrics equal src/metrics exactly on all ${readings} readings.`,
   );
 }
 
-type Setup = readonly [label: string, rules: Rules, numbers: Numbers];
+/** Checks that the server does what was decided: src/ against DECIDED_RULES, on every report. */
+function checkProduction(milestones: readonly Milestone[]): void {
+  let reports = 0;
+  for (const m of milestones) {
+    expectSameRows(m, runProduction(m), runMilestone(m, DECIDED_RULES, TODAYS_NUMBERS));
+    reports += m.reports.length;
+  }
+  print(
+    `Checked: src/ gives the decided rules' metrics and verdicts exactly on all ${reports} reports.`,
+  );
+}
+
+type Setup = readonly [label: string, run: (milestones: readonly Milestone[]) => Run[]];
 
 function shareTables(milestones: readonly Milestone[], setups: readonly Setup[]): void {
   for (const kind of KINDS) {
-    const all = setups.map(([, rules, numbers]) =>
-      runAll(ofKind(milestones, kind), rules, numbers),
-    );
+    const all = setups.map(([, run]) => run(ofKind(milestones, kind)));
     const shares = all.map(timeShares);
     const keys = [...new Set(shares.flatMap((s) => [...s.byReason.keys()]))].toSorted((a, b) =>
       a.localeCompare(b),
@@ -179,4 +192,13 @@ function outcomeTable(milestones: readonly Milestone[]): void {
   print(table([["", "Ended", "Landed", "Did not", "Unknown"], ...rows]));
 }
 
-export { arrowTable, checkLayer, gapTable, name, outcomeTable, type Setup, shareTables };
+export {
+  arrowTable,
+  checkLayer,
+  checkProduction,
+  gapTable,
+  name,
+  outcomeTable,
+  type Setup,
+  shareTables,
+};

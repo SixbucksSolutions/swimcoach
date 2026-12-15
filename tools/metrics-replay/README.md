@@ -2,7 +2,8 @@
 
 Replays every real milestone as its reporter would have reported it, runs the reports through
 swimcoach's own metric code, and scores the numbers that code uses. It was built for localswim card
-#0085; what it found, and the rule it picks numbers by, are in
+#0085, before the rules it measured went into the server (card #0086). What it found, and the rule it
+picks numbers by, are in
 [`docs/planning/v0.08-metrics-data.md`](../../docs/planning/v0.08-metrics-data.md).
 
 RFC 2119 keywords; the capitals are load-bearing.
@@ -18,6 +19,12 @@ RFC 2119 keywords; the capitals are load-bearing.
 - **The metric math MUST be the production code's,** imported from `src/`. A number that is a constant
   there is varied around it, in `numbers.ts`, and at today's numbers the result MUST equal the
   production code's exactly. `pick.ts` checks that on every report and stops when it does not hold.
+- **The server's own code MUST do what was decided.** `production.ts` runs every report through `src/` as it
+  is now, the ingest included, with nothing from `rules.ts`; `pick.ts` compares its metrics and verdicts with
+  the decided rules on every report, stops on any difference, and prints its figures last. A later change of
+  the rules in `src/` makes that check fail: the change MUST then bring its own rules here.
+- **The figures of 2026-12-15 MUST stay reproducible.** "Today" in the tables is the server as it was before
+  API 2026-12-15. `before.ts` keeps that version's ingest for it, and MUST NOT follow a change in `src/`.
 - **The scoring rule in the document MUST NOT be changed to suit a result.** A needed change goes under
   "Changes to the rule" there first, and then here.
 
@@ -51,7 +58,7 @@ given the same one. swimcoach's own milestones come from this repository's `orig
 | `milestones.ts` | Every commit on `main` that touched `scripts/milestones.json` | `milestones.json` |
 | `replay.ts` | Both | `replay.json`, and `replay-as-first-version.json` |
 | `reproduce.ts` | All of them | Findings 1 to 5, published beside recomputed |
-| `pick.ts` | The replays | Every candidate's scores, the picks, what qualifies them (`caveats.ts`), and what the cards would show |
+| `pick.ts` | The replays | Every candidate's scores, the picks, what qualifies them (`caveats.ts`), what the cards would show, and what `src/` shows now (`production.ts`) |
 
 ## How it reads the data
 
@@ -60,7 +67,7 @@ given the same one. swimcoach's own milestones come from this repository's `orig
   reporter keeps them by name. The first version read it as one milestone and filled the gap in.
 - **agentspace's reporter sets the hours back to 0 when a milestone's start changes,** since its commit
   `cca48ad` of 2026-12-02. No other project's reporter does. Under the decided rules a milestone's
-  samples from before that are dropped, so that active time runs forward.
+  samples from before that are dropped, so that active time runs forward. The server does the same.
 - **Reports sent in a pause all share one moment in active time.** They are all kept, as the server
   keeps them, and each counts toward the samples gate.
 - **An outcome is read from the board:** `outcome.ts` has that rule and the two earlier ones.

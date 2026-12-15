@@ -3,7 +3,7 @@
 
 import type { Call, Color, Lanes, Mode, Reason, TrendBin } from "../../../src/contract.ts";
 import type { BoardLane, Card, Life, Milestone, ReplayReport } from "../model.ts";
-import type { Row } from "../rules.ts";
+import type { Row } from "../row.ts";
 
 const START = "2027-01-04T15:00:00Z";
 const ZERO = Date.parse(START) / 1000;

@@ -2,18 +2,16 @@
 //
 // The math is the production code's, imported from src/. The numbers that are constants there (the
 // call cutoffs, the arrow steps, the 4 samples) are varied around it, in metricsWith. With today's
-// numbers metricsWith MUST equal computeMetrics exactly; test/rules.test.ts and pick.ts both check it.
+// numbers metricsWith MUST equal metricsOf exactly; test/rules.test.ts and pick.ts both check it.
 
 import {
   type Call,
   type Metrics,
-  type Sample,
-  type StoredMilestone,
   THRESHOLDS,
   type Thresholds,
   type TrendBin,
 } from "../../src/contract.ts";
-import { computeMetrics } from "../../src/metrics/core.ts";
+import { metricsOf, type Picture, type Reading } from "../../src/metrics/core.ts";
 
 const SECONDS_PER_MINUTE = 60;
 /** The server's MIN_SAMPLES_IN_SPAN. */
@@ -62,7 +60,7 @@ function thresholdsOf(n: Numbers): Thresholds {
  * 0 when no sample is old enough. The same choice as comparisonSample() in src/metrics/core.ts, which
  * is not exported: closest to the look-back, and the first wins a tie.
  */
-function samplesInSpan(samples: readonly Sample[], n: Numbers): number {
+function samplesInSpan(samples: readonly Reading[], n: Numbers): number {
   const newest = samples.at(-1);
   if (newest === undefined) {
     return 0;
@@ -111,19 +109,14 @@ function binOf(delta: number, n: Numbers): TrendBin {
 }
 
 /**
- * computeMetrics with any of the numbers changed.
+ * metricsOf with any of the numbers changed.
  *
  * The 4-sample gate is taken over from the production code: copies of the newest sample go in until
  * that gate always passes, and samplesInSpan applies the number asked for. A copy is 0 minutes old, so
  * the history gate, which is never 0, keeps it from being the comparison sample, and no other result
  * reads it.
  */
-function metricsWith(
-  m: StoredMilestone,
-  samples: readonly Sample[],
-  now: number,
-  n: Numbers,
-): Metrics {
+function metricsWith(newestReport: Picture, samples: readonly Reading[], n: Numbers): Metrics {
   if (n.history <= 0) {
     throw new Error("The history gate MUST be above 0.");
   }
@@ -135,7 +128,7 @@ function metricsWith(
   if (samplesInSpan(samples, n) < n.samples) {
     padded = []; // No samples is too early, whatever the thresholds.
   }
-  const metrics = computeMetrics(m, padded, now, thresholdsOf(n));
+  const metrics = metricsOf(newestReport, padded, thresholdsOf(n));
   if (metrics.trend === null || metrics.chance_on_time === null) {
     return metrics;
   }

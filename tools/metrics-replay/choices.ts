@@ -5,7 +5,8 @@ import { compare, type Difference, type Evidence, type Half, judge, pick } from 
 import { HALF_LINE } from "./findings.ts";
 import type { Kind, Milestone } from "./model.ts";
 import { type Numbers, TODAYS_NUMBERS, WHOLE } from "./numbers.ts";
-import { DECIDED_RULES, type Row, type Rules, runMilestone } from "./rules.ts";
+import type { Row } from "./row.ts";
+import { DECIDED_RULES, type Rules, runMilestone } from "./rules.ts";
 import { type ScoreName, scorePair } from "./score.ts";
 
 const KINDS: readonly Kind[] = ["release", "turn"];

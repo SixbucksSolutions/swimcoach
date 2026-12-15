@@ -15,13 +15,22 @@ import {
   picksUnder,
 } from "./choices.ts";
 import { dataFolder, main, print, readArgs, readStep } from "./cli.ts";
-import { arrowTable, checkLayer, gapTable, name, outcomeTable, shareTables } from "./context.ts";
+import {
+  arrowTable,
+  checkLayer,
+  checkProduction,
+  gapTable,
+  name,
+  outcomeTable,
+  shareTables,
+} from "./context.ts";
 import { type Evidence, judge, pick, RESAMPLES, SEED, type Verdict } from "./decide.ts";
 import { ended } from "./findings.ts";
 import type { Milestone } from "./model.ts";
 import { type Numbers, TODAYS_NUMBERS } from "./numbers.ts";
+import { runProduction } from "./production.ts";
 import { DECIDED_RULES, TODAYS_RULES } from "./rules.ts";
-import { signed, table } from "./shares.ts";
+import { runAll, signed, table } from "./shares.ts";
 
 const USAGE = "node tools/metrics-replay/pick.ts --data FOLDER";
 
@@ -198,10 +207,17 @@ await main(() => {
   alwaysTable(milestones, picked);
   gateTable(milestones, picked);
   shareTables(milestones, [
-    ["Today", TODAYS_RULES, TODAYS_NUMBERS],
-    ["Decided, today's numbers", DECIDED_RULES, TODAYS_NUMBERS],
-    ["Decided, picked numbers", DECIDED_RULES, picked],
+    ["Today", (some) => runAll(some, TODAYS_RULES, TODAYS_NUMBERS)],
+    ["Decided, today's numbers", (some) => runAll(some, DECIDED_RULES, TODAYS_NUMBERS)],
+    ["Decided, picked numbers", (some) => runAll(some, DECIDED_RULES, picked)],
   ]);
   arrowTable(milestones, picked);
   gapTable(milestones);
+  print();
+  print("The server as it is now, with nothing of this tool in between (production.ts):");
+  // The milestones still open are checked too; the tables below hold only those that ended.
+  checkProduction(readStep<Milestone[]>(folder, "replay.json", "replay.ts"));
+  shareTables(milestones, [
+    ["src/", (some) => some.map((m) => ({ milestone: m, rows: runProduction(m) }))],
+  ]);
 });
