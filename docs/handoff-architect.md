@@ -38,7 +38,7 @@ auto-merge, and push docs-only changes straight to `main`.
    It answers only while Terry is connected. If it refuses, ask the keeper for what you need from
    the board rather than work without a card.
 6. **Tell Terry in a few lines where things stand** ([Where it stands](#where-it-stands)), then carry on
-   with [the next piece of work](#next-release-v008-turn-t02-waiting-for-terrys-go) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
+   with [the next piece of work](#next-release-v008-turn-t02-running) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
 
 ## What you own
 
@@ -106,13 +106,14 @@ auto-merge, and push docs-only changes straight to `main`.
   times as `h:mmam`. Its pull requests are yours to review and merge.
 - **Archive a dev lead** once its pull requests are merged and its worktrees removed.
 
-## Next: release v0.08, turn T02, waiting for Terry's go
+## Next: release v0.08, turn T02 running
 
 **Terry approved the plan and turn T01 on 2026-12-15 ("Approve, start T01").** The plan, with its
 `agentspace-plan` block, is in epic #0077's description, and the evidence is
 [v0.08-metrics-data.md](planning/v0.08-metrics-data.md). Turn T02 MUST NOT start until Terry has seen what
 T01's numbers change on his screen and says go. **He has seen them, and kept today's thresholds**
-(2026-12-15, "keep thresholds as recommended"; concept.md section 8 item 2). He has not yet said go.
+(2026-12-15, "keep thresholds as recommended"; concept.md section 8 item 2), and then started T02: "Start T02
+once T01 is fully merged and T01 dev lead is archived".
 
 - **Terry's decisions, 2026-12-15** ([concept.md](concept.md) section 8, items 1, 11 and 16): tickets in
   Needs Terry stop counting against RTR ("Leave them out", against the architect's recommendation); trend,
@@ -123,24 +124,29 @@ T01's numbers change on his screen and says go. **He has seen them, and kept tod
 - **T02, 4 hours, #0086, after T01:** RTR, trend and stall count active work only, at today's
   thresholds, as one pull request with one new API date. The old date stops being served, so the keeper MUST be told before the merge and
   pull the laptop's checkout right after the deploy, or every project's reports fail.
-- **T01's dev lead**, `swimcoach v0.08 T01 dev lead (EC2)`, is done and idle. Left to close the turn: archive
-  it on Terry's yes, then have `v0.08-T01` leave `scripts/milestones.json` by pull request, and tell the
-  keeper to pull and send `stop`. Its turn lease ends at 7:32pm Eastern on 2026-12-15.
+- **T01 is closed:** its dev lead is archived on Terry's word, its lease released, and pull request #95 swaps
+  `v0.08-T01` for `v0.08-T02` in `scripts/milestones.json`. After that merge the keeper pulls, waits for the
+  reporter's first `v0.08-T02` line, and only then sends `stop` for `v0.08-T01`.
+- **T02's dev lead** is `swimcoach v0.08 T02 dev lead (EC2)`, at Opus 5.5/high, under a turn lease that ends
+  at 10:38pm Eastern on 2026-12-15, started at 4:45pm. It works on branch `localswim/0086-active-work-only` and opens one
+  pull request for #0086. The architect reviews, warns the keeper before the merge, merges, and shows Terry
+  the words that changed on his screen.
 
 ## Where it stands
 
-**As of 2026-12-15, 4:34pm Eastern.** Release v0.08 is under way, with turn T01 merged and T02 waiting for
-Terry's go. The keeper runs the reporter for `v0.08` and `v0.08-T01`. If a line here is stale, `git log`, the board and
+**As of 2026-12-15, 4:50pm Eastern.** Release v0.08 is under way, with turn T01 merged and T02's dev lead
+running. The keeper runs the reporter for `v0.08` and, after pull request #95, `v0.08-T02`. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) is In Progress, with its stories #0085 (turn T01, merged) and #0086 (turn T02, not started). Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
+| The board | Epic #0077 (v0.08) is In Progress, with its stories #0085 (turn T01, merged) and #0086 (turn T02, being built). Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
 | Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077) is planned (above). v0.09 (#0078, a page that moves with the news), v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one, and the order is only suggested. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 153 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 153 of 153 on `main`, 2026-12-14. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
+| Messages during a turn | The keeper's reply to this session arrives only after the architect's turn ends, so a dev lead is started on HOLD inside Terry's turn and released by message once the keeper confirms the lease |
 | Session tool calls | `stop_session`, `set_session_model` and `archive_session` usually fail once with "a hook changed this call's input". Send the call again with exactly the input the error quotes |
 | The host | Size `m` lease, made 3:24pm, to 11:24pm Eastern on 2026-12-15; no turn lease is held. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
 | The architect's model | AGENTS.md says Fable (Terry, 2026-12-14). Terry switched the session to Opus 5.5 with `/model` on 2026-12-15 and gave no reason. The model is his to set in the app |
