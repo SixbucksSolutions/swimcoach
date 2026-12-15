@@ -109,7 +109,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 | `docs/qualification/` | The MVP-12 qualification record: what passed, where, and the gaps V2 MUST close |
 | `docs/img/` | Screenshots of the prototype |
 | `public/` | The MVP page (MVP-08), served from `GET /`, `/css/*.css` and `/js/*.js`: `index.html`, `css/`, and `js/` ES modules checked by `tsc -p tsconfig.page.json` (`// @ts-check` plus JSDoc, no build step) |
-| `acceptance/` | The black-box API acceptance suite (MVP-09); `acceptance/api/types.ts` is its frozen case format |
+| `acceptance/` | The black-box acceptance suites: the API suite (MVP-09), whose frozen case format is `acceptance/api/types.ts`, and the browser suite in `acceptance/ui/` (MVP-11). CI's `check` runs the browser suite in WebKit against `public/` on every pull request and push to `main` (card #0084) |
 | `mocks/index.html` | The clickable mock: one self-contained file, no server. The approved design; no longer deployed |
 | `mocks/tools/make-scenarios.py` | Builds the mock's sample data with the prototype's math and writes it into `mocks/index.html` |
 | `mocks/tools/render-mock.py` | Renders every mock screen to `design/ui-mock/` |

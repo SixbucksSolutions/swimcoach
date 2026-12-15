@@ -8,15 +8,22 @@ on:
 permissions:
   contents: read
 
-# One deploy at a time. A newer push waits behind the running one instead of
-# cancelling it, so a deploy never stops half way.
+# One deploy at a time. On main, a newer push waits behind the running one instead of
+# cancelling it, so a deploy never stops half way. GitHub keeps one waiting run per group, so a
+# third push cancels the waiting second; the third includes the second's commit. On a pull
+# request, which never deploys, a newer push cancels the older run, running or waiting: check takes
+# about 5 minutes since it runs the browser suite.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A whole run, browser suite included, takes about 5 minutes. One run whose Ubuntu mirror
+    # crawled, before WebKit's packages were cached, took 28.5. A job past 45 has hung, and fails
+    # instead of holding the runner for GitHub's default 6 hours.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -25,6 +32,65 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # The black-box browser suite (localswim #0084), in WebKit against this checkout's public/.
+      # docs/qualification/webkit-host-failures.md, Recommendations and E7: it runs in its full
+      # order, and Mesa's shader cache is kept between jobs, because a fresh runner draws its first
+      # fades late while Mesa compiles WebKit's shaders.
+      #
+      # Mesa's software renderer compiles shaders to machine code for the CPU it runs on. One job
+      # that reused a Mesa cache it had not compiled, on another Intel model, crashed WebKit's page
+      # in every case but the first; the cause is not established (record, E8). So the Mesa cache
+      # is kept per CPU, by a hash of the CPU's model and feature flags.
+      - name: Read the runner image and CPU
+        id: image
+        run: |
+          echo "key=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+          echo "cpu=$(lscpu | grep -E '^(Model name|Flags)' | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          lscpu | grep -E '^Model name' || echo "CPU model not reported"
+      - name: Cache Playwright's browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          # The browser build's directory names no OS release, so the key carries the runner
+          # image: a WebKit built for one Ubuntu release is never restored on another.
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
+      - name: Cache Mesa's shader cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/mesa_shader_cache
+          key: mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.cpu }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
+          restore-keys: |
+            mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.cpu }}-
+      # WebKit's system libraries are about 190 MB of Ubuntu packages, and the mirror once served
+      # them at 132 kB/s, a 24-minute install. apt keeps the packages it downloads in a cached
+      # directory, so a later job installs from disk and downloads only what the mirror has updated.
+      - name: Cache WebKit's Ubuntu packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
+          restore-keys: |
+            apt-${{ runner.os }}-${{ runner.arch }}-
+      - name: Point apt's package cache at the cached directory
+        run: |
+          mkdir -p ~/.cache/apt-archives/partial
+          printf 'Dir::Cache::archives "%s";\nAPT::Keep-Downloaded-Packages "true";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/apt-archives" | sudo tee /etc/apt/apt.conf.d/99swimcoach-archives
+          find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Cached packages:"
+      - name: Install WebKit and its system libraries
+        run: npx --prefix acceptance playwright install --with-deps webkit
+      - name: Let the cache step read apt's packages
+        run: |
+          sudo apt-get autoclean -q
+          sudo chown -R "$(id -u):$(id -g)" ~/.cache/apt-archives
+          find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Packages after the install:"
+      - name: Report Mesa's shader cache before the suite
+        run: |
+          du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
+      - name: Run the browser suite
+        run: node acceptance/ui/run.ts --local public
+      - name: Report Mesa's shader cache after the suite
+        if: always()
+        run: du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
 
   deploy:
     needs: check

@@ -6,6 +6,8 @@ Written 2026-12-14 by `swimcoach v0.07 T01 dev lead (EC2)`, Opus 5.5/high, for s
 the repository; the commands that reproduce them are in [How to reproduce](#how-to-reproduce).
 [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty) and the UX-183 finding were added the
 same day by `swimcoach v0.07 T02 dev lead (EC2)`, Opus 5.5/high, for story E0.07-T02-S02 (card #0083).
+[E8](#e8-the-suite-in-ci) was added the same day by `swimcoach v0.07 T03 dev lead (EC2)`, Opus 5.5/high,
+for story E0.07-T03-S01 (card #0084), when CI began to run the suite.
 
 **In one line: no failure is a defect in the page.** Five cases race the page: each reads it before
 something it started has finished, whether a real-time fade or move, the page's own handling of a
@@ -89,7 +91,12 @@ RFC 2119 keywords; the capitals are load-bearing.
   for example by keeping `~/.cache/mesa_shader_cache` between jobs or by a throwaway browser run
   first ([E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)). A job that runs the status
   motion cases first on a fresh runner failed UX-183 in 30 of 30 runs and UX-184 in 21 of 30. The
-  420 ms bound MUST NOT be widened for it.
+  420 ms bound MUST NOT be widened for it. Done in #0084: CI's `check` job runs the full suite, with
+  Mesa's shader cache kept between jobs ([E8](#e8-the-suite-in-ci)).
+- **A failed `check` on `main` MUST be re-run only while its commit is still the newest on `main`.**
+  Since #0084 a browser case that fails on a push to `main` stops that commit's deploy; a re-run
+  after a newer push has deployed would deploy the older commit over it
+  ([E8](#e8-the-suite-in-ci)).
 
 ### Story placement
 
@@ -326,6 +333,136 @@ The page starts its fade-in on the fade-out's `finish`, as UX-183's "then" asks.
 
 **Not established:** the renderer and which shaders are compiled; why UX-184, the second case, is late
 less often than UX-183 (21 of 30 against 30 of 30).
+
+### E8. The suite in CI
+
+Added for #0084. Since PR #88, CI's `check` job (`.github/workflows/ci.yml`) runs
+`node acceptance/ui/run.ts --local public` in WebKit after `npm run check`, on every pull request and
+every push to `main`: all 153 cases, in the suite's full order, against the checkout's `public/`.
+Before the suite it installs WebKit and its system libraries (`npx --prefix acceptance playwright
+install --with-deps webkit`) and restores three caches:
+
+- Playwright's browser download, keyed on `acceptance/package-lock.json`.
+- The Ubuntu packages WebKit's system libraries need, in `~/.cache/apt-archives`, where an apt
+  setting the job writes sends apt's downloads; keyed on the runner image and the lock file, falling
+  back to the newest cache of any image.
+- `~/.cache/mesa_shader_cache`, keyed on a hash of the runner's CPU model and feature flags, the
+  runner image and the lock file, falling back to the newest cache made on the same CPU.
+
+The job prints the runner's CPU model, and the Mesa cache's size on disk before and after the suite,
+so a run's log shows whether it started warm, and a warm run whose size does not grow shows the cache
+already held what the suite compiled. No case, no bound and nothing in `public/` changed.
+
+**A cold run passes.** The first run, 49410176574 on 2026-12-14 from 5:35pm to 5:40pm Eastern, had
+neither cache: a fresh GitHub-hosted `ubuntu-latest` runner (image `ubuntu-26.04`, version
+20261129.15.1, x86-64), with no Mesa cache before the suite. It passed 153 of 153, UX-183 and UX-184
+included, as the full-order runs of [E7](#e7-ux-183-on-an-idle-runner-mesas-shader-cache-is-empty)
+did. The suite took 214 s, the WebKit install 45 s, and the whole `check` job 5 min 26 s, against 35
+to 49 s for the five `check` jobs on `main` before it. The Mesa cache was 3,216 KiB on disk after the
+suite.
+
+**WebKit's page crashed on one runner reusing a Mesa cache it had not compiled.** Before the cache was
+kept per CPU, every job restored the one cache the first run saved. In run 49420421400, attempt 3, from
+6:43pm to 7:21pm Eastern, the runner was an Intel Xeon Platinum 8370C. Its first case passed and the other 152
+failed: in 151, `page.goto` failed with "Page crashed", and in one, UX-170,
+`page.setViewportSize` failed with "Target page, context or browser has been closed". The first
+failing case, UX-192, took 33.5 s, each later one about 14 s, and the suite 37 minutes. Its Mesa cache was 3,212 KiB before the suite and after it. The runners that passed with the
+same cache fall in two groups:
+
+| Runner CPU | Jobs | Mesa cache after the suite, from 3,212 KiB |
+| --- | --- | --- |
+| Intel Xeon 6975P-C (1 job) and 6973P-C (1) | 2 | Unchanged |
+| AMD EPYC 9V74 (2 jobs) and 7763 (1) | 3 | Grew to 4,184 to 4,212 KiB |
+| Not printed: before the job printed its CPU | 2 | Grew to 4,184 and 4,188 KiB |
+
+The first run, which made the cache, did not print its CPU; that the 6975P-C and 6973P-C runners
+compiled nothing new suggests it was one of those. Mesa's own cache key told the AMD CPUs apart from it, and they compiled their
+own shaders, but not the 8370C, which appears to have run the cached ones: its cache did not grow. The likely mechanism, inferred and not
+measured: Mesa's software renderer compiles shaders to machine code for the CPU it runs on, and the
+cache held code for a newer Intel CPU that the 8370C cannot run. The cache key now includes the CPU,
+so no job runs shaders compiled on another CPU.
+
+A throwaway workflow tested it, 49428597948, from 7:23pm to 7:53pm Eastern, deleted with its branch
+after the run. One seed job, on an Intel Xeon Platinum 8573C, ran the suite with an empty Mesa cache
+and saved it. Sixteen jobs then ran the suite twice each, once with an empty cache and once with the
+seed's: on Intel Xeon 6975P-C (4 jobs) and 8573C (2), and AMD EPYC 7763 (3), 9V74 (4) and 9V45 (3).
+All 32 runs passed 153 of 153, and the browser exited without a signal. No job landed on an 8370C, so
+the probe neither reproduced the crash nor ruled out a crash on the 8370C with an empty cache. It
+was a weak test of the suspected mechanism: the only Intel runners that could reuse the 8573C seed
+were the newer 6975P-C, so no job ran code compiled on a newer Intel CPU on an older one. It showed
+only that a cache made on one CPU is not by itself fatal on another.
+
+**Ten runs on `8f90ac3` pass.** Run 49429295792, on `8f90ac3`, ran ten times on
+2026-12-14 between 7:28pm and 8:22pm Eastern, the first from the push and nine re-runs. Every one
+passed 153 of 153: 1,530 case runs, no failure, so each case passed 10 of 10. Each started with the
+Ubuntu packages cached (226 packages, nothing downloaded).
+
+| Attempt | Runner CPU | Mesa cache before, after (KiB) | Install | Suite |
+| --- | --- | --- | --- | --- |
+| 1 | Intel Xeon 6975P-C | None, 3,220 | 38 s | 214 s |
+| 2 | Intel Xeon 6975P-C | 3,216, 3,216 | 33 s | 211 s |
+| 3 | AMD EPYC 9V74 | None, 3,236 | 37 s | 218 s |
+| 4 | AMD EPYC 9V74 | 3,232, 3,248 | 31 s | 217 s |
+| 5 | Intel Xeon 6975P-C | 3,216, 3,216 | 37 s | 213 s |
+| 6 | AMD EPYC 7763 | None, 3,260 | 21 s | 234 s |
+| 7 | AMD EPYC 9V74 | 3,232, 3,232 | 25 s | 215 s |
+| 8 | Intel Xeon Platinum 8573C | None, 3,232 | 25 s | 234 s |
+| 9 | Intel Xeon Platinum 8573C | None, 3,236 | 21 s | 222 s |
+| 10 | AMD EPYC 9V45 | None, 3,264 | 18 s | 208 s |
+
+Six of the ten started with no Mesa cache, the first job on each CPU, and passed. Attempts 8 and 9
+ran on the same CPU model but hashed to different keys, so their feature flags differ; each saved its
+own cache. A warm run on its own CPU grew the cache by 16 KiB at most. Each `check` job took 4 min
+33 s to 5 min 18 s.
+
+Before `8f90ac3`, the suite ran on runners nine more times on earlier commits of the pull request:
+eight passed 153 of 153, and one is the crash above, 1 of 153. After `8f90ac3` the pull request
+changed no code and, in the workflow, only comments and the Playwright cache's key, which now carries
+the runner image; the final head's own run is the evidence for that key.
+
+**What the longer `check` changes.** `deploy` needs `check`, so a push to `main`, a docs push
+included, now deploys about 5 minutes after it lands rather than about 45 s. A browser case that
+fails on a push to `main` fails `check`, and that commit does not deploy: production stays on the
+commit before until the job is re-run or another push passes. A re-run on `main` MUST only be done
+while that commit is still the newest on `main` ([Recommendations](#recommendations)): after a newer
+push has deployed, a re-run of the older commit would deploy it over the newer one. On a pull
+request, a newer push now cancels the older run. On `main` a newer push waits behind the running
+one, so a deploy never stops half way; GitHub keeps one waiting run per group, so a third push
+cancels the waiting second, whose commit the third includes.
+
+**Why the Ubuntu packages are cached.** WebKit's system libraries are about 190 MB of Ubuntu
+packages. In run 49413588883, attempt 1, on 2026-12-14 from 5:54pm to 6:22pm Eastern, the mirror
+(`azure.archive.ubuntu.com`) served them at 132 kB/s on average: the install took 1,460 s, and the job
+finished 1.5 minutes inside its limit, then 30 minutes and now 45. In the next cold run,
+49419146967 at 6:25pm, the same 190 MB came in 3 s. With the packages cached, a job still runs
+`apt-get update` and downloads any package the mirror has updated since, so a mirror that fails or
+crawls can still fail `check`, as a failed `npm ci` does, but no longer through the whole 190 MB.
+Before the cache is saved, `apt-get autoclean` drops packages the mirror no longer serves, so the
+cache keeps only current versions. When apt does download a package, it warns that it downloads
+as root, because its `_apt` user cannot read the runner's home directory; the install goes on, and
+the cost is that apt does not drop its privileges for the download. None of the ten final attempts
+downloaded a package, and none has the warning.
+
+**How the caches age.** A cache that a pull request saves is scoped to that pull request; the first
+push to `main` after this one merges runs cold, as 49410176574 did, and saves the caches every later
+pull request restores. Mesa's is saved once per CPU, so the first job on each CPU model runs cold,
+and GitHub hands out at least six models. A key that hits exactly is never saved again, so shaders
+that a later change to `public/` first compiles are not kept until the runner image or the lock file
+changes the key. Mesa itself comes from the job's apt install, not the image (26.2.4 unpacked over
+the image's 26.0.8 in the crashed job's log), and Mesa keys its entries by its own build: a Mesa
+update the mirror ships between image versions leaves the exact key's cache cold, and since the key
+still hits, the job does not save the shaders it compiles, until the image or the lock file changes
+the key. Playwright's browser cache carries the runner image in its key too, because the browser
+build's directory names no Ubuntu release.
+
+**Not established:**
+
+- Why the 8370C crashed. The cross-CPU cache is the suspect because that runner alone reused the
+  cache without compiling and alone crashed, but no run reproduced it. If WebKit crashes on that CPU
+  with an empty cache too, CI will show it again: a job whose cases fail with "Page crashed".
+- Whether the Mesa cache by itself, without the suite's order, keeps UX-183 on time on a fresh
+  runner, or whether the order by itself is enough in every run: every CI run here ran the full
+  order, so neither safeguard was tested alone in CI.
 
 ## What was not done
 
