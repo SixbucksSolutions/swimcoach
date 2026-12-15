@@ -110,10 +110,12 @@ const CHOICES: readonly Choice[] = [
 /** Runs each milestone once per set of numbers. */
 class Bench {
   readonly milestones: readonly Milestone[];
+  readonly #rules: Rules;
   readonly #runs = new Map<string, readonly Row[]>();
 
-  constructor(milestones: readonly Milestone[]) {
+  constructor(milestones: readonly Milestone[], rules: Rules = DECIDED_RULES) {
     this.milestones = milestones;
+    this.#rules = rules;
   }
 
   #rows(i: number, numbers: Numbers): readonly Row[] {
@@ -122,7 +124,7 @@ class Bench {
     if (known !== undefined) {
       return known;
     }
-    const rows = runMilestone(this.milestones[i] as Milestone, DECIDED_RULES, numbers);
+    const rows = runMilestone(this.milestones[i] as Milestone, this.#rules, numbers);
     this.#runs.set(key, rows);
     return rows;
   }
@@ -159,14 +161,22 @@ function signed(value: number): string {
   return `${value < 0 ? "-" : "+"}${Math.abs(value).toFixed(3)}`;
 }
 
-function evidenceRows(label: string, evidence: Evidence, verdict: Verdict): string[][] {
+/** Each step's result. Steps 2 and 3 ask about a candidate that passed step 1, so they wait for it. */
+function stepsOf({ step1, step2, step3 }: Verdict): string[] {
+  if (step1.length === 0) {
+    return ["Fail", "-", "-"];
+  }
   const said = (pass: boolean): string => (pass ? "Pass" : "Fail");
+  return [`Pass (${step1.map((k) => `${k}s`).join(", ")})`, said(step2), said(step3)];
+}
+
+function evidenceRows(label: string, evidence: Evidence, verdict: Verdict): string[][] {
   return HALVES.flatMap((half) =>
     KINDS.map((kind, k) => {
       const d = evidence[half][kind];
       const head = half === "pick" && k === 0;
       const steps = head
-        ? [said(verdict.step1.length > 0), said(verdict.step2), said(verdict.step3)]
+        ? stepsOf(verdict)
         : ["", "", ""];
       const cells =
         d === null
@@ -231,7 +241,8 @@ function choose(bench: Bench, inForce: Numbers, choice: Choice): Numbers {
 }
 
 /** The cutoffs two at a time, for context: the rule reads them one after the other. */
-function cutoffPairs(bench: Bench, inForce: Numbers): void {
+function cutoffPairs(bench: Bench, picked: Numbers): void {
+  const inForce = { ...picked, onTime: TODAYS_NUMBERS.onTime, late: TODAYS_NUMBERS.late };
   const rows: string[][] = [];
   for (const onTime of [0.6, 0.7, 0.8, 0.9]) {
     for (const late of [0.1, 0.2, 0.3, 0.4]) {
@@ -239,12 +250,12 @@ function cutoffPairs(bench: Bench, inForce: Numbers): void {
         continue;
       }
       const evidence = bench.evidence(inForce, { ...inForce, onTime, late }, "card_cost");
-      const { step1, step2, step3, beats } = judge(evidence);
+      const verdict = judge(evidence);
       rows.push([
         `${onTime} and ${late}`,
         ...HALVES.flatMap((h) => KINDS.map((k) => signed(evidence[h][k]?.mean ?? 0))),
-        [step1.length > 0, step2, step3].map((s) => (s ? "Pass" : "Fail")).join(", "),
-        beats ? "Yes" : "No",
+        stepsOf(verdict).join(", "),
+        verdict.beats ? "Yes" : "No",
       ]);
     }
   }
@@ -301,6 +312,58 @@ function checkLayer(milestones: readonly Milestone[]): void {
   }
   print(
     `Checked: at today's numbers the tool's metrics equal src/metrics exactly on all ${reports} readings.`,
+  );
+}
+
+/** Another way to read the rule, or the data, where the text leaves room. */
+interface OtherReading {
+  readonly label: string;
+  readonly bench: Bench;
+  readonly eitherWill?: boolean;
+  /** Numbers after the cutoffs are picked with only the look-back and the cutoffs in force. */
+  readonly apart?: boolean;
+}
+
+function picksUnder({ bench, eitherWill, apart }: OtherReading): Numbers {
+  let picked = TODAYS_NUMBERS;
+  let inForce = TODAYS_NUMBERS;
+  for (const { key, score, candidates } of CHOICES) {
+    const beats = (candidate: number, over: number): boolean => {
+      const base = { ...inForce, [key]: over };
+      return judge(bench.evidence(base, { ...base, [key]: candidate }, score), eitherWill).beats;
+    };
+    picked = { ...picked, [key]: pick(TODAYS_NUMBERS[key], candidates, beats) };
+    if (!apart || key === "lookBack" || key === "onTime" || key === "late") {
+      inForce = picked;
+    }
+  }
+  return picked;
+}
+
+function readingsTable(
+  bench: Bench,
+  asFirst: readonly Milestone[],
+): void {
+  const readings: readonly OtherReading[] = [
+    { label: "As implemented", bench },
+    { label: "Step 3 needs one kind when both passed step 1", bench, eitherWill: true },
+    { label: "Later numbers each with only look-back and cutoffs in force", bench, apart: true },
+    {
+      label: "Paused reports kept as one sample",
+      bench: new Bench(bench.milestones, { ...DECIDED_RULES, pausedSamplesOnce: true }),
+    },
+    { label: "The data as the first version read it", bench: new Bench(asFirst) },
+  ];
+  print();
+  print("For context, what other readings of the rule or the data would pick:");
+  print(
+    table([
+      ["Reading", ...CHOICES.map((c) => c.key)],
+      ...readings.map((r) => {
+        const picked = picksUnder(r);
+        return [r.label, ...CHOICES.map((c) => name(picked[c.key]))];
+      }),
+    ]),
   );
 }
 
@@ -397,8 +460,10 @@ function outcomeTable(milestones: readonly Milestone[]): void {
 
 await main(() => {
   const args = readArgs(process.argv.slice(2), USAGE, ["data"]);
-  const all = readStep<Milestone[]>(dataFolder(args.data), "replay.json", "replay.ts");
-  const milestones = ended(all).filter((m) => m.reports.length > 0);
+  const folder = dataFolder(args.data);
+  const reported = (file: string): Milestone[] =>
+    ended(readStep<Milestone[]>(folder, file, "replay.ts")).filter((m) => m.reports.length > 0);
+  const milestones = reported("replay.json");
   print("How the numbers are picked: docs/planning/v0.08-metrics-data.md");
   print();
   print(
@@ -422,6 +487,7 @@ await main(() => {
       ...CHOICES.map((c) => [c.label, name(TODAYS_NUMBERS[c.key]), name(picked[c.key])]),
     ]),
   );
+  readingsTable(bench, reported("replay-as-first-version.json"));
   shareTables(milestones, [
     ["Today", TODAYS_RULES, TODAYS_NUMBERS],
     ["Decided, today's numbers", DECIDED_RULES, TODAYS_NUMBERS],

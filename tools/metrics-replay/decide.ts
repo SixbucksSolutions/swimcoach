@@ -73,17 +73,21 @@ const KINDS: readonly Kind[] = ["release", "turn"];
 
 /**
  * The three steps. With no milestone to score, a kind cannot pass step 1, cannot show the gain step 3
- * asks of it, and cannot show harm.
+ * asks of it, and cannot show harm. When both kinds pass step 1, step 3 asks both to be better on the
+ * check half; `eitherWill` asks it of one, with no harm to the other, and only pick.ts's comparison of
+ * readings uses it.
  */
-export function judge(evidence: Evidence): Verdict {
+export function judge(evidence: Evidence, eitherWill = false): Verdict {
   const harmed = (d: Difference | null): boolean => d !== null && d.low > 0;
   const step1 = KINDS.filter((k) => (evidence.pick[k]?.high ?? 0) < 0);
   const others = KINDS.filter((k) => !step1.includes(k));
   const step2 = step1.length > 0 && others.every((k) => !harmed(evidence.pick[k]));
+  const better = step1.filter((k) => (evidence.check[k]?.mean ?? 0) < 0);
+  const enough = eitherWill ? better.length > 0 : better.length === step1.length;
   const step3 =
     step1.length > 0 &&
-    step1.every((k) => (evidence.check[k]?.mean ?? 0) < 0) &&
-    others.every((k) => !harmed(evidence.check[k]));
+    enough &&
+    KINDS.filter((k) => !better.includes(k)).every((k) => !harmed(evidence.check[k]));
   return { step1, step2, step3, beats: step1.length > 0 && step2 && step3 };
 }
 

@@ -64,6 +64,12 @@ export interface Rules {
   readonly needsTerryLeftOut: boolean;
   /** Every sample's clock is read against the cap in force now, not the cap when it was stored. */
   readonly capInForce: boolean;
+  /**
+   * Reports sent while the active clock stood still share one moment in active time. True keeps only
+   * the newest of them; false keeps them all, as the server stores them, and each counts toward the
+   * samples gate. Terry's decisions do not settle it, so pick.ts shows both.
+   */
+  readonly pausedSamplesOnce: boolean;
 }
 
 export const TODAYS_RULES: Rules = {
@@ -71,6 +77,7 @@ export const TODAYS_RULES: Rules = {
   stallInActiveTime: false,
   needsTerryLeftOut: false,
   capInForce: false,
+  pausedSamplesOnce: false,
 };
 
 /** Finding 1's first table: only pace moves to active time. */
@@ -81,6 +88,7 @@ export const DECIDED_RULES: Rules = {
   stallInActiveTime: true,
   needsTerryLeftOut: true,
   capInForce: true,
+  pausedSamplesOnce: false,
 };
 
 function thresholdsOf(n: Numbers): Thresholds {
@@ -279,6 +287,9 @@ export function runMilestone(
     }
     previousActive = report.active;
     if (planned.plan.sample !== null && totalOf(lanes) > 0) {
+      if (rules.pausedSamplesOnce && kept.at(-1)?.active === report.active) {
+        kept.pop();
+      }
       const finished = finishedOf(lanes);
       const total = totalOf(lanes);
       const sample = { ...planned.plan.sample, work: finished / total, finished, total };

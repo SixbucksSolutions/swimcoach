@@ -261,18 +261,25 @@ export function finding4(
   const ratios = [...cards.values()]
     .filter((c) => c.estimate !== null && inProgressHours(c) > 0)
     .map((c) => inProgressHours(c) / (c.estimate as number));
-  const scored = ended(all).filter(
+  let scored = ended(all).filter(
     (m) => m.project === "agentspace" && (m.versions.at(-1)?.tickets.length ?? 0) >= 3,
   );
+  let judgedBy = reading;
+  if (reading === "first_version") {
+    // For this finding alone the first version took an unfinished milestone's hours at its last
+    // minute, not at its last report.
+    scored = scored.map((m) => ({ ...m, finishActive: m.finishActive ?? m.endActive }));
+    judgedBy = "board";
+  }
   const right = (weight: (c: Card) => number): string =>
     (["release", "turn"] as const)
       .map((kind) => {
-        const w = weigh(ofKind(scored, kind), cards, weight, reading);
+        const w = weigh(ofKind(scored, kind), cards, weight, judgedBy);
         return percent(w.right / w.minutes);
       })
       .join(" / ");
   const estimated = (c: Card): number => c.estimate ?? 1;
-  const both = weigh(scored, cards, estimated, reading);
+  const both = weigh(scored, cards, estimated, judgedBy);
   return [
     ["agentspace tickets with an estimate", `${written.length} of ${estimates.length}`],
     ["Estimates from 1.5 to 2.75 hours", String(written.filter((e) => e >= 1.5 && e <= 2.75).length)],
