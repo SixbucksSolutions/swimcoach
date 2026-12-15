@@ -61,8 +61,8 @@ jobs:
           key: mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.cpu }}-${{ steps.image.outputs.key }}-${{ hashFiles('acceptance/package-lock.json') }}
           restore-keys: |
             mesa-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.cpu }}-
-      # WebKit's system libraries are about 190 MB of Ubuntu packages, and the mirror once served
-      # them at 132 kB/s, a 24-minute install. apt keeps the packages it downloads in a cached
+      # WebKit's system libraries are about 190 MB of Ubuntu packages, and a runner's mirror sometimes
+      # crawls: 132 kB/s once, a 24-minute install. apt keeps the packages it downloads in a cached
       # directory, so a later job installs from disk and downloads only what the mirror has updated.
       - name: Cache WebKit's Ubuntu packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -77,11 +77,12 @@ jobs:
           printf 'Dir::Cache::archives "%s";\nAPT::Keep-Downloaded-Packages "true";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/apt-archives" | sudo tee /etc/apt/apt.conf.d/99swimcoach-archives
           find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Cached packages:"
       # What `playwright install --with-deps webkit` does, split so that only downloads are timed and
-      # retried (record, E8). Twice a crawling mirror made that command take over 24 minutes, and
-      # apt's own timeouts catch a stalled connection, not a crawling one. Stopping a download is
-      # safe: apt keeps the packages it has for the next try, and dpkg has not started. The install
-      # then runs from disk, untimed. A normal cold download takes seconds. At worst the six timed
-      # downloads take about 20 minutes, inside the job's 45.
+      # retried (record, E8): with no cache, a crawling mirror held that one command for over 24
+      # minutes, and apt's own timeouts catch a stalled connection, not a crawling one. Stopping a
+      # download is safe: apt keeps the packages it has for the next try, and dpkg has not started.
+      # The install then runs from disk, untimed. A normal cold download takes seconds; a retry gets
+      # longer than the first try, because Ubuntu's own servers can be slower than a healthy cloud
+      # mirror. At worst the timed commands take about 24 minutes, inside the job's 45.
       - name: Install WebKit and its system libraries
         run: |
           tries=3
@@ -102,25 +103,25 @@ jobs:
 
           # Playwright names the missing packages; apt downloads them without installing any.
           download_packages() {
-            local plan
+            local seconds=$1 plan
             limited 60 "apt-get update" sudo timeout -k 10 60 apt-get update || return 1
             plan=$(npx --prefix acceptance playwright install-deps --dry-run webkit 2>&1) || true
-            mapfile -t packages < <(sed -nE 's/^  ([a-z0-9][a-z0-9+.:-]*)$/\1/p' <<< "$plan")
+            mapfile -t packages < <(sed -nE '/^Missing system dependencies/,$ s/^  ([a-z0-9][a-z0-9+.:-]*)$/\1/p' <<< "$plan")
             if [ "${#packages[@]}" -eq 0 ]; then
               grep -q '^All system dependencies are installed' <<< "$plan" && return 0
               echo "$plan"
               echo "::error title=No list of WebKit's Ubuntu packages::Playwright did not name the packages WebKit needs on this runner image. Its output is in this step's log."
               exit 1
             fi
-            limited 180 "The download of WebKit's Ubuntu packages" sudo timeout -k 10 180 \
+            limited "$seconds" "The download of WebKit's Ubuntu packages" sudo timeout -k 10 "$seconds" \
               apt-get install -y --no-install-recommends --download-only "${packages[@]}"
           }
 
           for try in $(seq "$tries"); do
             echo "Ubuntu packages, try $try of $tries, from $(head -n 1 "$mirrors")"
-            download_packages && break
+            download_packages "$((try == 1 ? 180 : 300))" && break
             if [ "$try" -eq "$tries" ]; then
-              echo "::error title=WebKit's Ubuntu packages did not download::$why, on try $try of $tries. A slow or failing Ubuntu mirror is the likely cause, not this change."
+              echo "::error title=WebKit's Ubuntu packages did not download::$why, on try $try of $tries. The likely cause is a slow or failing Ubuntu mirror, not this change; apt's output in this step's log names the server."
               exit 1
             fi
             echo "::warning title=Retrying WebKit's Ubuntu packages::$why, on try $try of $tries."
@@ -139,7 +140,7 @@ jobs:
             limited 120 "Playwright's WebKit download" timeout -k 10 120 \
               npx --prefix acceptance playwright install webkit && break
             if [ "$try" -eq "$tries" ]; then
-              echo "::error title=WebKit did not download::$why, on try $try of $tries. A slow or failing Playwright download server is the likely cause, not this change."
+              echo "::error title=WebKit did not download::$why, on try $try of $tries. The likely cause is a slow or failing Playwright download server, not this change."
               exit 1
             fi
             echo "::warning title=Retrying the WebKit download::$why, on try $try of $tries."
