@@ -1,5 +1,5 @@
 // Made-up milestones for the replay tool's tests. Minute 0 is a whole minute long after every real
-// milestone, so no rule with a date in it turns on by accident; `minute(n)` is n minutes later.
+// milestone, so every rule with a starting date is on; `minute(n)` is n minutes later.
 
 import type { Call, Color, Lanes, Mode, Reason, TrendBin } from "../../../src/contract.ts";
 import type { BoardLane, Card, Life, Milestone, ReplayReport } from "../model.ts";

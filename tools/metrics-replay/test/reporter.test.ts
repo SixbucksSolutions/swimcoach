@@ -175,4 +175,23 @@ describe("where the hours start", () => {
     expect(first("agentspace", lives)).toEqual([[[0, 0.17], 0.13]]);
     expect(first("ItineraryWatch", lives)).toEqual([[[0, 0.17], 0.32]]);
   });
+
+  it("keeps agentspace's hours through a changed start before its reporter had that rule", () => {
+    // The same milestone on 2026-12-01, a day before the rule: the change at minute 12 does nothing,
+    // so polls 1 to 19 make 19 minutes = 0.32.
+    const zero = Date.parse("2026-12-01T15:00:00Z") / 1000;
+    const version = { at: zero, start: "2026-12-01T15:00:00Z", cap: 4, tickets: [1], seed: null };
+    const changed = { ...version, at: zero + 12 * 60, start: "2026-12-01T15:12:00Z" };
+    const [m] = replayName(
+      {
+        project: "agentspace",
+        name: "v1",
+        lives: [{ versions: [version, changed], end: zero + 20 * 60 }],
+      },
+      byTicket([{ ...card(1, "in_progress"), created: zero - 3600 }]),
+      UNTIL,
+    );
+    expect(m?.reports.map((r) => r.active)).toEqual([0, 0.17]);
+    expect(m?.endActive).toBe(0.32);
+  });
 });

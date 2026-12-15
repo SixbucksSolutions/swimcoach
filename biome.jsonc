@@ -257,7 +257,7 @@
       // tools/ holds Node programs run by hand, such as the metrics replay (localswim #0085).
       // Measured 2026-12-15, Biome 2.6.7, preset all. What stays off, and why:
       // - correctness/noNodejsModules (22): a Node program needs Node built-ins, as scripts/ does.
-      // - style/noTernary (23): each picks one of two words or values inside a table row or a score.
+      // - style/noTernary (25): each picks one of two words or values inside a table row or a score.
       //   Written as if/else with a let they are longer and no safer; taste, not a defect.
       "includes": ["tools/**"],
       "linter": {
