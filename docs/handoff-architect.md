@@ -126,7 +126,9 @@ epic's description, and the two decisions come first because the tuning depends 
 **The data is found and measured (2026-12-15):** [v0.08-metrics-data.md](planning/v0.08-metrics-data.md)
 rebuilds 187 real milestones across four projects. It found that a paused release reads "Running late"
 because the look-back is wall-clock time, which is now the center of the tuning story. Epic #0077 is In
-Progress; the two decisions are being put to Terry one at a time, Needs Terry first. The scripts are on
+Progress. **Decision 1 is made** (Terry, 2026-12-15: "Leave them out"): tickets in Needs Terry stop
+counting against RTR, and a project whose only unfinished tickets wait on him stays red, never done.
+Decision 2, `estimate_hours`, is next. The scripts are on
 branch `localswim/0077-metrics-replay`. The next paragraphs are how the search started.
 
 **Find the data before planning the tuning.** swimcoach keeps little history: `stop` deletes a milestone

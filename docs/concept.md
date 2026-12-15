@@ -672,8 +672,11 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
 
 ## 8. Open questions and undecided items
 
-1. **Needs Terry in the denominator.** Those tickets count as unfinished, so RTR drops while they wait
-   on Terry. He was asked and has not answered.
+1. **Needs Terry in the denominator: decided 2026-12-15, not yet built.** Terry: "Leave them out".
+   Tickets in Needs Terry will not count against RTR; until release v0.08 (localswim #0077) ships it,
+   they still count as unfinished. He chose it over the architect's recommendation to keep counting
+   them, with the measurements in `docs/planning/v0.08-metrics-data.md` in front of him. A project whose
+   only unfinished tickets wait on him MUST stay red and MUST NOT show as done (RFC 2119 keywords).
 2. **All thresholds are untuned:** trend bins (0.05, 0.20), call cutoffs (70%, 30%), look-back 60 min,
    history 45 min, block used 15%, stalled 45 min, silent 25 min. The call cutoffs and trend bins are
    hard-coded in `index.html`; the rest are environment variables.
