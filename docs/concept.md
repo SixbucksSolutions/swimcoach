@@ -741,6 +741,12 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     Red means 'blocked' so we need another action color", so if done becomes a call it MUST get an
     action color of its own, never red; and a GO CODE REVIEW slot at the top, like GO TO KEYBOARD, MAY
     come "in the future not now".
+16. **Only active time counts toward trend: decided 2026-12-15, not yet built.** Terry: "I only want to
+    see what active progress is trending; agent work shouldn't get punished because I took a nap". The
+    trend, the pace behind the call, and the stall timer MUST be measured in active hours, so a pause
+    changes none of them (RFC 2119 keywords). Until release v0.08 (localswim #0077) ships it, they use
+    wall-clock time, and a paused project reads "Running late" (`docs/planning/v0.08-metrics-data.md`,
+    finding 1). How far back the pace looks is still to be chosen.
 
 ## 9. Design history (superseded; source not kept)
 

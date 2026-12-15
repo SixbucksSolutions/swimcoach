@@ -128,7 +128,9 @@ rebuilds 187 real milestones across four projects. It found that a paused releas
 because the look-back is wall-clock time, which is now the center of the tuning story. Epic #0077 is In
 Progress. **Decision 1 is made** (Terry, 2026-12-15: "Leave them out"): tickets in Needs Terry stop
 counting against RTR, and a project whose only unfinished tickets wait on him stays red, never done.
-Decision 2, `estimate_hours`, is next. The scripts are on
+He also settled the pause (same day): trend, pace and the stall timer count active time only
+(`docs/concept.md` section 8 item 16). Decision 2, `estimate_hours`, is in front of him, with counts only
+recommended. The scripts are on
 branch `localswim/0077-metrics-replay`. The next paragraphs are how the search started.
 
 **Find the data before planning the tuning.** swimcoach keeps little history: `stop` deletes a milestone
