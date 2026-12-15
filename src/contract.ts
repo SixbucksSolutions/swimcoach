@@ -6,10 +6,10 @@
  * The date in every API path, `/api/<date>/...` (contract/api.md, "Versioning"). Adding, removing
  * or changing the behavior of a method or endpoint MUST get a new date; a defect fix that keeps the
  * API unchanged MAY keep this one. The Worker's router and the CLI both read it from here.
- * 2026-11-14: a silent card's `color` changed from yellow to gray (api.md 6.6), so the date moved;
- * the server no longer serves 2026-11-13.
+ * 2026-12-15: RTR, trend and stall count active work only (api.md, "Version history"), so the date
+ * moved; the server no longer serves 2026-11-14.
  */
-export const API_VERSION = "2026-11-14";
+export const API_VERSION = "2026-12-15";
 
 /** Whole or fractional seconds since the Unix epoch, on the server's clock (api.md section 9). */
 export type EpochSeconds = number;
@@ -41,7 +41,7 @@ export interface Report {
   readonly needs_me?: string;
 }
 
-/** The body of POST /api/2026-11-14/stop, already validated. */
+/** The body of POST /api/2026-12-15/stop, already validated. */
 export interface StopRequest {
   readonly project: string;
   readonly milestone: string;
@@ -62,17 +62,27 @@ export interface StoredMilestone {
   readonly first_report_at: EpochSeconds;
   readonly updated_at: EpochSeconds;
   readonly last_move_at: EpochSeconds;
+  /** `active_hours` when a lane count last changed or the hours last went down (api.md 4.4 step 3). */
+  readonly last_move_active_hours: number;
+  /**
+   * When the newest report whose hours went down arrived, or null when none did. Active time has to
+   * run forward, so the trend reads only the samples from then on (api.md 4.4 step 4).
+   */
+  readonly history_from: EpochSeconds | null;
 }
 
-/** One stored sample (api.md 4.4 step 4). */
+/**
+ * One stored sample (api.md 4.4 step 5): what the report said. Work and clock are worked out when a
+ * sample is read, because the cap it is read against can change after it was stored.
+ */
 export interface Sample {
   readonly at: EpochSeconds;
-  /** finished / total */
-  readonly work: number;
-  /** active_hours / cap_hours */
-  readonly clock: number;
+  readonly active_hours: number;
+  /** ready_for_review + completed */
   readonly finished: number;
+  /** All five lanes, needs_terry included. */
   readonly total: number;
+  readonly needs_terry: number;
 }
 
 export type SampleOutcome = "duplicate" | "none" | "stored";
