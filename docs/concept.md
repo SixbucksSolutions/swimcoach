@@ -713,10 +713,12 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     shows no RTR or clock hand; its card shows "1 of 2 done" and hours used of allocated, green under
     budget, yellow once over, red only for Needs Terry.
 11. **Stories carry hour estimates** (1.5 to 2.5 h each in epic #0514's plan), and the old Codex watcher
-    already reported each In Progress ticket's wall-clock time against its estimate. **Decided
-    2026-11-13 (D2):** RTR keeps counting tickets in the MVP; the report contract accepts an optional
-    per-ticket `estimate_hours`, so weighting can be switched on later, if real data shows the "tickets
-    differ in size" weakness (section 4.4) matters, without changing the agents.
+    already reported each In Progress ticket's wall-clock time against its estimate. D2 (2026-11-13) kept
+    RTR counting tickets and wanted an optional per-ticket `estimate_hours` in the report, so weighting
+    could be switched on later. **That half is retired, 2026-12-15:** reports carry counts only. Terry
+    took the architect's recommendation ("Whatever you recommend is fine") after 277 real estimates,
+    used as weights, left RTR's verdict unchanged (`docs/planning/v0.08-metrics-data.md`, finding 4).
+    `contract/README.md`, "Open for Terry" item 1, is closed with release v0.08 (localswim #0077).
 12. **Gates are the Needs-Terry moments.** Turns wait on explicit gates (Architect release, Terry's
     visual confirmation before T3, Terry owns Completed and cutover). **Decided 2026-11-13 (D3):** only
     Terry's own gates are Needs Terry items (red, GO TO KEYBOARD, with the ask); agent-owned gates change
