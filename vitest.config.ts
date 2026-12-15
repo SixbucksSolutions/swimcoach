@@ -1,11 +1,12 @@
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { configDefaults, defineConfig } from "vitest/config";
 
-// Three projects. The Worker tests run inside workerd. The CLI is a Node program, so test/cli runs
+// Four projects. The Worker tests run inside workerd. The CLI is a Node program, so test/cli runs
 // under plain Node: it spawns the CLI against a local mock HTTP server. The page's modules
 // (public/js) are pure functions over a View, so test/page runs under plain Node too; a test that
 // needs a DOM (morph.test.ts) opts into happy-dom with a "// @vitest-environment happy-dom" comment
-// at the top of its file.
+// at the top of its file. The metrics replay tool is a Node program as well, and keeps its tests beside
+// it in tools/metrics-replay/test.
 export default defineConfig({
   test: {
     projects: [
@@ -22,6 +23,9 @@ export default defineConfig({
       },
       {
         test: { name: "page", environment: "node", include: ["test/page/**/*.test.ts"] },
+      },
+      {
+        test: { name: "tools", environment: "node", include: ["tools/**/*.test.ts"] },
       },
     ],
   },
