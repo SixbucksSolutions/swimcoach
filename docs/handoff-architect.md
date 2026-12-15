@@ -38,7 +38,7 @@ auto-merge, and push docs-only changes straight to `main`.
    It answers only while Terry is connected. If it refuses, ask the keeper for what you need from
    the board rather than work without a card.
 6. **Tell Terry in a few lines where things stand** ([Where it stands](#where-it-stands)), then carry on
-   with [the next piece of work](#next-release-v008-waiting-for-terrys-word-on-the-plan) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
+   with [the next piece of work](#next-release-v008-turn-t01-running) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
 
 ## What you own
 
@@ -106,11 +106,12 @@ auto-merge, and push docs-only changes straight to `main`.
   times as `h:mmam`. Its pull requests are yours to review and merge.
 - **Archive a dev lead** once its pull requests are merged and its worktrees removed.
 
-## Next: release v0.08, waiting for Terry's word on the plan
+## Next: release v0.08, turn T01 running
 
-**Planned 2026-12-15; no dev lead has started.** A dev lead MUST NOT start until Terry approves the plan
-and says to start it. The plan, with its `agentspace-plan` block, is in epic #0077's description, and the
-evidence is [v0.08-metrics-data.md](planning/v0.08-metrics-data.md).
+**Terry approved the plan and turn T01 on 2026-12-15 ("Approve, start T01").** The plan, with its
+`agentspace-plan` block, is in epic #0077's description, and the evidence is
+[v0.08-metrics-data.md](planning/v0.08-metrics-data.md). Turn T02 MUST NOT start until Terry has seen what
+T01's numbers change on his screen and says go.
 
 - **Terry's decisions, 2026-12-15** ([concept.md](concept.md) section 8, items 1, 11 and 16): tickets in
   Needs Terry stop counting against RTR ("Leave them out", against the architect's recommendation); trend,
@@ -121,19 +122,20 @@ evidence is [v0.08-metrics-data.md](planning/v0.08-metrics-data.md).
 - **T02, 4 hours, #0086, after T01:** RTR, trend and stall count active work only, as one pull request
   with one new API date. The old date stops being served, so the keeper MUST be told before the merge and
   pull the laptop's checkout right after the deploy, or every project's reports fail.
-- **To start T01 on his yes:** ask the keeper for the turn's lease, start the dev lead
-  ([Dev leads](#dev-leads)), and add `v0.08-T01` to `scripts/milestones.json` once it is confirmed running.
+- **T01's dev lead** is `swimcoach v0.08 T01 dev lead (EC2)`, at Opus 5.5/high, under a turn lease that
+  ends at 7:32pm Eastern on 2026-12-15. It opens one pull request for #0085 and reports back; the architect
+  reviews, merges, has `v0.08-T01` leave `scripts/milestones.json`, and tells the keeper.
 
 ## Where it stands
 
-**As of 2026-12-15, 3:43pm Eastern.** Release v0.08 is planned and waits for Terry's word; no dev lead is
-running. `v0.08` becomes a reported milestone with pull request #92. If a line here is stale, `git log`, the board and
+**As of 2026-12-15, 3:51pm Eastern.** Release v0.08 is under way, with turn T01's dev lead running. The
+keeper runs the reporter for `v0.08`; `v0.08-T01` joins it with pull request #93. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) is In Progress, with its stories #0085 and #0086 in Ready For Work. Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
+| The board | Epic #0077 (v0.08) is In Progress, with its stories #0085 (turn T01, being built) and #0086 (turn T02). Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
 | Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077) is planned (above). v0.09 (#0078, a page that moves with the news), v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one, and the order is only suggested. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 153 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 153 of 153 on `main`, 2026-12-14. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail |
