@@ -126,6 +126,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 | `scripts/localswim.sh` | The same for agentspace (Linux), Terry's EC2 agent host (`github.com/SixbucksSolutions/agentspace`): runs the box's `localswim` wrapper as Bot. Every localswim call on agentspace MUST use it; the board is reachable only while Terry is connected, and an agent MUST stop and report when it is not (card #0054) |
 | `scripts/report-milestones.ps1` | Reports swimcoach's own release and turn milestones to swimcoach, counting each milestone's cards on the `swimcoach` board through `scripts/localswim.ps1` (card #0068). The keeper runs it on the laptop with `-Watch` under the Monitor tool and MUST re-arm it each time the Monitor expires; `-DryRun` prints what it would send |
 | `scripts/milestones.json` | The milestones `scripts/report-milestones.ps1` reports: name, start, cap hours and the tickets each counts. The architect changes it and tells the keeper; a milestone MUST be removed from it before `stop` is sent |
+| `tools/metrics-replay/` | Replays every real milestone through `src/metrics/` and scores the metric numbers (card #0085). Read-only on the boards and the repositories; its README says how to run it. Its rule and results are in `docs/planning/v0.08-metrics-data.md` |
 
 ## Working agreements
 
