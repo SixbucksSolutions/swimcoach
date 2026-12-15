@@ -357,7 +357,7 @@ did. The suite took 214 s, the WebKit install 45 s, and the whole `check` job 5 
 to 49 s for the five `check` jobs on `main` before it. The Mesa cache was 3,216 KiB on disk after the
 suite.
 
-**WebKit's page crashed on one runner with a Mesa cache made on another CPU.** Before the cache was
+**WebKit's page crashed on one runner reusing a Mesa cache it had not compiled.** Before the cache was
 kept per CPU, every job restored the one cache the first run saved. In run 49420421400, attempt 3, from
 6:43pm to 7:21pm Eastern, the runner was an Intel Xeon Platinum 8370C. Its first case passed; in each
 of the other 152, `page.goto` failed with "Page crashed", after about 14 s, and the suite took 37
@@ -366,12 +366,12 @@ same cache fall in two groups:
 
 | Runner CPU | Jobs | Mesa cache after the suite, from 3,212 KiB |
 | --- | --- | --- |
-| Intel Xeon 6975P-C | 2 | Unchanged |
+| Intel Xeon 6975P-C (1 job) and 6973P-C (1) | 2 | Unchanged |
 | AMD EPYC 9V74 (2 jobs) and 7763 (1) | 3 | Grew to 4,184 to 4,212 KiB |
 | Not printed: before the job printed its CPU | 2 | Grew to 4,184 and 4,188 KiB |
 
-The first run, which made the cache, did not print its CPU; that the 6975P-C runners compiled nothing
-new suggests it was one. Mesa's own cache key told the AMD CPUs apart from it, and they compiled their
+The first run, which made the cache, did not print its CPU; that the 6975P-C and 6973P-C runners
+compiled nothing new suggests it was one of those. Mesa's own cache key told the AMD CPUs apart from it, and they compiled their
 own shaders, but not the 8370C, which ran the cached ones. The likely mechanism, inferred and not
 measured: Mesa's software renderer compiles shaders to machine code for the CPU it runs on, and the
 cache held code for a newer Intel CPU that the 8370C cannot run. The cache key now includes the CPU,
@@ -386,7 +386,8 @@ the probe neither reproduced the crash nor ruled out a crash on the 8370C with a
 showed that a cache made on one CPU is not by itself fatal on another.
 
 **Ten runs of the final workflow pass.** Run 49429295792, on `8f90ac3`, the pull request's last
-change to the workflow or any code (later commits change only this file), ran ten times on
+change to the workflow's behavior or any code (later commits change only this file and two
+comments in the workflow), ran ten times on
 2026-12-14 between 7:28pm and 8:22pm Eastern, the first from the push and nine re-runs. Every one
 passed 153 of 153: 1,530 case runs, no failure, so each case passed 10 of 10. Each started with the
 Ubuntu packages cached (226 packages, nothing downloaded).
@@ -420,9 +421,9 @@ cancels the older run; on `main` a newer push still waits, so a deploy never sto
 
 **Why the Ubuntu packages are cached.** WebKit's system libraries are about 190 MB of Ubuntu
 packages. In run 49413588883, attempt 1, on 2026-12-14 from 5:54pm to 6:22pm Eastern, the mirror
-(`azure.archive.ubuntu.com`) served them at about 70 KB/s: the install took 1,460 s, and the job
+(`azure.archive.ubuntu.com`) served them at 132 kB/s on average: the install took 1,460 s, and the job
 finished 1.5 minutes inside its limit, then 30 minutes and now 45. In the next cold run,
-49419146967 at 6:26pm, the same 190 MB came in 3 s. With the packages cached, a job still runs
+49419146967 at 6:25pm, the same 190 MB came in 3 s. With the packages cached, a job still runs
 `apt-get update` and downloads any package the mirror has updated since, so a mirror that fails or
 crawls can still fail `check`, as a failed `npm ci` does, but no longer through the whole 190 MB.
 Before the cache is saved, `apt-get autoclean` drops packages the mirror no longer serves, so the
