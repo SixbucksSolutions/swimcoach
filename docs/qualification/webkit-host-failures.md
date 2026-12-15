@@ -339,8 +339,9 @@ less often than UX-183 (21 of 30 against 30 of 30).
 Added for #0084. Since PR #88, CI's `check` job (`.github/workflows/ci.yml`) runs
 `node acceptance/ui/run.ts --local public` in WebKit after `npm run check`, on every pull request and
 every push to `main`: all 153 cases, in the suite's full order, against the checkout's `public/`.
-Before the suite it installs WebKit and its system libraries (`npx --prefix acceptance playwright
-install --with-deps webkit`) and restores three caches:
+Before the suite it installs WebKit and its system libraries (at first with `npx --prefix acceptance
+playwright install --with-deps webkit`; since the stall below, the same work in steps with time
+limits) and restores three caches:
 
 - Playwright's browser download, keyed on `acceptance/package-lock.json`.
 - The Ubuntu packages WebKit's system libraries need, in `~/.cache/apt-archives`, where an apt
@@ -442,6 +443,48 @@ cache keeps only current versions. When apt does download a package, it warns th
 as root, because its `_apt` user cannot read the runner's home directory; the install goes on, and
 the cost is that apt does not drop its privileges for the download. None of the ten final attempts
 downloaded a package, and none has the warning.
+
+**A slow mirror held the first run on `main`, so the downloads now have time limits and retries.**
+Run 49588365901, attempt 1, on 2026-12-15 from 11:22am Eastern, started with no caches, because a
+pull request's are not shared with `main`. Its install step ran 28 min 39 s, until the architect
+cancelled the run before any deploy. Its log shows a crawl, not a hang: `azure.archive.ubuntu.com`, the
+mirror of run 49413588883, had served 187 of 190 MB at 110 kB/s on average. Attempt 2 passed in
+5 min 19 s, deployed, and filled `main`'s caches. Why that mirror crawls at times is not known.
+
+The install step now does what Playwright's one command did, in parts:
+
+| Part | Limit for each try |
+| --- | --- |
+| `apt-get update` | 60 s |
+| Download of WebKit's Ubuntu packages, which installs nothing (`--download-only`) | 180 s, then 300 s for a retry |
+| Install of those packages from disk (`--no-download`) | None, and no retry |
+| Playwright's WebKit and FFmpeg download | 120 s |
+
+Each download gets three tries. Only downloads are stopped, so apt never leaves dpkg half way or its
+lock held, and the packages a try finished stay on disk for the next. After the first try the step
+drops the first line of the runner image's own mirror list, the cloud's mirror, which leaves
+Ubuntu's `archive.ubuntu.com` and `security.ubuntu.com`; apt checks each package against Ubuntu's
+signed index, whichever server sent it. After the last try `check` fails with an error that names
+the slow mirror or the slow Playwright server as the likely cause. At worst the timed parts take
+23.5 minutes of the job's 45. The packages of a failed job are not kept for its re-run: the cache is
+saved only when a job passes.
+
+A throwaway workflow tested the final step on runners, 49599668811, on 2026-12-15 from 12:14pm to
+12:28pm Eastern, deleted with its branch after the run. A crawl was forced with a local server that
+passed the files on at 110 kB/s.
+
+| Job | What happened | Install step | Suite |
+| --- | --- | --- | --- |
+| Cold, no caches | 190 MB in 5 s, on the first try | 39 s | 153 of 153 |
+| Warm, the cold job's caches | 224 packages cached, 76 kB to download | 44 s | 153 of 153 |
+| First mirror crawls | Stopped at 180 s; the retry took the other 171 MB from `archive.ubuntu.com` in 50 s | 279 s | 153 of 153 |
+| Playwright's server crawls once | Stopped at 120 s; the retry took about 6 s | 160 s | 153 of 153 |
+| Every mirror crawls | Three tries, then `check` failed with the error above | 799 s | Not run |
+
+An earlier round, 49596974761, from 12:01pm to 12:12pm, gave the retries 180 s too. In it a runner's
+real Azure mirror crawled unforced, 13 MB in 180 s, and the retry took the other 177 MB from
+`archive.ubuntu.com` in 30 s. In another of its jobs `archive.ubuntu.com` itself served about 147 MB in
+180 s, and the third try finished; that is why a retry now gets 300 s.
 
 **How the caches age.** A cache that a pull request saves is scoped to that pull request; the first
 push to `main` after this one merges runs cold, as 49410176574 did, and saves the caches every later
