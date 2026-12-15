@@ -677,7 +677,11 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
    they still count as unfinished. He chose it over the architect's recommendation to keep counting
    them, with the measurements in `docs/planning/v0.08-metrics-data.md` in front of him. A project whose
    only unfinished tickets wait on him MUST stay red and MUST NOT show as done (RFC 2119 keywords).
-2. **All thresholds are untuned:** trend bins (0.05, 0.20), call cutoffs (70%, 30%), look-back 60 min,
+2. **Thresholds: measured, and kept at today's values (Terry, 2026-12-15).** Release v0.08's replay tool
+   suggested looser ones: "Running late" at 10%, and a first call after 15 active minutes, 10% of the cap
+   and 2 samples. They showed no gain on releases that ended after 2026-12-04, so the architect
+   recommended keeping today's. Terry: "keep thresholds as recommended". The measurements are in
+   `docs/planning/v0.08-metrics-data.md`. The values: trend bins (0.05, 0.20), call cutoffs (70%, 30%), look-back 60 min,
    history 45 min, block used 15%, stalled 45 min, silent 25 min. The call cutoffs and trend bins are
    hard-coded in `index.html`; the rest are environment variables.
 3. **Gray and done card colors** were added by the Architecture chat. Terry specified only green,
@@ -748,7 +752,8 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     trend, the pace behind the call, and the stall timer MUST be measured in active hours, so a pause
     changes none of them (RFC 2119 keywords). Until release v0.08 (localswim #0077) ships it, they use
     wall-clock time, and a paused project reads "Running late" (`docs/planning/v0.08-metrics-data.md`,
-    finding 1). How far back the pace looks is still to be chosen.
+    finding 1). The pace still looks back 60 minutes, now to be active
+    ones; every threshold keeps its value (item 2).
 
 ## 9. Design history (superseded; source not kept)
 

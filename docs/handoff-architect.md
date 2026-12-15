@@ -111,16 +111,17 @@ auto-merge, and push docs-only changes straight to `main`.
 **Terry approved the plan and turn T01 on 2026-12-15 ("Approve, start T01").** The plan, with its
 `agentspace-plan` block, is in epic #0077's description, and the evidence is
 [v0.08-metrics-data.md](planning/v0.08-metrics-data.md). Turn T02 MUST NOT start until Terry has seen what
-T01's numbers change on his screen and says go.
+T01's numbers change on his screen and says go. **He has seen them, and kept today's thresholds**
+(2026-12-15, "keep thresholds as recommended"; concept.md section 8 item 2). He has not yet said go.
 
 - **Terry's decisions, 2026-12-15** ([concept.md](concept.md) section 8, items 1, 11 and 16): tickets in
   Needs Terry stop counting against RTR ("Leave them out", against the architect's recommendation); trend,
   pace and the stall timer count active time only; reports carry counts only, with no `estimate_hours`.
   None is built yet.
 - **T01, 2.5 hours, #0085:** a replay tool, and the numbers it picks. Its first version, unreviewed, is on
-  branch `localswim/0077-metrics-replay`. Then show Terry what the numbers change on his screen.
-- **T02, 4 hours, #0086, after T01:** RTR, trend and stall count active work only, as one pull request
-  with one new API date. The old date stops being served, so the keeper MUST be told before the merge and
+  branch `localswim/0077-metrics-replay`; the reviewed tool is pull request #94, approved by both votes.
+- **T02, 4 hours, #0086, after T01:** RTR, trend and stall count active work only, at today's
+  thresholds, as one pull request with one new API date. The old date stops being served, so the keeper MUST be told before the merge and
   pull the laptop's checkout right after the deploy, or every project's reports fail.
 - **T01's dev lead** is `swimcoach v0.08 T01 dev lead (EC2)`, at Opus 5.5/high, under a turn lease that
   ends at 7:32pm Eastern on 2026-12-15. It opens one pull request for #0085 and reports back; the architect
