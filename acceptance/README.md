@@ -72,12 +72,12 @@ The npm script starts the service from this checkout. Against a service that is 
 node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <file>
 ```
 
-| Flag | Meaning |
-| --- | --- |
-| `--command <word>` | The command under test, one flag for each word. It runs with `--config <file>` added, and with an empty home folder, so it never finds a real token |
-| `--config <file>` | As for the API suite. The page is loaded from its `url`, with its Access headers |
-| `--browser webkit` or `chrome` | WebKit when left out, as in the browser suite. The page is always the phone's |
-| `--allow-remote` | Allows a service that is not on this machine. Without it the suite refuses one before it sends or loads anything |
+| Flag                           | Meaning                                                                                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--command <word>`             | The command under test, one flag for each word. It runs with `--config <file>` added, and with an empty home folder, so it never finds a real token |
+| `--config <file>`              | As for the API suite. The page is loaded from its `url`, with its Access headers                                                                    |
+| `--browser webkit` or `chrome` | WebKit when left out, as in the browser suite. The page is always the phone's                                                                       |
+| `--allow-remote`               | Allows a service that is not on this machine. Without it the suite refuses one before it sends or loads anything                                    |
 
 - **The suite turns a card red.** On Terry's board that sounds his iPad, so `--allow-remote` MUST NOT be given for
   the production board without his word.
