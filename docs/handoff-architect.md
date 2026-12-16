@@ -108,36 +108,38 @@ auto-merge, and push docs-only changes straight to `main`.
   times as `h:mmam`. Its pull requests are yours to review and merge.
 - **Archive a dev lead** once its pull requests are merged and its worktrees removed.
 
-## Next: release v0.09, a page that moves with the news
+## Next: close out release v0.09, then Terry's choice
 
-**Epic #0078 is In Progress, planned, and waiting for Terry's approval (2026-12-16).** A dev lead MUST NOT
-start until he approves the plan and says to start one. The plan and its `agentspace-plan` block are in the
-epic's description, and each story's card carries what the architect found in the code.
+**Release v0.09, "A page that moves with the news", is built and live (2026-12-16, 3:30pm Eastern), and waits
+for Terry to look at it on his iPad.** Epic #0078 and its three stories are in Ready For Review. One turn, T01,
+took about an hour and a half of its 3 hour cap.
 
-**His two decisions, 2026-12-16:** gray and slate stay as they are ("whatever you recommend is fine",
-concept.md section 8 item 3), and "Push goes V2, let's do 5 second poll in V1" (item 14, with what V2 needs to
-know about push).
+| Story | What | Pull request | New ledger rows |
+| --- | --- | --- | --- |
+| #0089 | An open page reloads itself once on a 404, so a later API date move does not leave it on OFFLINE | #99 | UX-236 |
+| #0087 | The page polls every 5 s, and the LIVE dot's breath keeps its place in the cycle | #100 | UX-232 to UX-234 |
+| #0088 | The cards glide when the warning line comes and goes | #101 | UX-235 |
 
-**One turn, T01, with a 3 hour cap:**
+**His decisions, 2026-12-16:** gray and slate stay as they are ("whatever you recommend is fine", concept.md
+section 8 item 3), and "Push goes V2, let's do 5 second poll in V1" (item 14, with what V2 needs to know about
+push).
 
-| Story | What | New ledger rows |
-| --- | --- | --- |
-| #0087, E0.09-T01-S01 | The page polls every 5 s. The LIVE dot's breath restarts on each good poll, and its 2 s cycle does not divide 5 s, so the restart has to keep its phase or the dot jumps | UX-232 to UX-234 |
-| #0088, E0.09-T01-S02 | Cards glide when the warning line comes and goes | UX-235 |
-| #0089, E0.09-T01-S03 | An open page reloads itself once on a 404, so a later API date move does not leave it on OFFLINE. The architect's addition; Terry MAY cut it | UX-236 |
+**Left to do, in order:**
 
-The cap's basis: v0.07-T02, two page stories, took 1 h 50 min to its last merge, and v0.08's one-story turns
-took 42 and 47 min.
+1. Terry closes and reopens the app on his iPad, because his open page runs the old code until then, and says
+   what he sees. Only he moves the cards to Completed.
+2. On his yes, archive the dev lead, `swimcoach v0.09 T01 dev lead (EC2)`.
+3. Remove `v0.09-T01` and `v0.09` from `scripts/milestones.json` by pull request. Then the keeper pulls it, stops
+   the reporter, and sends `stop` for both.
+4. The next release is Terry's to pull: v0.10 (#0079) or v0.11 (#0080).
 
-### Starting it, once he says so
+**Known limits it shipped with:**
 
-1. Add `v0.09` (start 2026-12-16T18:31:59Z, when #0078 entered In Progress; tickets 87, 88 and 89) and
-   `v0.09-T01` to `scripts/milestones.json` by pull request. The list is empty and the reporter is stopped, so
-   ask the keeper to pull and arm it after the merge.
-2. Ask the keeper for the turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
-   below.
-3. Terry's open page runs the old code until he closes and reopens the app, so ask him to after the last
-   deploy.
+- On a long phone list scrolled to its end, when one poll brings GO TO KEYBOARD, takes a card away and changes
+  the line, up to 16 px of GO TO KEYBOARD can show for about 125 ms before its turn.
+- A second poll that changes the cards while they still glide from the first can make them jump. The dev lead
+  reports that this is older than v0.09.
+- A 404 reload that lands while the deploy still serves the old page can leave OFFLINE for up to 5 minutes.
 
 ### Just closed: release v0.08
 
@@ -152,21 +154,21 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 2:00pm Eastern.** Release v0.08 is live and closed, and v0.09 is planned and waits for Terry's approval. No dev lead or turn lease is held, and the
-reporter has nothing to report until the next release. If a line here is stale, `git log`, the board and
+**As of 2026-12-16, 3:35pm Eastern.** Release v0.09 is live and waits for Terry's look; what is left is
+[above](#next-close-out-release-v009-then-terrys-choice). If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) is In Progress, with its stories #0087 to #0089 in Ready For Work. Two proposed release epics are in Backlog, #0079 and #0080. Terry has completed every other card |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is planned (above). v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
-| CI | The browser suite, 158 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
-| The browser suite on the host | Passed 158 of 158 on pull request #96, 2026-12-15. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail |
+| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 are in Ready For Review. Two proposed release epics are in Backlog, #0079 and #0080. Terry has completed every other card |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is live and in Ready For Review (above). v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| CI | The browser suite, 177 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
+| The browser suite on the host | Passed 177 of 177 on pull request #101, 2026-12-16. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
 | Messages during a turn | The keeper's reply to this session arrives only after the architect's turn ends, so a dev lead is started on HOLD inside Terry's turn and released by message once the keeper confirms the lease |
 | Session tool calls | `stop_session`, `set_session_model` and `archive_session` usually fail once with "a hook changed this call's input". Send the call again with exactly the input the error quotes |
-| The host | Size `m` lease, made 12:44pm, to 8:44pm Eastern on 2026-12-16; no turn lease is held. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
+| The host | Size `m` lease, made 12:44pm, to 8:44pm Eastern on 2026-12-16. The v0.09-T01 lease ends at 6:26pm, or when the keeper releases it. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
 | The architect's model | AGENTS.md says Fable (Terry, 2026-12-14). Terry switched the session to Opus 5.5 with `/model` on 2026-12-15 and gave no reason. The model is his to set in the app |
 | The board from the host | `scripts/localswim.sh` answers while Terry is connected. Use `board get --view lanes <board>`, which returns every card with its lane; `card list` returns only its first 50. Bot moved epic #0076 out of Backlog on Terry's word, so Backlog does not block Bot, but leaving it is Terry's call |
 | The keeper | Not listed by `ListAgents` from the host; reachable by its session id, which is the `from` on its messages |

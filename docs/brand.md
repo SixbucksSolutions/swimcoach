@@ -181,7 +181,8 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
   places and sizes together, over the fade-in's 0.3 s, `ease-in-out`, the glide of a grid that changes
   slot size. The line is uncovered from its top as the cards make room, so no card is drawn over it, and
   none is cut off when the slots fit the area. A glide, an arrival or an exit a poll has already started
-  runs on through it without a jump, and a list too long for the area glides from where it is. A new duration in the line glides nothing, and turning the iPad refits at once.
+  runs on through it without a jump, and a list too long for the area glides from where it is. A new
+  duration in the line glides nothing, and turning the iPad refits at once.
 - The page appears once, finished: hidden until the font file and the first render are ready, then a
   single 0.2 s `ease-in` fade of the whole page. Polls MUST NOT fade or flash, with two exceptions: a
   change of the Health box's state and the glide around its warning line (above), and the overview's
