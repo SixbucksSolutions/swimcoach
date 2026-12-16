@@ -128,10 +128,10 @@ push).
 
 1. Terry closes and reopens the app on his iPad, because his open page runs the old code until then, and says
    what he sees. Only he moves the cards to Completed.
-2. On his yes, archive the dev lead, `swimcoach v0.09 T01 dev lead (EC2)`.
-3. Remove `v0.09-T01` and `v0.09` from `scripts/milestones.json` by pull request. Then the keeper pulls it, stops
+2. Done: the dev lead was archived on 2026-12-16 (Terry: "Archive it").
+3. Remove `v0.09-T01` and `v0.09` from `scripts/milestones.json`: pull request #102. Then the keeper pulls it, stops
    the reporter, and sends `stop` for both.
-4. The next release is Terry's to pull: v0.10 (#0079) or v0.11 (#0080).
+4. The next release is Terry's to pull. The architect recommends v0.10, Ready for V2 (#0080).
 
 **Known limits it shipped with:**
 
@@ -162,7 +162,7 @@ reporter prints nothing, so there is no line to wait for.
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
 | The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 are in Ready For Review. Two proposed release epics are in Backlog, #0079 and #0080. Terry has completed every other card |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is live and in Ready For Review (above). v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is live and in Ready For Review (above). v0.10 (#0080, ready for V2) and v0.11 (#0079, reporting and deploy hygiene) are proposals until Terry pulls one. The two swapped numbers on 2026-12-16 (Terry: "If those are backwards, renumber the versions"), because v0.11 holds nothing up and needs no dev lead. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 177 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 177 of 177 on pull request #101, 2026-12-16. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
