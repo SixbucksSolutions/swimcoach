@@ -3,6 +3,7 @@
 // per display, each drawn through morph(), the page dots, taps, swipes and arrow keys, and the tab
 // title. A poll that keeps the viewer in place changes nothing on the page (UX-110).
 
+import { areaOf, areaResized, fitArea, openArea } from "./area.js";
 import {
   cancelDeparture,
   depart,
@@ -15,7 +16,7 @@ import { syncBreath, ui } from "./dom.js";
 import { ALL, esc } from "./format.js";
 import { morph } from "./morph.js";
 import { clearGhosts, motionAllowed, play, snapshot } from "./motion.js";
-import { fitCards, renderOverview, slotKey } from "./overview.js";
+import { renderOverview, slotKey } from "./overview.js";
 import { renderProject } from "./project.js";
 
 /** @import { View } from "./view.js" */
@@ -215,12 +216,37 @@ export function syncDots() {
   }
 }
 
-/** Fits the overview's cards to the screen (08-A's fitCards). */
+/** Fits the overview's cards to the screen (area.js, fitArea). */
 export function fitOverview() {
   const [overview] = sections();
   if (overview !== undefined) {
-    fitCards(overview);
+    fitArea(overview);
   }
+}
+
+/** Fits the overview again when something other than a glide has changed the card area's height. */
+export function onAreaResized() {
+  if (areaResized()) {
+    fitOverview();
+  }
+}
+
+/**
+ * Runs a change of the warning line and refits the overview to the room it leaves: the cards glide to
+ * their new places (UX-235), or land there at once when nothing on the overview may move (UX-190).
+ * @param {() => void} change  writes the line
+ */
+export function refitAround(change) {
+  const [overview] = sections();
+  if (overview === undefined || !motionAllowed(keys()[current()] === ALL)) {
+    change();
+    fitOverview();
+    return;
+  }
+  const before = areaOf(overview);
+  change();
+  fitOverview();
+  openArea(overview, before);
 }
 
 /** @param {Event} e   a tap on a card, the back link, the mark and wordmark, or a dot */

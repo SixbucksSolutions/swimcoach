@@ -21,7 +21,8 @@ const RECORDER = `
   window.__fades = [];
   const real = Element.prototype.animate;
   Element.prototype.animate = function (frames, options) {
-    if (['health', 'warn', 'pages'].includes(this.id)) {
+    // Fades only: the room the warning line takes glides too, which is overview-warn-glide.ts's (UX-235).
+    if (['health', 'warn', 'pages'].includes(this.id) && 'opacity' in frames[0]) {
       window.__fades.push({
         id: this.id, frames: JSON.parse(JSON.stringify(frames)), duration: options.duration,
         easing: options.easing, t: document.timeline.currentTime,
@@ -115,7 +116,7 @@ const statusMotionCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-184", "UX-185"],
+    ids: ["UX-235", "UX-185"],
     title:
       "STALE to LIVE: the warning line fades out with STALE, the displays ease out of their gray, and both breaths run in step",
     async run(ctx) {
@@ -149,7 +150,7 @@ const statusMotionCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-183", "UX-184"],
+    ids: ["UX-183", "UX-235"],
     title:
       "LIVE to OFFLINE: the box and its warning line fade in together, and a new duration alone moves nothing",
     async run(ctx) {

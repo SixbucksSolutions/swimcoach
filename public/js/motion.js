@@ -15,17 +15,16 @@
 // that went is a detached node; it comes back for its exit as a ghost at its old place, and goes when
 // the exit ends. Everything runs through the Web Animations API, so a poll that changed nothing
 // animates nothing and writes nothing (UX-110).
+//
+// A draw's motion and the warning line's (area.js) can overlap: a draw starts at the poll, and a line
+// that came or went with it is written 0.3 s later, mid-motion. So a move is worked out from where a
+// card sits in the layout, and never ends on a size that the line may change meanwhile.
 
+import { gliding, PHASE_MS, STILL_PX, sizing } from "./area.js";
 import { slotKey } from "./overview.js";
-
-/** One phase of motion, in ms: the 0.3 s of the fade-in it replaces (UX-135). */
-const PHASE_MS = 300;
 
 /** How far past the screen edge a card travels, in px, so its rounded corner is clear of it too. */
 const CLEAR_PX = 24;
-
-/** A move smaller than this, in px, is layout rounding, not a move. */
-const STILL_PX = 0.5;
 
 /** GO TO KEYBOARD's key in slotKey. */
 const KBD_KEY = "*kbd*";
@@ -191,14 +190,20 @@ function glide(from, to, delay) {
   const end = { transform: "none" };
   if (Math.abs(from.height - to.height) > STILL_PX) {
     start.height = `${from.height}px`;
-    end.height = `${to.height}px`;
+    // The slot's height as it is then, not as it is now: the warning line may come or go meanwhile.
+    end.height = "var(--slot)";
   }
   /** @type {KeyframeAnimationOptions} */
   const timing = { duration: PHASE_MS, delay, easing: "ease-in-out", fill: "backwards" };
-  to.el.animate([start, end], timing);
+  const motion = to.el.animate([start, end], timing);
+  gliding.add(motion);
+  if (end.height !== undefined) {
+    sizing.add(motion);
+  }
   // The Title line's size changes with the slot size; it eases with the card rather than snapping.
   if (to.name !== null && Math.abs(from.nameSize - to.nameSize) > STILL_PX) {
-    to.name.animate([{ fontSize: `${from.nameSize}px` }, { fontSize: `${to.nameSize}px` }], timing);
+    const sizes = [{ fontSize: `${from.nameSize}px` }, { fontSize: `${to.nameSize}px` }];
+    gliding.add(to.name.animate(sizes, timing));
   }
 }
 
@@ -215,7 +220,8 @@ function arrive(section, place, way, delay) {
   const box = section.getBoundingClientRect();
   let from = `translateX(${-(place.left - box.left + place.width + CLEAR_PX)}px)`;
   if (way === "down") {
-    from = `translateY(${-(place.top - box.top + place.height + CLEAR_PX)}px)`;
+    // Its own height as it is then (-100%): a slot that grows while it waits MUST NOT show early.
+    from = `translateY(-100%) translateY(${-(place.top - box.top + CLEAR_PX)}px)`;
   } else if (way === "up") {
     from = `translateY(${box.bottom - place.top + CLEAR_PX}px)`;
   }

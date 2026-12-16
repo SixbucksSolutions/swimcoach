@@ -4,7 +4,8 @@
 // localswim swimcoach #0036; UX-183 to UX-186). Terry, 2026-11-14: "going from LIVE to STALE? do a fade
 // out/in to draw my eye gently." The old state fades out (0.3 s ease-in) with its warning line; the new
 // one is written and fades in (0.3 s ease-out) with its own, while the displays ease into or out of
-// their gray over the same 0.3 s.
+// their gray over the same 0.3 s. The line takes its room from the cards, which glide to their new
+// places meanwhile (UX-235); main.js hands in the glide (onLineChange), so this module knows no cards.
 //
 // Motion fires only on a real change of state: a second or a poll that leaves the state alone writes
 // only what changed and starts nothing (UX-110). Nothing moves before the reveal (the page's own 0.2 s
@@ -95,6 +96,17 @@ function fadeIn(wasGray) {
   }
 }
 
+/**
+ * Runs the write of a new state, and moves nothing else: what moveAround does until it is set.
+ * @param {() => void} change
+ */
+function justChange(change) {
+  change();
+}
+
+/** What runs the write of a new state, so the cards can glide around the warning line. */
+let moveAround = justChange;
+
 /** The fade-out has ended: write the newest state asked for, and fade it in. */
 function swap() {
   const next = pending;
@@ -103,7 +115,7 @@ function swap() {
     return;
   }
   const wasGray = grayed(ui("#phone").dataset.health);
-  write(next);
+  moveAround(() => write(next));
   fadeIn(wasGray);
 }
 
@@ -138,6 +150,14 @@ export function showHealth(h) {
     return;
   }
   fadeOut(h);
+}
+
+/**
+ * Sets what runs the write of a new state.
+ * @param {(change: () => void) => void} move  MUST call change once, at once
+ */
+export function onLineChange(move) {
+  moveAround = move;
 }
 
 /** For the breath check (test/page/breath-window.test.ts, UX-210). */

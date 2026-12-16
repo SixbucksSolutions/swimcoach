@@ -4,7 +4,8 @@
 // how, without racing the real-time animations it starts. It reads the page through the platform only.
 import assert from "node:assert/strict";
 import type { UiCase, UiContext } from "../types.ts";
-import { board, type Json, openWith, pause, pick, pollOnce, titleOf } from "./overview-kit.ts";
+import { at, board, type Json, openWith, pause, pick, pollOnce, titleOf } from "./overview-kit.ts";
+import { cardsOf } from "./overview-probe.ts";
 import { tapDot } from "./project-support.ts";
 
 const PHASE_MS = 300;
@@ -251,10 +252,10 @@ const motionCases: UiCase[] = [
         grow.fromHeight !== null && grow.toHeight !== null,
         "Crossing to three slots resizes the cards during the glide.",
       );
-      assert.ok(
-        Number.parseFloat(grow.toHeight ?? "0") > Number.parseFloat(grow.fromHeight ?? "0"),
-        "Half slots grow to full.",
-      );
+      // The glide ends on the slot's height, whatever that is by then (UX-235), so read it at rest.
+      await untilMotionEnds(ctx);
+      const { box } = at(await cardsOf(ctx.page), 1);
+      assert.ok(box.h > Number.parseFloat(grow.fromHeight ?? "0"), "Half slots grow to full.");
       const font = moveOf(moves, `title:${named(ctx, "delta")}`);
       assert.deepEqual([font.fromFont, font.toFont, font.delay], ["20px", "24px", PHASE_MS]);
       assert.equal(moveOf(moves, named(ctx, "echo")).delay, 2 * PHASE_MS, "Arrivals are phase 3.");

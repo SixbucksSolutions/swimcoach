@@ -3,6 +3,15 @@
    joined the first .pc rule (noDuplicateSelectors), and the two .pc.kbd / .pc.green overrides moved
    below the .pc .nm rules they override (noDescendingSpecificity; the higher specificity wins in either
    order). */
+/* Registered as a length, so the slot height can ease when the warning line comes or goes (UX-235;
+   area.js, openArea). */
+/* biome-ignore lint/suspicious/useBaseline: a browser that cannot register a property skips this rule, and the slots land at once there. */
+@property --slot {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 105.7px;
+}
+
 /* The 3/6 slot grid (concept.md 3.2; UX-141, Terry 2026-11-14, superseding the 4/8 grid for the MVP).
    The overview has 3 equal slots, or 6 half-height slots once there are 4 or more. GO TO KEYBOARD takes
    one slot; red projects leave the list. fitCards() sets --slot from the screen height before the

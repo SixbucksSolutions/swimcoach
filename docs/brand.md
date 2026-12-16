@@ -167,21 +167,26 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
   - **Direction is context, not part of this rule.** Card #0035 is giving motion a vocabulary for what
     arrives and leaves (sideways means a project did it, vertical means swimcoach did it). A state that
     changes in place, such as the Health box, fades instead.
-- **The Health box fades between states** (UX-183 to UX-186). The old state fades out over 0.3 s
-  `ease-in`, then the new one is written and fades in over 0.3 s `ease-out`; the warning line under the
-  Status line goes out with the old state and comes in with the new one; and the displays ease into or
-  out of their gray over the fade-in's 0.3 s instead of snapping. A new duration in the warning line is
+- **The Health box fades between states** (UX-183, UX-185, UX-186 and UX-235). The old state fades out
+  over 0.3 s `ease-in`, then the new one is written and fades in over 0.3 s `ease-out`;
+  the warning line under the Status line goes out with the old state and comes in with the new one; and
+  the displays ease into or out of their gray over the fade-in's 0.3 s instead of snapping. A new duration in the warning line is
   written in place and does not fade (LIVE carries no age since card #0050). The LIVE dot's breath and its
   step with GO TO KEYBOARD are untouched (concept.md section 3.1). The fade dims the whole box, fill and
   text together, for 0.3 s, so their contrast dips while the state changes; at rest, white on
   `--ok-fill` stays at full opacity as section 5 requires. Terry, 2026-11-14: section 5's full-opacity
   rule applies at rest.
-  The slots refitting as the warning line comes and goes do not move yet: that is a separate follow-up.
+- **The cards glide as the warning line comes and goes** (localswim swimcoach #0088; UX-235). The line
+  takes its room from the top of the card area, so the area's top edge and the slots ease to their new
+  places and sizes together, over the fade-in's 0.3 s, `ease-in-out`, the glide of a grid that changes
+  slot size. The line is uncovered from its top as the cards make room, so no card is ever cut off or
+  drawn over it. A glide, an arrival or an exit a poll has already started runs on through it without a
+  jump. A new duration in the line glides nothing, and turning the iPad refits at once.
 - The page appears once, finished: hidden until the font file and the first render are ready, then a
   single 0.2 s `ease-in` fade of the whole page. Polls MUST NOT fade or flash, with two exceptions: a
-  change of the Health box's state (above), and the overview's slots arriving and leaving, which move
-  rather than fade (card #0035, ledger UX-177 to UX-181 and UX-190, superseding UX-135's 0.3 s fade-in). The
-  fade-in came first, from Terry at the MVP-08 phone check, 2026-11-14: "Let's do a gentle 0.3s ease in
+  change of the Health box's state and the glide around its warning line (above), and the overview's
+  slots arriving and leaving, which move rather than fade (card #0035, ledger UX-177 to UX-181 and
+  UX-190, superseding UX-135's 0.3 s fade-in). The fade-in came first, from Terry at the MVP-08 phone check, 2026-11-14: "Let's do a gentle 0.3s ease in
   animation as it was startling when they popped on." Full rules: `docs/concept.md` section 3.4.
 - Motion SHOULD be skipped under `prefers-reduced-motion: reduce`.
 
