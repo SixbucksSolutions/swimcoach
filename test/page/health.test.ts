@@ -80,13 +80,16 @@ describe("healthOf", () => {
   });
 });
 
-describe("outcomeOf: a sign-in failure is not OFFLINE noise", () => {
+describe("outcomeOf: a sign-in failure and a retired API date are not OFFLINE noise", () => {
   it.each([
     ["opaqueredirect", 0, false, "auth"],
     ["basic", 401, false, "auth"],
     ["basic", 403, false, "auth"],
     ["basic", 200, true, "ok"],
-    ["basic", 404, false, "fail"],
+    ["basic", 404, false, "retired"],
+    ["basic", 400, false, "fail"],
+    ["basic", 405, false, "fail"],
+    ["basic", 410, false, "fail"],
     ["basic", 500, false, "fail"],
     ["basic", 502, false, "fail"],
   ] as const)("%s %i is %s", (type, status, ok, want) => {
