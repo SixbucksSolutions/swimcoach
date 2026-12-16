@@ -110,8 +110,8 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Next: release v0.10, Ready for V2
 
-**Epic #0080 is In Progress. Terry approved the plan for T01 and T02 on 2026-12-16 ("Approve, start T01"); T01 is
-merged, and T03, planned from T01's audit, waits for his approval.** The next dev lead MUST NOT start until he says
+**Epic #0080 is In Progress, and Terry approved all three turns on 2026-12-16 ("Approve, start T01", then "Yes, start
+T02", which also approved T03's plan).** T01 is merged and T02 is running. T03's dev lead MUST NOT start until he says
 so. The plan and its `agentspace-plan` block are in the epic's
 description, and each story's card says what to build and why.
 
@@ -165,8 +165,10 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 4:30pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turn T01 is
-merged; its dev lead waits for his word to be archived, and T02 for his word to start. If a line here is stale, `git log`, the board and
+**As of 2026-12-16, 4:45pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turn T01 is
+merged and its dev lead archived. T02's dev lead, `swimcoach v0.10 T02 dev lead (EC2)`, is started and holds until the
+keeper confirms its lease. Pull request #106 swaps the turn milestones; once it merges, the keeper sends `stop` for
+`v0.10-T01`. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
@@ -179,7 +181,7 @@ merged; its dev lead waits for his word to be archived, and T02 for his word to 
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
 | Messages during a turn | The keeper's reply to this session arrives only after the architect's turn ends, so a dev lead is started on HOLD inside Terry's turn and released by message once the keeper confirms the lease |
 | Session tool calls | `stop_session`, `set_session_model` and `archive_session` usually fail once with "a hook changed this call's input". Send the call again with exactly the input the error quotes |
-| The host | Size `m` lease, made 12:44pm, to 8:44pm Eastern on 2026-12-16. The v0.10-T01 lease ends at 8:16pm, or when the keeper releases it. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
+| The host | Size `m` lease, made 12:44pm, to 8:44pm Eastern on 2026-12-16. The keeper was asked at 4:41pm to release T01's lease and make T02's. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
 | The architect's model | AGENTS.md says Fable (Terry, 2026-12-14). Terry switched the session to Opus 5.5 with `/model` on 2026-12-15 and gave no reason. The model is his to set in the app |
 | The board from the host | `scripts/localswim.sh` answers while Terry is connected. Use `board get --view lanes <board>`, which returns every card with its lane; `card list` returns only its first 50. Bot moved epic #0076 out of Backlog on Terry's word, so Backlog does not block Bot, but leaving it is Terry's call |
 | The keeper | Not listed by `ListAgents` from the host; reachable by its session id, which is the `from` on its messages |
