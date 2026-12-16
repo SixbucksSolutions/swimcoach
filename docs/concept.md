@@ -183,10 +183,12 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   - **The rule:** when a poll gets a 404, the page MUST reload once, which fetches the page that knows
     the new date. It MUST NOT loop: at most one such reload in 5 minutes per tab, recorded apart from the
     sign-in reload. Past that, or with no session storage, a 404 is a failed poll: 75 s of them is
-    OFFLINE, and they MUST NOT show SIGN IN. Only a 404 does this; every other error stays a failed poll.
+    OFFLINE, and they MUST NOT show SIGN IN; a SIGN IN already showing stays until the next good poll or
+    reload, as it does through any failed poll. Only a 404 does this; every other error stays a failed poll.
   - **The cost:** the browser gives a reloaded page no sound until a tap, so the bell is dimmed after the
     reload and a new needs-you item is silent until then (UX-223, UX-224). While the 404s go on, the
-    reloaded page has no old board to gray out: it waits, empty, and then reads OFFLINE.
+    reloaded page has no old board to gray out: it waits, empty, and then reads OFFLINE. A reload opens the
+    page on the overview, so a project display being read is left, as the sign-in reload already does.
   - **It helps only later date moves.** The page that reloads is the one already open, so this version
     has to be live, and Terry's page reopened on it, before a date moves.
 - **An empty board is live data, and the health box MUST say so.** Terry, 2026-11-14, at the MVP-08
