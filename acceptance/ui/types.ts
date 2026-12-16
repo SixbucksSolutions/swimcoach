@@ -2,13 +2,14 @@
 // dispatch, exactly as docs/planning/t5-interfaces.md gives it; a change is a re-freeze, not an edit.
 // Re-frozen for localswim #0069: a case MAY name the device it runs on (`device`); a case that names
 // none runs on the phone, as every case did before.
+// Re-frozen for localswim #0089: a poll MAY be answered 404, as a retired API date is.
 // The suite MUST NOT import from src/, cli/, test/ or public/ (biome.jsonc enforces it).
 import type { Page } from "playwright";
 
 /** What the page's next state poll gets: a body (schema-checked), or a failure. */
 export type Answer =
   | { readonly body: unknown } // 200 with this JSON body; it MUST match state.schema.json
-  | { readonly fail: "abort" | 401 | 403 | "redirect" | 500 };
+  | { readonly fail: "abort" | 401 | 403 | 404 | "redirect" | 500 };
 
 /**
  * The device a case runs on (localswim #0069). Each is a fresh browser context, Playwright's clock

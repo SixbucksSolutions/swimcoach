@@ -13,6 +13,7 @@ import { layoutCases } from "./overview-layout.ts";
 import { loadCases } from "./overview-load.ts";
 import { motionCases } from "./overview-motion.ts";
 import { motionEdgeCases } from "./overview-motion-edges.ts";
+import { retiredCases } from "./overview-retired.ts";
 import { slotCases } from "./overview-slots.ts";
 import { smallCases } from "./overview-small.ts";
 import { stallCases } from "./overview-stall.ts";
@@ -27,6 +28,7 @@ import { statusMotionCases } from "./status-motion.ts";
 const overviewCases: UiCase[] = [
   ...statusCases,
   ...healthCases,
+  ...retiredCases,
   ...statusMotionCases,
   ...cardCases,
   ...stallCases,
