@@ -115,10 +115,10 @@ approved or running. Ask him which epic comes next; leaving Backlog is his call.
   pace and the stall timer count active time only; every threshold kept its value. The API date is
   2026-12-15. His words are in [concept.md](concept.md) section 8, items 1, 2, 11 and 16, and the evidence is
   in [v0.08-metrics-data.md](planning/v0.08-metrics-data.md).
-- **Pull requests:** #94 (#0085, the replay tool `tools/metrics-replay`) and #96 (#0086). Pull request #97 takes both
-  v0.08 milestones out of `scripts/milestones.json`. After it merges the keeper pulls, stops the reporter, and
-  sends `stop` for `v0.08-T02` and `v0.08`; with an empty list the reporter prints nothing, so waiting for a
-  line proves nothing.
+- **Pull requests:** #94 (#0085, the replay tool `tools/metrics-replay`) and #96 (#0086). Pull request #97 took both
+  v0.08 milestones out of `scripts/milestones.json`, and the keeper stopped the reporter and then both
+  milestones. With an empty list the reporter prints nothing, so at a release's end the keeper MUST stop it
+  before sending `stop`, not wait for a line.
 - **Two follow-ups** are in a comment on epic #0079: an open page cannot survive an API date change, and two
   agents reporting one milestone with different hours keep restarting its trend.
 
@@ -131,7 +131,7 @@ reporter has nothing to report until the next release. If a line here is stale, 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 are in Ready For Review, for Terry to complete. Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
+| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
 | Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) is closed (above). v0.09 (#0078, a page that moves with the news), v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one, and the order is only suggested. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 158 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 158 of 158 on pull request #96, 2026-12-15. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail |
