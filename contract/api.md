@@ -500,7 +500,7 @@ setting differs. And V2 implements one header, so the black-box suite runs again
 - The timed cases (every golden fixture, staleness, stalls, the health states) MUST run against a test
   deployment. For V1 that is a second Worker with its own Durable Object, created with the local
   token (the CI token cannot create Workers; `docs/planning/RESUME.md` risk 3). It sits behind Access
-  like everything else.
+  like everything else. A service that runs locally with the test clock on is a test deployment too.
 - Against production the suite can run only its clock-free cases: authentication, validation, the
   lifecycle and the response shapes. Those still create milestones Terry's phone can see for a moment,
   so they MUST use an unmistakable project name and stop it at the end. The stories' "passes against
