@@ -12,7 +12,7 @@ const PAST_OLD_BREATH_MS = 40_000;
 const LIVE_WINDOW_AND_TICK_MS = 76_300;
 const CYCLE_MS = 2000;
 const BREATH_MS = 80_000;
-/** Where in the cycle a poll is asked for: its answer then lands near the brightest point, 1000 ms. */
+/** Where in the cycle a poll is asked for: its answer then lands mid-breath, as the dot brightens. */
 const ASK_AT_MS = 700;
 /** A poll that lands this far from either end of the cycle would snap a breath set back to its start. */
 const MID_BREATH_MS = 300;

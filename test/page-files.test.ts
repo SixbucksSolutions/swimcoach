@@ -98,3 +98,15 @@ describe("the page's files", () => {
     expect(response.headers.get("Allow")).toBe("GET");
   });
 });
+
+// A page that reloads itself on a retired API date (UX-236) needs the new files, not cached ones.
+describe("the page's files after a release", () => {
+  it.each(["/", ...PAGE_FILES.map(([path]) => path)])(
+    "has the browser check %s with the server on every load",
+    async (path) => {
+      const response = await call(path);
+      expect(response.headers.get("Cache-Control")).toBe("public, max-age=0, must-revalidate");
+      expect(response.headers.get("ETag")).not.toBeNull();
+    },
+  );
+});

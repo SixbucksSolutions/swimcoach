@@ -175,6 +175,22 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
 | OFFLINE | 75 s have passed without a poll getting a 200 | Dark red box, warning text, all displays grayed |
 | SIGN IN | A poll was refused by Access (redirect, 401 or 403) after the page's one reload | OFFLINE's dark red box, warning text, all displays grayed |
 
+- **An open page reloads itself when the API date moves** (localswim #0089; UX-236). RFC 2119 keywords;
+  the capitals are load-bearing.
+  - **Why:** a release that moves the API date retires the old one, which then answers 404
+    (`contract/api.md`, Versioning). A page already open asks for the old date, so until #0089 it showed
+    OFFLINE until Terry closed and reopened it.
+  - **The rule:** when a poll gets a 404, the page MUST reload once, which fetches the page that knows
+    the new date. It MUST NOT loop: at most one such reload in 5 minutes per tab, recorded apart from the
+    sign-in reload. Past that, or with no session storage, a 404 is a failed poll: 75 s of them is
+    OFFLINE, and they MUST NOT show SIGN IN; a SIGN IN already showing stays until the next good poll or
+    reload, as it does through any failed poll. Only a 404 does this; every other error stays a failed poll.
+  - **The cost:** the browser gives a reloaded page no sound until a tap, so the bell is dimmed after the
+    reload and a new needs-you item is silent until then (UX-223, UX-224). While the 404s go on, the
+    reloaded page has no old board to gray out: it waits, empty, and then reads OFFLINE. A reload opens the
+    page on the overview, so a project display being read is left, as the sign-in reload already does.
+  - **It helps only later date moves.** The page that reloads is the one already open, so this version
+    has to be live, and Terry's page reopened on it, before a date moves.
 - **An empty board is live data, and the health box MUST say so.** Terry, 2026-11-14, at the MVP-08
   phone check: "stay live with a breather if we have had a 200 response within 30 seconds. I want to
   know the empty list IS the live data." The neutral IDLE and NO DATA states are retired: an empty or

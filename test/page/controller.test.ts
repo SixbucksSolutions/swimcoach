@@ -181,3 +181,119 @@ describe("the controller on a sign-in failure", () => {
     expect([$("#health b").textContent, $("#warn").textContent]).toEqual(["LIVE", ""]);
   });
 });
+
+const AUTH_KEY = "swimcoach.authReloadAt";
+const RETIRED_KEY = "swimcoach.retiredReloadAt";
+
+/** Runs page time on to `ms` a second at a time, and returns every word the box showed. */
+async function wordsUntil(ms: number): Promise<Set<string | null>> {
+  const words = new Set<string | null>();
+  while (Date.now() < T0 + ms) {
+    // biome-ignore lint/performance/noAwaitInLoops: each second follows the one before it
+    await vi.advanceTimersByTimeAsync(SEC);
+    words.add($("#health b").textContent);
+  }
+  return words;
+}
+
+/** A storage call that fails, as a full or blocked storage does. */
+function full(): never {
+  throw new DOMException("No storage.", "QuotaExceededError");
+}
+
+describe("the controller on a retired API date (UX-236)", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("reloads once on a 404, and records it apart from the sign-in reload", async () => {
+    sessionStorage.setItem(AUTH_KEY, String(T0 - 60 * SEC)); // the sign-in reload is spent
+    await loadPage(fresh(afternoon), 404);
+    expect(stubs.reload).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(POLL_MS);
+    expect(stubs.reload).toHaveBeenCalledTimes(1);
+    const records = [RETIRED_KEY, AUTH_KEY].map((key) => Number(sessionStorage.getItem(key)));
+    expect(records).toEqual([T0 + POLL_MS, T0 - 60 * SEC]);
+  });
+
+  it("reloads from SIGN IN too: a 404 means Access let the poll through", async () => {
+    sessionStorage.setItem(AUTH_KEY, String(T0));
+    await loadPage(401, 404);
+    expect($("#health b").textContent).toBe("SIGN IN");
+    await vi.advanceTimersByTimeAsync(POLL_MS);
+    expect(stubs.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the sign-in failure its own reload", async () => {
+    sessionStorage.setItem(RETIRED_KEY, String(T0 - 60 * SEC));
+    await loadPage(401);
+    expect(stubs.reload).toHaveBeenCalledTimes(1);
+    expect(Number(sessionStorage.getItem(AUTH_KEY))).toBe(T0);
+  });
+
+  // The stand-in reload leaves the document running, as a real one does until the page unloads.
+  it("does not reload again on a poll that lands before the page unloads", async () => {
+    await loadPage(fresh(afternoon), 404);
+    await vi.advanceTimersByTimeAsync(POLL_MS);
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(POLL_MS);
+    expect(vi.mocked(fetch).mock.calls.length).toBeGreaterThanOrEqual(4);
+    expect(stubs.reload).toHaveBeenCalledTimes(1);
+    expect(health()).toEqual(["live", "LIVE", "live"]);
+  });
+});
+
+describe("the controller when a 404 cannot reload the page (UX-236)", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("turns OFFLINE after 75 s of 404s once the reload is spent, never SIGN IN", async () => {
+    sessionStorage.setItem(RETIRED_KEY, String(T0));
+    await loadPage(fresh(afternoon), 404);
+    expect(await wordsUntil(LIVE_UNTIL_MS)).toEqual(new Set(["LIVE"]));
+    expect(await wordsUntil(5 * 60 * SEC - SEC)).toEqual(new Set(["LIVE", "OFFLINE"]));
+    expect(health()).toEqual(["off", "OFFLINE", "off"]);
+    expect(stubs.reload).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(SEC + POLL_MS); // five minutes on, one more
+    expect(stubs.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["cannot be read", { getItem: full, setItem: vi.fn() }],
+    ["cannot be written", { getItem: (): null => null, setItem: full }],
+  ])(
+    "never reloads on a 404 when session storage %s: it is a failed poll",
+    async (_label, storage) => {
+      vi.stubGlobal("sessionStorage", storage);
+      await loadPage(fresh(afternoon), 404);
+      expect(await wordsUntil(LIVE_UNTIL_MS)).toEqual(new Set(["LIVE"]));
+      await vi.advanceTimersByTimeAsync(5 * SEC);
+      expect(health()).toEqual(["off", "OFFLINE", "off"]);
+      expect([stubs.reload, stubs.reported].map((f) => f.mock.calls.length)).toEqual([0, 0]);
+    },
+  );
+
+  it("reloads once, not in a loop, after the clock moved back past the record", async () => {
+    sessionStorage.setItem(RETIRED_KEY, String(T0 + 60 * 60 * SEC));
+    await loadPage(404);
+    expect(stubs.reload).toHaveBeenCalledTimes(1);
+    expect(Number(sessionStorage.getItem(RETIRED_KEY))).toBe(T0);
+    await vi.advanceTimersByTimeAsync(4 * POLL_MS);
+    expect(stubs.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a showing SIGN IN as it is once the reload is spent", async () => {
+    sessionStorage.setItem(AUTH_KEY, String(T0));
+    sessionStorage.setItem(RETIRED_KEY, String(T0));
+    await loadPage(401, 404);
+    await vi.advanceTimersByTimeAsync(4 * POLL_MS);
+    expect(health()).toEqual(["off", "SIGN IN", "off"]);
+    expect(stubs.reload).not.toHaveBeenCalled();
+  });
+
+  it.each([400, 405, 410, 500, 502, 503])("does not reload on %i", async (status) => {
+    await loadPage(fresh(afternoon), status);
+    await vi.advanceTimersByTimeAsync(2 * POLL_MS);
+    expect(stubs.reload).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(RETIRED_KEY)).toBeNull();
+  });
+});
