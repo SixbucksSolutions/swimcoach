@@ -910,7 +910,19 @@ the zero-reuse rule below binds V2, not V1.
   the real phone, with real agents, shipping fast and changing until it "feels right". Vendor and
   language lock-in do not matter for it. The precedent, in Terry's words: `TerryOtt/localswim` "was
   finding out what I wanted/requirements", and `localswim/localswim` "is the 0% reuse rewrite".
-- **V2 rebuilds exactly what the MVP does, from greenfield, with no code inherited.** Terry: "build
+- **V2 rebuilds everything V1 does, as a cleanroom build, with no code inherited** (Terry, 2026-12-16,
+  localswim #0080). Asked whether V2 rebuilds the MVP's behavior or V1's: "V1's", then "Yeah do a cleanroom
+  greenfield build of everything V1 did. We get a chance to reduce tech debt because the V1 deployment is our
+  requirements", and "We were run and gun for V1 as we should be, but now that I know I love it, let's 'build
+  it right'". This replaces "the MVP" with "V1" in the next bullet and wherever this section says what V2
+  rebuilds. Push updates, already decided for V2 (section 8, item 14), come on top. RFC 2119 keywords:
+  - The sessions that build V2 MUST work from the contract, the UX ledger, the acceptance suites, this document,
+    the brand guide and the running V1. They MUST NOT read V1's source (`src/`, `public/`, `cli/`, `test/`).
+    The architect's reading of "cleanroom".
+  - So anything V1 does that is written down nowhere but in its code would be lost. Each such behavior MUST be
+    written down, with a check, before V2 is built (release v0.10).
+- **As first decided, for the MVP: V2 rebuilds exactly what the MVP does, from greenfield, with no code
+  inherited.** Terry: "build
   _exactly what the MVP does right now_ from greenfield ... burn the tech debt to the ground", with
   "the _rare perfect requirements_: 'I want EXACTLY THE MVP FUNCTIONALITY no more no less.'" V2 MAY
   choose a different language, host and design.

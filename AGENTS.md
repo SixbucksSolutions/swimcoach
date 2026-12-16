@@ -29,8 +29,9 @@ phone. There is no swimcoach agent and no monitoring agent. The full concept
   or remove; V1's work comes from that, not from a planned feature list.
 - **The sequence is MVP, then V1, then V2** (Terry, 2026-11-14): "V1 is semi-stable and V2 will be
   rewrite", and "V1 will extend MVP code". So V1 works on this codebase. V2 is the greenfield,
-  zero-reuse rewrite of `docs/concept.md` section 14. Whether V2 reproduces the MVP's behavior or V1's
-  is Terry's call and not yet recorded.
+  zero-reuse rewrite of `docs/concept.md` section 14. **V2 reproduces V1's behavior, not the MVP's, as a
+  cleanroom build** (Terry, 2026-12-16, localswim #0080: "V1's"; "do a cleanroom greenfield build of
+  everything V1 did"; "the V1 deployment is our requirements").
 - **V1's requirements** are the UX ledger rows marked `Yes` at MVP acceptance
   (`contract/ux-ledger.md`, V1 column): all 136 live rows. The contract, schemas, ledger and the two black-box suites in
   `acceptance/` are the behavior; they move together, never by drift.

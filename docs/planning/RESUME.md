@@ -262,8 +262,8 @@ that replays them skips them as one `Warning:` line.
 - **A knowledge-transfer document** for that agent was written outside the repo, at
   `C:\temp\swimcoach-v1-handoff.md`, at Terry's request, and reviewed by an Opus 5.5 reviewer. The repo
   outranks it wherever they differ.
-- **Open for Terry before V1 builds:** whether V2 reproduces the MVP's behavior or V1's (the
-  contract and qualification record say "the MVP's" today); whether the MVP's scope rule ("kick the
+- **Open for Terry before V1 builds:** whether V2 reproduces the MVP's behavior or V1's (decided
+  2026-12-16: V1's, concept.md section 14; the contract and qualification record still say "the MVP's"); whether the MVP's scope rule ("kick the
   tires", punt aggressively) also binds V1; whether V1 keeps the MVP's branch and review process;
   `estimate_hours` (D2, `contract/README.md` "Open for Terry" item 1); and acceptance itself.
 - **First real agent, observed 2026-11-14:** localswim V2 UI (`codex` / `localswim V2` / `New UI`)
