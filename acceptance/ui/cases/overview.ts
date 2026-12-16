@@ -21,6 +21,9 @@ import { statusCases } from "./overview-status.ts";
 import { tabletCases } from "./overview-tablet.ts";
 import { tabletFitCases } from "./overview-tablet-fit.ts";
 import { warnCases } from "./overview-warn.ts";
+import { warnGlideCases } from "./overview-warn-glide.ts";
+import { warnScrollCases } from "./overview-warn-scroll.ts";
+import { warnStillCases } from "./overview-warn-still.ts";
 import { statusMotionCases } from "./status-motion.ts";
 
 const overviewCases: UiCase[] = [
@@ -36,6 +39,9 @@ const overviewCases: UiCase[] = [
   ...layoutCases,
   ...slotCases,
   ...warnCases,
+  ...warnGlideCases,
+  ...warnScrollCases,
+  ...warnStillCases,
   ...breathCases,
   ...loadCases,
   ...alertCases,

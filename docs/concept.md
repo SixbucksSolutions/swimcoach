@@ -223,10 +223,14 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   not show; a 5 s poll lands at the brightest point and would snap the dot dim every time. So the
   restart keeps the breath's place in its cycle, for the dot and GO TO KEYBOARD together.
 - **A change of health box state fades** (Terry, 2026-11-14, localswim swimcoach #0036: "going from
-  LIVE to STALE? do a fade out/in to draw my eye gently"; UX-183 to UX-186). The old state and its
-  warning line fade out over 0.3 s, then the new ones fade in over 0.3 s while the displays ease into or
+  LIVE to STALE? do a fade out/in to draw my eye gently"; UX-183, UX-185, UX-186 and
+  UX-235). The old state and its warning line fade out over 0.3 s, then the new ones fade in over 0.3 s while the displays ease into or
   out of their gray. A steady poll, the first render and reduced motion move nothing. The rule and its
   reason are in `docs/brand.md` section 6.
+- **The overview's cards glide to make room for the warning line**, and back when it goes, over the same
+  0.3 s in which the new state fades in (localswim swimcoach #0088; UX-235). Until then they jumped. They
+  land at once on the first render, under reduced motion, while the page is hidden, and while a project
+  display is on screen.
 - The page polls `GET /api/2026-12-15/state` every 5 seconds.
 - **Alerts button:** when on, a new needs-you item plays a two-tone chime and calls `navigator.vibrate`.
   The page also jumps to the all-projects display. iOS Safari has no vibration API, so on the iPhone

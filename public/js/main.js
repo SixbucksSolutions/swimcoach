@@ -3,6 +3,7 @@
 // (mocks/index.html, 430-441, 465-469, 471-588). This module only wires the parts together:
 //   poll.js     polling, the health box's state and sign-in failures
 //   health.js   the health box, the warning line and the displays' gray, faded on a change of state
+//   area.js     the overview's card area: its fit, and the glide around the warning line
 //   nav.js      the displays, drawn through morph(), the dots, taps, swipes and the title
 //   alerts.js   the bell and the chime
 //   dom.js      shared DOM helpers and the breathing sync
@@ -14,7 +15,17 @@ import { alertOnNewAsk, onBell, onGesture, paintBell } from "./alerts.js";
 import { markTablet } from "./device.js";
 import { ui } from "./dom.js";
 import { ALL } from "./format.js";
-import { fitOverview, go, onKey, onTap, render, syncDots } from "./nav.js";
+import { onLineChange } from "./health.js";
+import {
+  fitOverview,
+  go,
+  onAreaResized,
+  onKey,
+  onTap,
+  refitAround,
+  render,
+  syncDots,
+} from "./nav.js";
 import { fontsLoaded } from "./overview.js";
 import { signedOut, startPolling } from "./poll.js";
 import { keepAwake } from "./wakelock.js";
@@ -130,16 +141,12 @@ function listen() {
     go(ui("#pages").dataset.cur ?? ALL, "auto");
   });
   // The warning line takes room from the Card display area when it appears (STALE, OFFLINE,
-  // SIGN IN) and gives it back when it goes, often with no new view to draw. Refit whenever the
-  // area's height changes, so six half slots always fit (UX-142, UX-144; MVP-12 visual review).
+  // SIGN IN) and gives it back when it goes, often with no new view to draw; the cards glide with it
+  // (UX-235). Anything else that changes the area's height (a turned iPad, a duration that wraps the
+  // line) refits at once, so six half slots always fit (UX-142, UX-144; MVP-12 visual review).
   // fitCards writes only what changed, so a refit at an unchanged size touches nothing (UX-110).
-  let fittedHeight = pages.clientHeight;
-  new ResizeObserver(() => {
-    if (pages.clientHeight !== fittedHeight) {
-      fittedHeight = pages.clientHeight;
-      fitOverview();
-    }
-  }).observe(pages);
+  onLineChange(refitAround);
+  new ResizeObserver(onAreaResized).observe(pages);
 }
 
 // Reveal once (concept.md 3.4): after the first poll settles and the font is ready, capped at 3 s
