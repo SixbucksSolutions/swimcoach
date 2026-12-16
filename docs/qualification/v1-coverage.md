@@ -27,27 +27,32 @@ asserts is known to V2, but no document states it as a requirement.
 | --- | --- | --- | --- |
 | 1 | [A1](#a1) The UI suite finds everything by V1's own ids, class names, tag names and animation calls, and no document lists them. A correct V2 fails the suite | Everyone | MUST be written down, or the suite changed |
 | 2 | [B1](#b1) The CLI has no black-box check at all: every CLI row of coverage.md rests on V1's own tests or on nothing | Reporting agents | MUST be checked |
-| 3 | [C1](#c1) `docs/concept.md` section 3 still states superseded rules as current: the card-state table, the 10-second poll, slot and type sizes | Terry | MUST be corrected before a builder reads it |
-| 4 | [A2](#a2) What counts as a new ask, and that asks already open when the page loads are silent | Terry | MUST be written and checked |
-| 5 | [A3](#a3) Chance on time never reads below 1% or above 99% | Terry | MUST be written and checked |
-| 6 | [A4](#a4) The RTR chart's scale, its cap at 3 and its end label | Terry | MUST be written and checked |
-| 7 | [A5](#a5) One swipe moves one display however hard, and taps scroll smoothly | Terry | MUST be written; checked on the device |
-| 8 | [A6](#a6) The page's words that no document states: both warning lines, the tile words, both flags | Terry | MUST be written; mostly checked already |
-| 9 | [A7](#a7) The project display's sizes, spacing and weights | Terry | MUST be written; a render comparison is the cheap check |
-| 10 | [A8](#a8) Colors of the warning line and the two flags, which brand.md leaves "beside their rules" in code | Terry | MUST be written and checked |
-| 11 | [A9](#a9) The chime's pitches and timing | Terry | MUST be written; pitches checked |
-| 12 | [B2](#b2) `over_budget`, `stalled` and the `up` bin are never produced through the server | Terry, agents | MUST be checked |
-| 13 | [B3](#b3) The wake lock: on, 30 minutes on the phone, no limit on the iPad | Terry | MUST be checked |
-| 14 | [A10](#a10) How far the LIVE dot and GO TO KEYBOARD breathe | Terry | MUST be written; SHOULD be checked |
-| 15 | [A11](#a11) One malformed milestone fails the whole poll, so the board goes OFFLINE | Terry | MUST be written and checked |
-| 16 | [B4](#b4) Page timing: the 8 s time-out, no overlapping polls, the poll on return to view | Terry | MUST be checked |
-| 17 | [C2](#c2) The contract disagrees with itself on red, on `sample: none` and on stored events | Agents | MUST be corrected |
-| 18 | [A12](#a12) The CLI's output words, and what it accepts as a `url` | Agents | SHOULD be written |
-| 19 | [A13](#a13) The rest of the overview's look: radii, padding, weights, dots, empty state | Terry | SHOULD be written |
-| 20 | [A14](#a14) The Worker's checks on the Access token beyond signature, `aud` and `exp` | Security | MUST be written; checked by V2's own tests |
-| 21 | [A15](#a15) The tab title's "(N)" and the arrow keys | Terry, on the laptop | SHOULD be written and checked |
-| 22 | [A16](#a16) The page's other files, the manifest, and their caching | Terry, rarely | SHOULD be written |
-| 23 | [C3](#c3) Smaller contradictions in brand.md, the ledger and the fixtures README | Builders | SHOULD be corrected |
+| 3 | [B7](#b7) Nothing proves that a real report reaches the real page | Everyone | MUST be checked |
+| 4 | [C1](#c1) `docs/concept.md` section 3 still states superseded rules as current: the card-state table, the 10-second poll, slot and type sizes | Terry | MUST be corrected before a builder reads it |
+| 5 | [A2](#a2) What counts as a new ask, and that asks already open when the page loads are silent | Terry | MUST be written and checked |
+| 6 | [A3](#a3) Chance on time never reads below 1% or above 99% | Terry | MUST be written and checked |
+| 7 | [A4](#a4) The RTR chart's scale, its cap at 3 and its end label | Terry | MUST be written and checked |
+| 8 | [A5](#a5) One swipe moves one display however hard, and taps scroll smoothly | Terry | MUST be written; checked on the device |
+| 9 | [A6](#a6) The page's words that no document states: both warning lines, the tile words, both flags | Terry | MUST be written; mostly checked already |
+| 10 | [A7](#a7) The project display's sizes, spacing and weights | Terry | MUST be written; a render comparison is the cheap check |
+| 11 | [A8](#a8) Colors of the warning line and the two flags, which brand.md leaves "beside their rules" in code | Terry | MUST be written and checked |
+| 12 | [A9](#a9) The chime's pitches and timing | Terry | MUST be written; pitches checked |
+| 13 | [B2](#b2) `over_budget`, `stalled` and the `up` bin are never produced through the server | Terry, agents | MUST be checked |
+| 14 | [B3](#b3) The wake lock: on, 30 minutes on the phone, no limit on the iPad | Terry | MUST be checked |
+| 15 | [A10](#a10) How far the LIVE dot and GO TO KEYBOARD breathe | Terry | MUST be written; SHOULD be checked |
+| 16 | [A11](#a11) One malformed milestone fails the whole poll, so the board goes OFFLINE | Terry | MUST be written and checked |
+| 17 | [B4](#b4) Page timing: the 8 s time-out, no overlapping polls, the poll on return to view | Terry | MUST be checked |
+| 18 | [C2](#c2) The contract disagrees with itself on red, on `sample: none` and on stored events | Agents | MUST be corrected |
+| 19 | [A12](#a12) The CLI's output words, and what it accepts as a `url` | Agents | SHOULD be written |
+| 20 | [A13](#a13) The rest of the overview's look: radii, padding, weights, dots, empty state | Terry | SHOULD be written |
+| 21 | [A14](#a14) The Worker's checks on the Access token beyond signature, `aud` and `exp` | Security | MUST be written; checked by V2's own tests |
+| 22 | [A15](#a15) The tab title's "(N)" and the arrow keys | Terry, on the laptop | SHOULD be written and checked |
+| 23 | [A16](#a16) The page's other files, the manifest, and their caching | Terry, rarely | SHOULD be written |
+| 24 | [C3](#c3) Smaller contradictions in brand.md, the ledger and the fixtures README | Builders | SHOULD be corrected |
+
+**Turn T02 already takes three of these** (`docs/handoff-architect.md`): #0092 is B1, #0093 is B7, and #0094 is B2 except its 15% gate.
+B1, B2 and B7 are also the gaps of 2026-11-14 that section 4 of [`README.md`](README.md) says V2 MUST close and that are still
+open; its gap V, six half slots under the warning line, is closed (overview-warn.ts).
 
 Section 5 needs decisions too: a V2 built "as V1 does" would copy defects [D1](#d1) to [D5](#d5) unless the spec says
 otherwise.
@@ -270,8 +275,10 @@ first; V2 needs tests of its own.
 ### A16
 **The page's files** (`src/index.ts:34-56`, `public/manifest.webmanifest`). V1 also serves `/manifest.webmanifest`, `/css/*.css`, `/js/*.js` and
 `/icons/*.png`, all behind Access; `contract/api.md` section 3 says any other path is 404. The manifest asks for portrait and standalone, with
-`#0b0f14` as theme and background. The caching headers are the platform's defaults, and no document says what they must be. Searched
-`manifest`, `orientation`, `theme.color`, `max-age|etag`: only the manifest's `short_name`. V2 may name its files as it
+`#0b0f14` as theme and background, and declares no maskable icon, because the mark reaches past a maskable icon's safe circle. The page's
+files carry `Cache-Control: public, max-age=0, must-revalidate` and an `ETag`, the platform's defaults, which no document states
+(`test/page-files.test.ts` holds them). Searched
+`manifest`, `orientation`, `theme.color`, `max-age|etag`, `maskable`: only the manifest's `short_name`. V2 may name its files as it
 likes; what matters is that an open page never mixes files of two releases.
 
 ## 3. Written but not checked (B)
@@ -322,11 +329,20 @@ iPad, taken again on a touch and on return to view, and silent when refused. If 
 - UX-236: a tab without session storage, which MUST NOT reload in a loop.
 - UX-188: the jump under reduced motion. UX-186 and UX-235: no motion while the page is hidden.
 - UX-222: alerts come back on at the next load after being turned off.
+- The call on a red display. `contract/api.md` 6.6 says its hero shows the first rule that matches after the ask. Two cases assert it: "Running late"
+  (project-hero.ts, "A red project's display shows the Go to keyboard flag with the ask, under the hero") and, for a small block, "Under budget"
+  (project-small.ts, "A small block is red only for an ask, and gray when its agent is silent even over budget"). A V2 that forgot silent or stalled there would pass.
 
 ### B6
 **Smaller server gaps.** `GET /` is never asserted for status or type, nor 405 on it. `500 internal` and 14-day retention cannot be provoked from
 outside. `errorResponse.message` starting with a capital is stated in the schema's words and checked by nothing. Thinning is proved just past
 80 samples (API-141), not for a long milestone.
+
+### B7
+**A real report on the real page.** The API suite proves the server's state, and the UI suite proves the page against bodies it answers itself
+(`acceptance/ui/harness.ts`). Nothing sends a report, loads the page from the same deployment and reads the card. A V2 whose page asked for the wrong path, or read a field its server
+names otherwise, could pass both suites. This is gap 5 of the record of 2026-11-14, still open. The local service of #0090 makes the check possible. It MUST
+cover a report that adds a card, one that turns it red, and a stop that takes it off the board.
 
 ## 4. Written wrong, or documents that disagree (C)
 
@@ -354,6 +370,7 @@ outside. `errorResponse.message` starting with a capital is stated in the schema
 - `contract/api.md` line 319 says any ask "makes the card red". Section 6.6 puts done first, and API-150 proves that done wins.
 - `contract/schemas/report.schema.json` line 106 gives two reasons for `sample: "none"`: total 0 and active hours 0. There is a third, every card waiting
   on Terry (api.md 4.4 step 5, API-127).
+- `contract/schemas/state.schema.json` allows 160 points in `spark`; api.md 6.9 says it never exceeds 159, which is what V1 does.
 - `contract/api.md` sections 5 and 10 speak of stored events. V1 stores none (`src/board/store.ts:5`), and nothing in the API shows any.
 
 ### C3
@@ -621,7 +638,7 @@ Every section of `contract/cli.md` (1 to 8): no black-box check. See [B1](#b1) a
   | Count | Number |
   | --- | --- |
   | Findings written nowhere (A) | 16 |
-  | Findings written but not checked (B) | 6 |
+  | Findings written but not checked (B) | 7 |
   | Groups of wrong or conflicting text (C) | 3 |
   | Defects (D) | 5 |
   | Ledger rows, all and live | 236 and 160 |
@@ -633,6 +650,9 @@ Every section of `contract/cli.md` (1 to 8): no black-box check. See [B1](#b1) a
   | API cases, all and needing the test clock | 79 and 38 |
 
 - **Measured:** one load of V1's page, for A3 and D1 to D4. Everything else comes from reading. No suite was run.
-- **`test/` was read by title, not in full.** V2 does not inherit it, and a behavior found only there would be missing here.
-- **The schemas** were read for their descriptions; their constraints were not compared one by one with `src/ingest/validate.ts`.
+- **`test/` was read for its assertions**, in every test file, with the set-up lines, helpers and stand-ins filtered out or skimmed. It added the caching headers and the
+  missing maskable icon ([A16](#a16)) and the red display's call ([B5](#b5)), and contradicted nothing here.
+- **The two schemas** were read in full. That `src/ingest/validate.ts` agrees with them on every input rests on V1's own test against Python's
+  jsonschema, not on this audit.
+- **Not read in full:** the API suite's selftest, and `docs/qualification/webkit-host-failures.md`, which is about test timing.
 - **Not looked at:** the pixels of the running V1 on Terry's devices, the live deployment's response headers, and Windows shells.
