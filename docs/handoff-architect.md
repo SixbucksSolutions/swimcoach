@@ -110,8 +110,9 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Next: release v0.10, Ready for V2
 
-**Epic #0080 is In Progress and planned, and waits for Terry's approval (2026-12-16).** A dev lead MUST NOT start
-until he approves the plan and says to start one. The plan and its `agentspace-plan` block are in the epic's
+**Epic #0080 is In Progress. Terry approved the plan for T01 and T02 on 2026-12-16 ("Approve, start T01"); T01 is
+merged, and T03, planned from T01's audit, waits for his approval.** The next dev lead MUST NOT start until he says
+so. The plan and its `agentspace-plan` block are in the epic's
 description, and each story's card says what to build and why.
 
 **His decision, 2026-12-16:** V2 rebuilds V1's behavior, as a cleanroom build, and "the V1 deployment is our
@@ -121,18 +122,18 @@ requirements" (concept.md section 14). So v0.10 writes V1 down and proves it fro
 | --- | --- | --- |
 | T01 | 3 hours | #0090, the real service runs locally and CI runs the API suite on it; #0091, what V1 does that only its code knows |
 | T02 | 3 hours | #0092, a black-box suite for the command; #0093, a report sent by the command shows on the page; #0094, over budget, stalled and the up trend come from the server |
-| T03 | From #0091's list | Writing down and checking what #0091 finds |
+| T03 | 4 hours | From the audit, [v1-coverage.md](qualification/v1-coverage.md): #0095, the page's unwritten rules; #0096, V1's look, feel and words, with reference renders; #0097, the names the browser suite looks for; #0098, the written spec stops contradicting V1; #0099, V1's own defects, fixed |
 
-**#0090 is proven to work (2026-12-16):** the Worker's dry-run bundle under Miniflare, behind a proxy that stands
-in for Access, passed the API suite 79 of 79 in full and 41 of 41 clock-free, with no credential, and the CLI's
-report showed on the page in WebKit. Its card says how.
+**T01 is done (2026-12-16, 4:25pm Eastern):** #0090 (pull request #104) runs the real Worker locally with
+`npm run acceptance:api`, and CI runs the API suite on it; #0091 (pull request #105) is the audit.
 
-### Starting it, once he says so
+### Between turns
 
-1. Add `v0.10` (start 2026-12-16T20:40:21Z, when #0080 entered In Progress; cap 8; tickets 90 to 94) and
-   `v0.10-T01` (cap 3; tickets 90 and 91) to `scripts/milestones.json` by pull request, then ask the keeper to
-   pull and arm the reporter.
-2. Ask the keeper for the turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
+1. On Terry's yes, archive the finished turn's dev lead.
+2. Swap its milestone for the next turn's in `scripts/milestones.json` by pull request, and tell the keeper to pull and
+   send `stop` for the finished turn. `v0.10` stays until the epic leaves In Progress; its tickets are 90 to 99 once
+   T03 is approved.
+3. Ask the keeper for the next turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
    below.
 
 ### Just shipped: release v0.09
@@ -164,21 +165,21 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 3:45pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10 is planned and
-waits for his approval. No dev lead or turn lease is held. If a line here is stale, `git log`, the board and
+**As of 2026-12-16, 4:30pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turn T01 is
+merged; its dev lead waits for his word to be archived, and T02 for his word to start. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 are in Ready For Review. Epic #0080 (v0.10) is In Progress, with its stories #0090 to #0094 in Ready For Work. One proposed release epic is in Backlog, #0079. Terry has completed every other card |
+| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 are in Ready For Review. Epic #0080 (v0.10) is In Progress, with #0090 and #0091 in Ready For Review and #0092 to #0099 in Ready For Work. One proposed release epic is in Backlog, #0079. Terry has completed every other card |
 | Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is live and in Ready For Review (above). v0.10 (#0080, ready for V2) is planned (above). v0.11 (#0079, reporting and deploy hygiene) is a proposal until Terry pulls it. The two swapped numbers on 2026-12-16 (Terry: "If those are backwards, renumber the versions"), because v0.11 holds nothing up and needs no dev lead. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 177 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 177 of 177 on pull request #101, 2026-12-16. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
 | Messages during a turn | The keeper's reply to this session arrives only after the architect's turn ends, so a dev lead is started on HOLD inside Terry's turn and released by message once the keeper confirms the lease |
 | Session tool calls | `stop_session`, `set_session_model` and `archive_session` usually fail once with "a hook changed this call's input". Send the call again with exactly the input the error quotes |
-| The host | Size `m` lease, made 12:44pm, to 8:44pm Eastern on 2026-12-16. No turn lease is held. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
+| The host | Size `m` lease, made 12:44pm, to 8:44pm Eastern on 2026-12-16. The v0.10-T01 lease ends at 8:16pm, or when the keeper releases it. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
 | The architect's model | AGENTS.md says Fable (Terry, 2026-12-14). Terry switched the session to Opus 5.5 with `/model` on 2026-12-15 and gave no reason. The model is his to set in the app |
 | The board from the host | `scripts/localswim.sh` answers while Terry is connected. Use `board get --view lanes <board>`, which returns every card with its lane; `card list` returns only its first 50. Bot moved epic #0076 out of Backlog on Terry's word, so Backlog does not block Bot, but leaving it is Terry's call |
 | The keeper | Not listed by `ListAgents` from the host; reachable by its session id, which is the `from` on its messages |
