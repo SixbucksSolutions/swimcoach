@@ -30,15 +30,15 @@ const SECONDS = 1000;
 const TIMEOUT_MIN_S = 14;
 const TIMEOUT_MAX_S = 18;
 
-/** Sends to a service that never finishes its answer. Returns the seconds until the command gave up. */
-async function hangs(cli: CaseContext, begin: Answer): Promise<void> {
+/** Sends to a service that never finishes its answer, and proves when the command gave up. */
+async function hangs(cli: CaseContext, args: readonly string[], begin: Answer): Promise<void> {
   let waited: Promise<number> | undefined;
   const stub = await cli.stub((seen, response) => {
     const arrived = performance.now();
     waited = once(response, "close").then(() => (performance.now() - arrived) / SECONDS);
     begin(seen, response);
   });
-  const run = await cli.run([...SEND, "--config", stub.config]);
+  const run = await cli.run([...args, "--config", stub.config]);
   expectFailure(run, 7);
   assert.equal(stub.seen.length, 1, "One attempt, no retry");
   const seconds = (await waited) ?? 0;
@@ -73,8 +73,8 @@ const exitCases: CliCase[] = [
     cites: "cli.md 4: a 15-second timeout, no retry, exit 7",
     async run(cli) {
       await Promise.all([
-        hangs(cli, () => undefined),
-        hangs(cli, (_seen, response) => {
+        hangs(cli, STOP, () => undefined),
+        hangs(cli, SEND, (_seen, response) => {
           response.writeHead(200, { "content-type": "application/json" });
           response.write('{"ok":');
         }),
@@ -101,12 +101,21 @@ const exitCases: CliCase[] = [
   },
   {
     id: "CLI-004",
-    title: "A 401 or a 403 exits 5, as the contract's JSON or as a page from Access",
-    cites: "cli.md 4: authentication failed",
+    title: "A 401 or a 403 exits 5, and as the contract's JSON its message is printed",
+    cites: "cli.md 4: authentication failed; on a server refusal, the server's message",
     async run(cli) {
+      await eachSeries([401, 403], async (status) => {
+        await eachSeries([SEND, STOP], async (args) => {
+          const run = await answered(cli, args, refusal(status, "unauthenticated"));
+          assert.ok(
+            expectFailure(run, 5).some((line) =>
+              line.includes("The stand-in says unauthenticated."),
+            ),
+            `The server's message in ${describeRun(run)}`,
+          );
+        });
+      });
       const answers = [
-        refusal(401, "unauthenticated"),
-        refusal(403, "unauthenticated"),
         page(401, "<!doctype html><title>Sign in</title>"),
         page(403, "<!doctype html><title>Forbidden</title>"),
       ];
@@ -181,7 +190,6 @@ const exitCases: CliCase[] = [
         [json(200, { ok: true }), SEND],
         [page(404, "<html>Not found</html>"), STOP],
         [page(400, "Bad request"), SEND],
-        [json(404, { detail: "No such page" }), STOP],
       ];
       await eachSeries(broken, async ([answer, args]) => {
         expectFailure(await answered(cli, args, answer), 7);

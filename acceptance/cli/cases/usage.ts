@@ -231,7 +231,7 @@ const usageCases: CliCase[] = [
   {
     id: "CLI-032",
     title: "A --file report that is not a whole, valid report is refused",
-    cites: "cli.md 2: validated against report.schema.json before sending",
+    cites: "cli.md 2: a UTF-8 JSON file, validated against report.schema.json before sending",
     async run(cli) {
       const stub = await cli.stub();
       const { lanes } = REPORT;
@@ -239,6 +239,13 @@ const usageCases: CliCase[] = [
       const { cap_hours: _cap, ...noCap } = REPORT;
       const bodies = [
         "",
+        // A byte that UTF-8 never holds. Read loosely, it would arrive as a replacement character.
+        Buffer.from(
+          JSON.stringify({ ...REPORT, project: `FGA${String.fromCharCode(0xff)}` }),
+          "latin1",
+        ),
+        JSON.stringify({ ...REPORT, cap_hours: 240 }),
+        JSON.stringify({ ...REPORT, milestone: "T06 " }),
         "not JSON",
         JSON.stringify(REPORT).slice(0, -1),
         JSON.stringify([REPORT]),

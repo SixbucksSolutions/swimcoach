@@ -1,8 +1,7 @@
 // What the command reads: a report from --file, and the config file (contract/cli.md sections 1, 2 and 5).
 //
-// The runs that use the default config path only ever stop a made-up milestone. They are the only ones
-// in the suite that could meet a real config file, if the command ignored the home folder it is
-// given, and a stop for a name nobody tracks changes nothing on any board.
+// preflight.ts has shown that the command finds no config file but the ones the suite writes. Still, the runs
+// that use the default path only stop a "zz acceptance" milestone nobody tracks.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -125,9 +124,12 @@ const inputCases: CliCase[] = [
   {
     id: "CLI-066",
     title: "A config file that is missing, unreadable, malformed or lacks a key exits 6",
-    cites: "cli.md 4: nothing is sent",
+    cites: "cli.md 4, 5: nothing is sent, and nothing is taken from the default file",
     async run(cli) {
       const stub = await cli.stub();
+      const usual = await cli.stub();
+      // A whole default file, so a command that takes what is missing from it would send something.
+      await writeDefaultConfig(cli, cli.keys(usual.url));
       const keys = cli.keys(stub.url);
       const text = JSON.stringify(keys);
       const files = ["", "{", text.slice(0, -1), "[]", "null", '"text"'];
@@ -141,7 +143,8 @@ const inputCases: CliCase[] = [
       });
       // A folder is a file nobody can read, on every platform.
       expectFailure(await cli.run([...STOP, "--config", cli.folder]), 6);
-      assert.equal(stub.contacts(), 0, "Nothing is sent");
+      assert.equal(stub.contacts(), 0, "Nothing is sent to its own address");
+      assert.equal(usual.contacts(), 0, "Nothing is sent to the default file's address");
     },
   },
 ];

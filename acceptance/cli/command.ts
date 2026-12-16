@@ -4,7 +4,8 @@
 //   holds the real token (contract/cli.md section 5), and a broken command MUST NOT find it.
 // - Both output streams are searched for every secret the command was given before anything else looks
 //   at them. A failure says which stream held one and never shows the text.
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
+import { once } from "node:events";
 import process from "node:process";
 import { batchLine } from "./quote.ts";
 import type { Run, RunOptions, Shell } from "./types.ts";
@@ -82,6 +83,21 @@ function refuseSecrets(run: Run, secrets: readonly string[]): void {
   }
 }
 
+/** Ends the command and whatever it started: a shell, or cmd.exe, would leave the program behind. */
+async function endTree(child: ChildProcess): Promise<void> {
+  if (WINDOWS) {
+    const taskkill = spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], {
+      stdio: "ignore",
+    });
+    // It finds the tree through cmd.exe, so cmd.exe itself MUST NOT end first.
+    await once(taskkill, "close").catch(() => undefined);
+    child.kill();
+  } else if (child.pid !== undefined) {
+    // The command leads a process group of its own (`detached`, below).
+    process.kill(-child.pid, "SIGKILL");
+  }
+}
+
 function start(launch: Launch, options: StartOptions): Promise<Run> {
   const { label, folders, secrets, stdin = "" } = options;
   return new Promise((resolve, reject) => {
@@ -89,18 +105,20 @@ function start(launch: Launch, options: StartOptions): Promise<Run> {
       cwd: folders.work,
       env: environment(folders),
       stdio: "pipe",
+      detached: !WINDOWS,
       windowsHide: true,
       windowsVerbatimArguments: launch.verbatim === true,
     });
     const limit = setTimeout(() => {
-      if (WINDOWS) {
-        // Ending cmd.exe alone would leave the program it started.
-        spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
-      }
-      child.kill();
-      child.stdout.destroy();
-      child.stderr.destroy();
-      reject(new Error(`${label}: the command was still running after ${RUN_LIMIT_MS / 1000} s.`));
+      const seconds = RUN_LIMIT_MS / 1000;
+      endTree(child)
+        // It may have ended by itself in the meantime.
+        .catch(() => undefined)
+        .finally(() => {
+          child.stdout.destroy();
+          child.stderr.destroy();
+          reject(new Error(`${label}: the command was still running after ${seconds} s.`));
+        });
     }, RUN_LIMIT_MS);
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];

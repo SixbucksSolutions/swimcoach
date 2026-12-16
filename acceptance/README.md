@@ -124,31 +124,38 @@ node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swim
 - **What it writes:** milestones of the project `zz acceptance <run>` on the real service, with no ask and no card in
   Needs Terry, so no card turns red. It ends by stopping every `zz acceptance` milestone still listed, as
   the API suite does, so two suites MUST NOT share a remote service at the same time.
-- **Safety:** every run of the command gets `HOME` and `USERPROFILE` in a temporary folder, removed at the end, because the
-  default config path on Terry's laptop holds the real token. A command that finds the home folder some
-  other way would still reach that file, so the runs that use the default path only stop a
-  milestone nobody tracks.
+- **Safety:** the default config path on Terry's laptop holds the real token, so every run of the command gets
+  `HOME` and `USERPROFILE` in a temporary folder, removed at the end. A command could find the home folder some
+  other way, so before any case the suite runs a `stop` for an untracked `zz acceptance` milestone with that home
+  still empty, once without `--config` and once with a `--config` file that does not exist. Unless both exit 6, the
+  suite ends with exit 2 and runs no case. This shows that those two lookups find no real file. It
+  cannot show it for a command that looks for one only elsewhere, such as in `report` alone.
+- **The command MUST accept an `http:` address** in its config file: the local service and the stand-ins have no TLS.
 - **The secret** is looked for in both output streams of every run, not only in the cases about it.
 
 ## Files
 
-| File             | Job                                                                                    |
-| ---------------- | -------------------------------------------------------------------------------------- |
-| `cli/run.ts`     | Parses the flags, refuses a remote service, registers the cases                        |
-| `cli/types.ts`   | The case format, and what a case is given                                              |
-| `cli/context.ts` | One case's folders, config files and stand-in services                                 |
-| `cli/command.ts` | Starts the command, or a shell that runs it, and searches its output for the secret    |
-| `cli/quote.ts`   | Quoting for a Windows batch file, proven in `cli/selftest/` against a model of cmd.exe |
-| `cli/stub.ts`    | The stand-in service: refusals, redirects, broken answers, silence                     |
-| `cli/flags.ts`   | The report's flags, written out from the contract                                      |
-| `cli/expect.ts`  | The output rules and the one request                                                   |
-| `cli/cases/`     | The cases, worst consequence first                                                     |
+| File               | Job                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `cli/run.ts`       | Parses the flags, refuses a remote service, registers the cases                        |
+| `cli/preflight.ts` | Proves that the command finds no real config file, before any case                     |
+| `cli/types.ts`     | The case format, and what a case is given                                              |
+| `cli/context.ts`   | One case's folders, config files and stand-in services                                 |
+| `cli/command.ts`   | Starts the command, or a shell that runs it, and searches its output for the secret    |
+| `cli/quote.ts`     | Quoting for a Windows batch file, proven in `cli/selftest/` against a model of cmd.exe |
+| `cli/stub.ts`      | The stand-in service: refusals, redirects, broken answers, silence                     |
+| `cli/flags.ts`     | The report's flags, written out from the contract                                      |
+| `cli/expect.ts`    | The output rules and the one request                                                   |
+| `cli/cases/`       | The cases, worst consequence first                                                     |
 
 ## Not covered
 
 - **Exit 1**, the command's own unexpected failure. Nothing an agent types or a server answers is meant to cause
   it, so no case can provoke it from outside.
 - **What the contract leaves unsaid**, such as the words of a message beyond the rules in section 4.
+- **The words of a parse error.** Section 1 says they are Commander's own. The suite checks the exit code and the flags
+  an error names, not the sentence.
+- **A switch given twice** (`-n -n`). It waits for #0098, which corrects the contract.
 - **The time-out to the second:** 14 to 18 s pass.
 - **That no environment variable is read.** A suite can only try names it guesses.
 - **On Windows:** Git Bash, and PowerShell 7. The suite types into cmd and Windows PowerShell.

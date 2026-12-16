@@ -178,6 +178,7 @@ Windows, and exit 1 (C16) cannot be provoked from outside.
 
 - Both suites, unchanged, MUST pass against V2: API `clock-free` and UI on V2's production, API
   `full` and UI on its test deployment, with no case removed, skipped or weakened.
+- The command suite (`acceptance/cli/`), unchanged, MUST pass against V2's command, on Linux and on Windows.
 - The gaps marked MUST close above MUST each have a black-box check that V2 passes.
 - The ledger rows no suite checks MUST be observed again on the device each one names. The MVP had 4.
   V1 has UX-163, UX-164, UX-166, UX-171 and UX-172 on the iPhone, and the wake lock, UX-213 on the iPhone

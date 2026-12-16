@@ -14,6 +14,7 @@ import { loadConfig } from "../api/config.ts";
 import { createHarness } from "../api/harness.ts";
 import { cases } from "./cases/index.ts";
 import { openCase } from "./context.ts";
+import { provesNoConfig } from "./preflight.ts";
 import type { CliCase } from "./types.ts";
 
 const USAGE =
@@ -80,12 +81,21 @@ if (!(local || flags.allowRemote)) {
 }
 
 const root = mkdtempSync(join(tmpdir(), "swimcoach-cli-suite-"));
-process.on("exit", () => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+process.on("exit", () => {
+  try {
+    rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+  } catch {
+    // A virus scanner can hold a file open on Windows. That says nothing about the command.
+    process.stderr.write(`Warning: the temporary folder ${root} could not be removed.\n`);
+  }
+});
+process.once("SIGINT", () => process.exit(130));
+process.once("SIGTERM", () => process.exit(143));
 // The clock-free harness refuses to write anything that could touch Terry's own cards (api/guard.ts).
 const api = createHarness({ config, suite: "clock-free" });
 const service = { config: flags.config, url: config.url, api };
 
-async function runCase(entry: CliCase): Promise<void> {
+async function runCase(entry: Pick<CliCase, "id" | "run">): Promise<void> {
   const { command } = flags;
   const serviceSecret = config.accessClientSecret;
   const opened = await openCase({ id: entry.id, root, command, service, serviceSecret });
@@ -103,6 +113,11 @@ function skipReason(entry: CliCase): string | false {
   }
   return entry.localOnly;
 }
+
+// This MUST finish before any case starts, so it is not a case itself.
+await runCase({ id: "preflight", run: provesNoConfig }).catch((error: Error) => {
+  fail(error.message);
+});
 
 const concurrency = Math.min(MAX_PARALLEL, Math.max(MIN_PARALLEL, availableParallelism()));
 describe(`swimcoach command acceptance (run ${api.runId})`, { concurrency }, () => {
