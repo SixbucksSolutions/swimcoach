@@ -8,9 +8,10 @@ glance whether everything is still moving and which project needs you.
 
 <img src="docs/img/display-1-all-projects.png" alt="The all-projects display, rendered from the prototype on sample data" width="280">
 
-> **Status:** the MVP is built and deployed (a Cloudflare Worker behind Cloudflare Access), qualified
-> in [docs/qualification/](docs/qualification/README.md), and waiting on Terry's acceptance. It exists
-> to find out what Terry wants; a greenfield V2 follows ([docs/concept.md](docs/concept.md) section 14).
+> **Status:** V1 is live (a Cloudflare Worker behind Cloudflare Access) and in daily use. It grew from
+> the MVP that Terry accepted on 2026-11-14, whose record is in
+> [docs/qualification/](docs/qualification/README.md). V2 follows: a cleanroom rebuild of what V1 does
+> ([docs/concept.md](docs/concept.md) section 14).
 
 ## Agents Directed To Post Updates
 
