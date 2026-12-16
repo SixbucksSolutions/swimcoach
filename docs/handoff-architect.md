@@ -110,10 +110,9 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Next: release v0.10, Ready for V2
 
-**Epic #0080 is In Progress. Terry approved T01 and T02 on 2026-12-16 ("Approve, start T01", "Yes, start T02"); T01 is
-merged and T02 is running.** The second answer was to "Approve T03, archive T01's dev lead and start T02?", so the
-architect reads T03's plan as approved too, and has asked him to confirm it. T03's dev lead MUST NOT start until he
-says so. The plan and its `agentspace-plan` block are in the epic's
+**Epic #0080 is In Progress, and Terry approved all three turns on 2026-12-16 ("Approve, start T01"; "Yes, start T02";
+"T03 is approved").** T01 is merged and T02 is running. T03's dev lead MUST NOT start until T02 is merged and he says
+to start it. The plan and its `agentspace-plan` block are in the epic's
 description, and each story's card says what to build and why.
 
 **His decision, 2026-12-16:** V2 rebuilds V1's behavior, as a cleanroom build, and "the V1 deployment is our
@@ -132,8 +131,8 @@ requirements" (concept.md section 14). So v0.10 writes V1 down and proves it fro
 
 1. On Terry's yes, archive the finished turn's dev lead.
 2. Swap its milestone for the next turn's in `scripts/milestones.json` by pull request, and tell the keeper to pull and
-   send `stop` for the finished turn. `v0.10` stays until the epic leaves In Progress; its tickets are 90 to 99 once
-   T03 is approved.
+   send `stop` for the finished turn. `v0.10` stays until the epic leaves In Progress; its tickets become 90 to 99
+   and its cap 10 hours in the pull request that starts T03's milestone.
 3. Ask the keeper for the next turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
    below.
 
