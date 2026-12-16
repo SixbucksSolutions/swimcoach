@@ -4,15 +4,11 @@
 // faked page clock is what makes a UI case race its own polls (docs/qualification/webkit-host-failures.md,
 // E1). The price is up to one 5 s poll (UX-232) for each thing a case waits to see.
 import assert from "node:assert/strict";
-import { type ExecFileException, execFile } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import process from "node:process";
 import type { Page } from "playwright";
-import type { Config } from "../api/config.ts";
-import { type AcceptanceHarness, createHarness } from "../api/harness.ts";
+import type { AcceptanceHarness } from "../api/harness.ts";
 import { errorCode, STATE_PATH } from "../api/transport.ts";
+import { describeRun } from "../cli/expect.ts";
+import type { Bench } from "../cli/prepare.ts";
 import { waitFor } from "../ui/cases/overview-nav.ts";
 import { type CardInfo, cardsOf } from "../ui/cases/overview-probe.ts";
 import { displayOf, textOf } from "../ui/cases/project-support.ts";
@@ -22,16 +18,6 @@ import { type BrowserName, contextFor, launch } from "../ui/harness.ts";
 const MILESTONE = "T01";
 /** Three polls and some room. The waits between looks are what count, so a slow host gets longer. */
 const SEEN_WITHIN_MS = 18_000;
-/** Past the command's own 15 s timeout (cli.md section 4). */
-const COMMAND_LIMIT_MS = 30_000;
-
-interface LiveOptions {
-  readonly config: Config;
-  readonly configPath: string;
-  /** The command under test, one word each, such as ["node", "cli/swimcoach.ts"]. */
-  readonly command: readonly string[];
-  readonly browserName: BrowserName;
-}
 
 /** What the page shows of the suite's own milestone. Other milestones on the board are never read. */
 interface Shown {
@@ -86,25 +72,6 @@ async function serviceSays(board: AcceptanceHarness): Promise<string> {
   }
 }
 
-/** Runs the command under test, away from any real config file: its home folder is an empty one. */
-async function runCommand(
-  options: LiveOptions,
-  home: string,
-  args: readonly string[],
-): Promise<void> {
-  const [program = "", ...words] = options.command;
-  // biome-ignore lint/style/noProcessEnv: the command needs the caller's PATH; only its home folder changes
-  const env = { ...process.env, HOME: home, USERPROFILE: home };
-  const all = [...words, ...args, "--config", options.configPath];
-  const limits = { env, timeout: COMMAND_LIMIT_MS };
-  const [error, output] = await new Promise<[ExecFileException | null, string]>((done) => {
-    execFile(program, all, limits, (failure, stdout, stderr) => {
-      done([failure, `${stdout}${stderr}`]);
-    });
-  });
-  assert.equal(error, null, `The command failed (exit ${error?.code}) on "${args[0]}": ${output}`);
-}
-
 /** Notes what the page asks, what it is answered and what it throws. Call it before the page loads. */
 function watch(page: Page): Pick<Live, "pollStatuses" | "origins"> & { errors: string[] } {
   const seen = { pollStatuses: [] as number[], origins: new Set<string>(), errors: [] as string[] };
@@ -144,17 +111,17 @@ async function see(look: () => Promise<void>, context: () => Promise<string>): P
  * Opens the page and gets the command ready. Call `close` whatever happens: it stops the milestone with
  * the suite's own request, since what the suite added MUST go even when the command is broken.
  */
-async function startLive(options: LiveOptions): Promise<Live> {
-  const { config, browserName } = options;
-  const url = config.url.replace(/\/+$/u, "");
-  const board = createHarness({ config, suite: "clock-free" });
+async function startLive(bench: Bench, browserName: BrowserName): Promise<Live> {
+  const { access, service } = bench;
+  const url = access.url.replace(/\/+$/u, "");
+  const board = service.api;
+  const { cli } = await bench.open("live");
   const names = ["--project", board.project(), "--milestone", MILESTONE];
   const title = `${board.project()} ${MILESTONE}`;
-  const home = await mkdtemp(join(tmpdir(), "swimcoach-live-"));
   const browser = await launch(browserName);
   const headers = {
-    "CF-Access-Client-Id": config.accessClientId,
-    "CF-Access-Client-Secret": config.accessClientSecret,
+    "CF-Access-Client-Id": access.accessClientId,
+    "CF-Access-Client-Secret": access.accessClientSecret,
   };
   const page = await (await contextFor(browser, { url, headers }, "phone")).newPage();
   const { errors, ...seen } = watch(page);
@@ -166,7 +133,10 @@ async function startLive(options: LiveOptions): Promise<Live> {
       await page.locator("html.loading").waitFor({ state: "detached" });
     },
     page,
-    run: (subcommand, flags = []) => runCommand(options, home, [subcommand, ...names, ...flags]),
+    async run(subcommand, flags = []) {
+      const run = await cli.run([subcommand, ...names, ...flags, "--config", service.config]);
+      assert.equal(run.code, 0, `Exit 0 from ${describeRun(run)}`);
+    },
     see: (check) =>
       see(
         async () => check(await shownOf(page, title)),
@@ -184,11 +154,10 @@ async function startLive(options: LiveOptions): Promise<Live> {
         assert.ok(gone, `"${title}" could not be stopped: status ${reply.status}.`);
       } finally {
         await browser.close();
-        await rm(home, { recursive: true, force: true });
       }
     },
   };
 }
 
-export type { Live, LiveOptions, Shown };
+export type { Live, Shown };
 export { startLive };

@@ -42,6 +42,17 @@ function keysFor(url: string): Record<string, string> {
   return { url, access_client_id: TOKEN.id, access_client_secret: TOKEN.secret };
 }
 
+/** Writes a file and the folders above it. An object is written as JSON. */
+async function save(path: string, content: string | Uint8Array | object): Promise<string> {
+  let data = content;
+  if (typeof data !== "string" && !(data instanceof Uint8Array)) {
+    data = JSON.stringify(data);
+  }
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, data);
+  return path;
+}
+
 async function openCase(options: ContextOptions): Promise<OpenCase> {
   const { command, service, serviceSecret } = options;
   const base = join(options.root, options.id);
@@ -55,15 +66,8 @@ async function openCase(options: ContextOptions): Promise<OpenCase> {
   const secrets = [TOKEN.secret, serviceSecret];
   const stubs: Stub[] = [];
 
-  async function write(name: string, content: string | Uint8Array | object): Promise<string> {
-    const path = join(folders.work, name);
-    let data = content;
-    if (typeof data !== "string" && !(data instanceof Uint8Array)) {
-      data = JSON.stringify(data);
-    }
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, data);
-    return path;
+  function write(name: string, content: string | Uint8Array | object): Promise<string> {
+    return save(join(folders.work, name), content);
   }
 
   const cli: CaseContext = {
@@ -92,7 +96,9 @@ async function openCase(options: ContextOptions): Promise<OpenCase> {
     },
     write,
     keys: keysFor,
-    defaultConfig: join(folders.home, ".secrets", "swimcoach", "cli.json"),
+    writeDefaultConfig: async (keys) => {
+      await save(join(folders.home, ".secrets", "swimcoach", "cli.json"), keys);
+    },
     folder: folders.work,
     secret: TOKEN.secret,
     service,
@@ -105,4 +111,5 @@ async function openCase(options: ContextOptions): Promise<OpenCase> {
   };
 }
 
+export type { OpenCase };
 export { openCase };

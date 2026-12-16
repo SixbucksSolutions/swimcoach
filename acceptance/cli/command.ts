@@ -4,8 +4,9 @@
 //   holds the real token (contract/cli.md section 5), and a broken command MUST NOT find it.
 // - Both output streams are searched for every secret the command was given before anything else looks
 //   at them. A failure says which stream held one and never shows the text.
-import { type ChildProcess, spawn } from "node:child_process";
-import { once } from "node:events";
+//
+// No command outlives the suite either: whatever still runs when this process exits is ended with it.
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import process from "node:process";
 import { batchLine } from "./quote.ts";
 import type { Run, RunOptions, Shell } from "./types.ts";
@@ -83,20 +84,33 @@ function refuseSecrets(run: Run, secrets: readonly string[]): void {
   }
 }
 
-/** Ends the command and whatever it started: a shell, or cmd.exe, would leave the program behind. */
-async function endTree(child: ChildProcess): Promise<void> {
+/**
+ * Ends the command and whatever it started: a shell, or cmd.exe, would leave the program behind. It is
+ * synchronous, so it also works in an "exit" handler, and no event of the command can come in between.
+ */
+function endTree(child: ChildProcess): void {
+  if (child.pid === undefined) {
+    return;
+  }
   if (WINDOWS) {
-    const taskkill = spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], {
-      stdio: "ignore",
-    });
-    // It finds the tree through cmd.exe, so cmd.exe itself MUST NOT end first.
-    await once(taskkill, "close").catch(() => undefined);
-    child.kill();
-  } else if (child.pid !== undefined) {
+    spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+    return;
+  }
+  try {
     // The command leads a process group of its own (`detached`, below).
     process.kill(-child.pid, "SIGKILL");
+  } catch {
+    // It ended by itself in the meantime.
   }
 }
+
+/** Every command that has not ended. Its own process group keeps a signal to the suite from it. */
+const running = new Set<ChildProcess>();
+process.on("exit", () => {
+  for (const child of running) {
+    endTree(child);
+  }
+});
 
 function start(launch: Launch, options: StartOptions): Promise<Run> {
   const { label, folders, secrets, stdin = "" } = options;
@@ -109,16 +123,13 @@ function start(launch: Launch, options: StartOptions): Promise<Run> {
       windowsHide: true,
       windowsVerbatimArguments: launch.verbatim === true,
     });
+    running.add(child);
     const limit = setTimeout(() => {
-      const seconds = RUN_LIMIT_MS / 1000;
-      endTree(child)
-        // It may have ended by itself in the meantime.
-        .catch(() => undefined)
-        .finally(() => {
-          child.stdout.destroy();
-          child.stderr.destroy();
-          reject(new Error(`${label}: the command was still running after ${seconds} s.`));
-        });
+      // First, so that the killed command's own "close" cannot pass for a finished run.
+      reject(new Error(`${label}: the command was still running after ${RUN_LIMIT_MS / 1000} s.`));
+      endTree(child);
+      child.stdout.destroy();
+      child.stderr.destroy();
     }, RUN_LIMIT_MS);
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];
@@ -129,10 +140,12 @@ function start(launch: Launch, options: StartOptions): Promise<Run> {
     child.stdin.end(stdin);
     child.on("error", (error) => {
       clearTimeout(limit);
+      running.delete(child);
       reject(new Error(`${label}: ${launch.file} did not start.`, { cause: error }));
     });
     child.on("close", (code) => {
       clearTimeout(limit);
+      running.delete(child);
       const run: Run = {
         label,
         code,

@@ -11,68 +11,43 @@
 import process from "node:process";
 import { after, before, describe, it } from "node:test";
 import { parseArgs } from "node:util";
-import { loadConfig } from "../api/config.ts";
+import { type Bench, COMMAND_FLAGS, prepare } from "../cli/prepare.ts";
+import type { BrowserName } from "../ui/harness.ts";
 import { expectLiveRows } from "../ui/ledger.ts";
 import { cases, type LiveCase } from "./cases.ts";
-import { refusalOf } from "./guard.ts";
-import { type Live, type LiveOptions, startLive } from "./live.ts";
+import { type Live, startLive } from "./live.ts";
 
 const USAGE =
-  "Usage: node acceptance/live/run.ts --command <word> [--command <word> ...] --config <file> [--browser webkit|chrome] [--allow-remote]\n";
+  "Usage: node acceptance/live/run.ts --command <word> [--command <word> ...] --config <file> [--browser webkit|chrome] [--allow-remote]\nThis suite turns a card red on the service's board.\n";
 const USAGE_ERROR = 2;
 /** A case waits twice at most, so this is reached only by something that hangs. */
 const LIMIT = { timeout: 120_000 };
 
-function fail(message: string): never {
-  process.stderr.write(`${message}\n${USAGE}`);
-  process.exit(USAGE_ERROR);
-}
-
-function readFlags() {
+async function begin(): Promise<{ bench: Bench; browser: BrowserName }> {
   try {
-    return parseArgs({
-      options: {
-        command: { type: "string", multiple: true, default: [] },
-        config: { type: "string" },
-        browser: { type: "string", default: "webkit" },
-        "allow-remote": { type: "boolean", default: false },
-      },
+    const { browser, ...flags } = parseArgs({
+      options: { ...COMMAND_FLAGS, browser: { type: "string", default: "webkit" } },
     }).values;
+    if (browser !== "webkit" && browser !== "chrome") {
+      throw new Error('The flag --browser MUST be "webkit" or "chrome".');
+    }
+    return { bench: await prepare(flags), browser };
   } catch (error) {
-    return fail((error as Error).message);
+    process.stderr.write(`${(error as Error).message}\n${USAGE}`);
+    return process.exit(USAGE_ERROR);
   }
 }
 
-/** Reads the command line and the config file, and refuses a service the suite MUST NOT touch. */
-async function readOptions(): Promise<LiveOptions> {
-  const { command, config: configPath, browser, "allow-remote": allowRemote } = readFlags();
-  if (command.length === 0 || configPath === undefined) {
-    fail("The flags --command and --config are required.");
-  }
-  if (browser !== "webkit" && browser !== "chrome") {
-    fail('The flag --browser MUST be "webkit" or "chrome".');
-  }
-  const loaded = await loadConfig(configPath);
-  if (!loaded.ok) {
-    fail(loaded.message);
-  }
-  const refusal = refusalOf(loaded.config.url, allowRemote);
-  if (refusal !== undefined) {
-    fail(refusal);
-  }
-  return { config: loaded.config, configPath, command, browserName: browser };
-}
-
-const options = await readOptions();
+const { bench, browser } = await begin();
 let live: Live | undefined;
 
 async function runCase(entry: LiveCase): Promise<void> {
   await entry.run(live as Live);
 }
 
-describe(`swimcoach live acceptance (${options.browserName}, ${new URL(options.config.url).host})`, () => {
+describe(`swimcoach live acceptance (${browser}, ${new URL(bench.service.url).host})`, () => {
   before(async () => {
-    live = await startLive(options);
+    live = await startLive(bench, browser);
     await live.open();
   }, LIMIT);
   after(async () => {

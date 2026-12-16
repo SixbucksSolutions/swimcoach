@@ -34,8 +34,8 @@ phone. There is no swimcoach agent and no monitoring agent. The full concept
   everything V1 did"; "the V1 deployment is our requirements").
 - **V1's requirements** are the UX ledger rows marked `Yes` at MVP acceptance
   and those V1 has added since
-  (`contract/ux-ledger.md`, V1 column): 160 live rows on 2026-12-16. The contract, schemas, ledger and the two black-box suites in
-  `acceptance/` are the behavior; they move together, never by drift.
+  (`contract/ux-ledger.md`, V1 column): 160 live rows on 2026-12-16. The contract, schemas, ledger and the black-box suites in
+  `acceptance/` (API, command, browser and live) are the behavior; they move together, never by drift.
 - **The MVP was for kicking the tires** (Terry, 2026-11-14), not a big splashy release: a preference
   he stated became a contract or ledger requirement with the cheapest implementation, and polish went
   on the V1 list rather than into another review round. His conditionals mean what they say: "if
@@ -111,7 +111,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 | `docs/qualification/` | The MVP-12 qualification record: what passed, where, and the gaps V2 MUST close |
 | `docs/img/` | Screenshots of the prototype |
 | `public/` | The page, served from `GET /`, `/css/*.css` and `/js/*.js`: `index.html`, `css/`, and `js/` ES modules checked by `tsc -p tsconfig.page.json` (`// @ts-check` plus JSDoc, no build step) |
-| `acceptance/` | The black-box acceptance suites: the API suite (MVP-09), whose frozen case format is `acceptance/api/types.ts`, and the browser suite in `acceptance/ui/` (MVP-11). CI's `check` runs both on every pull request and push to `main`: the API suite on this checkout's Worker, running in the job (`npm run acceptance:api`, card #0090), and the browser suite in WebKit against `public/` (card #0084) |
+| `acceptance/` | The black-box acceptance suites: the API suite (MVP-09), whose frozen case format is `acceptance/api/types.ts`, the browser suite in `acceptance/ui/` (MVP-11), the command suite in `acceptance/cli/` (card #0092), and the live suite in `acceptance/live/` (card #0093), which sends reports with the real command and reads them off the real page. CI's `check` runs all four on every pull request and push to `main`: the API suite on this checkout's Worker, running in the job (`npm run acceptance:api`, card #0090), the command and live suites the same way (`npm run acceptance:cli`, `npm run acceptance:live`), and the browser suite in WebKit against `public/` (card #0084) |
 | `mocks/index.html` | The clickable mock: one self-contained file, no server. The approved design; no longer deployed |
 | `mocks/tools/make-scenarios.py` | Builds the mock's sample data with the prototype's math and writes it into `mocks/index.html` |
 | `mocks/tools/render-mock.py` | Renders every mock screen to `design/ui-mock/` |

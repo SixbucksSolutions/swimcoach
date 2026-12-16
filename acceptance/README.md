@@ -72,15 +72,19 @@ The npm script starts the service from this checkout. Against a service that is 
 node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <file>
 ```
 
-| Flag                           | Meaning                                                                                                                                             |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--command <word>`             | The command under test, one flag for each word. It runs with `--config <file>` added, and with an empty home folder, so it never finds a real token |
-| `--config <file>`              | As for the API suite. The page is loaded from its `url`, with its Access headers                                                                    |
-| `--browser webkit` or `chrome` | WebKit when left out, as in the browser suite. The page is always the phone's                                                                       |
-| `--allow-remote`               | Allows a service that is not on this machine. Without it the suite refuses one before it sends or loads anything                                    |
+| Flag                           | Meaning                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `--command <word>`             | The command under test, as for the [command suite](#command-acceptance-suite). It gets the same file with `--config`          |
+| `--config <file>`              | As for the API suite. The page is loaded from its `url`, with its Access headers                                              |
+| `--browser webkit` or `chrome` | WebKit when left out, as in the browser suite. The page is always the phone's                                                 |
+| `--allow-remote`               | Allows a service that is not on this machine. Without it the suite refuses one before it starts the command or loads the page |
 
 - **The suite turns a card red.** On Terry's board that sounds his iPad, so `--allow-remote` MUST NOT be given for
   the production board without his word.
+- **It starts the command as the command suite does** (`cli/prepare.ts`, `cli/command.ts`): with a home folder of its own,
+  after the same opening check, and with both output streams searched for the secret before an error can show them.
+  Unless the opening check passes, it ends with exit 2, loads no page and runs no case. What that check shows, and
+  what it cannot, is under "Safety" in the command suite's [Flags](#flags).
 - Its one milestone is named `zz acceptance <runId>`, and it is stopped at the end even when a case fails. It reads
   only its own card and display, so other milestones MAY be on the board.
 - `live/` uses the browser suite's own helpers to find things on the page, and adds no V1 element name of its own.
@@ -101,7 +105,8 @@ node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <
 | `api/fixtures.ts`  | Loads `contract/fixtures/*.json`                                                            |
 | `api/selftest/`    | Proves the harness against a local `node:http` stub. `npm run selftest --prefix acceptance` |
 | `api/cases/`       | The cases themselves (MVP-09 B)                                                             |
-| `live/`            | The live suite: `run.ts`, `live.ts` (page and command), `cases.ts`, `guard.ts`, `selftest/` |
+| `live/`            | The live suite: `run.ts`, `live.ts` (the page), `cases.ts`, `selftest/`                     |
+| `selftest/`        | What the command and live suites refuse before their first case, proven on both             |
 
 ## Writing a case
 
@@ -158,27 +163,32 @@ node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swim
   the API suite does, so two suites MUST NOT share a remote service at the same time.
 - **Safety:** the default config path on Terry's laptop holds the real token, so every run of the command gets
   `HOME` and `USERPROFILE` in a temporary folder, removed at the end. A command could find the home folder some
-  other way, so before any case the suite runs a `stop` for an untracked `zz acceptance` milestone with that home
-  still empty, once without `--config` and once with a `--config` file that does not exist. Unless both exit 6, the
-  suite ends with exit 2 and runs no case. This shows that those two lookups find no real file. It
-  cannot show it for a command that looks for one only elsewhere, such as in `report` alone.
+  other way, so before any case the suite runs a `stop` for an untracked `zz acceptance` milestone three times:
+  with that home empty and no `--config`, with a `--config` file that does not exist, and with a working config file in
+  that home and no `--config`. The first two MUST exit 6, and the third MUST exit 0 and arrive at the stand-in service
+  that file names. Otherwise the suite ends with exit 2 and runs no case. This shows that `stop` uses
+  the config file in that home. It cannot show that a command never looks elsewhere as well, for example in `report`
+  alone.
+- **A command that hangs** is ended after 45 s, with whatever it started. So is one still running when the suite ends,
+  also by Ctrl+C or SIGTERM. A suite ended by a signal stops no milestone on the service.
 - **The command MUST accept an `http:` address** in its config file: the local service and the stand-ins have no TLS.
 - **The secret** is looked for in both output streams of every run, not only in the cases about it.
 
 ## Files
 
-| File               | Job                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------- |
-| `cli/run.ts`       | Parses the flags, refuses a remote service, registers the cases                        |
-| `cli/preflight.ts` | Proves that the command finds no real config file, before any case                     |
-| `cli/types.ts`     | The case format, and what a case is given                                              |
-| `cli/context.ts`   | One case's folders, config files and stand-in services                                 |
-| `cli/command.ts`   | Starts the command, or a shell that runs it, and searches its output for the secret    |
-| `cli/quote.ts`     | Quoting for a Windows batch file, proven in `cli/selftest/` against a model of cmd.exe |
-| `cli/stub.ts`      | The stand-in service: refusals, redirects, broken answers, silence                     |
-| `cli/flags.ts`     | The report's flags, written out from the contract                                      |
-| `cli/expect.ts`    | The output rules and the one request                                                   |
-| `cli/cases/`       | The cases, worst consequence first                                                     |
+| File               | Job                                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `cli/run.ts`       | Parses the flags and registers the cases                                                                          |
+| `cli/prepare.ts`   | What comes before the first case, also for `live/`: the flags, the refusal of a remote service, the opening check |
+| `cli/preflight.ts` | The opening check: the command takes its default config file from the suite's own home folder                     |
+| `cli/types.ts`     | The case format, and what a case is given                                                                         |
+| `cli/context.ts`   | One case's folders, config files and stand-in services                                                            |
+| `cli/command.ts`   | Starts the command, or a shell that runs it, and searches its output for the secret                               |
+| `cli/quote.ts`     | Quoting for a Windows batch file, proven in `cli/selftest/` against a model of cmd.exe                            |
+| `cli/stub.ts`      | The stand-in service: refusals, redirects, broken answers, silence                                                |
+| `cli/flags.ts`     | The report's flags, written out from the contract                                                                 |
+| `cli/expect.ts`    | The output rules and the one request                                                                              |
+| `cli/cases/`       | The cases, worst consequence first                                                                                |
 
 ## Not covered
 
