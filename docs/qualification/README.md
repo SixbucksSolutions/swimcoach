@@ -175,8 +175,11 @@ shells) is in gap 1.
 - Both suites, unchanged, MUST pass against V2: API `clock-free` and UI on V2's production, API
   `full` and UI on its test deployment, with no case removed, skipped or weakened.
 - The gaps marked MUST close above MUST each have a black-box check that V2 passes.
-- The manual-only ledger rows (4 in the MVP; `v1-coverage.md` section 7.1 marks V1's) MUST be observed
-  again on Terry's phone, since no suite checks them.
+- The ledger rows no suite checks MUST be observed again on the device each one names. The MVP had 4.
+  V1 has UX-163, UX-164, UX-166, UX-171 and UX-172 on the iPhone, and the wake lock, UX-213 on the iPhone
+  and UX-217 on the iPad, until a case covers it ([`v1-coverage.md`](v1-coverage.md#b3), B3).
+- One hard swipe moving one display MUST be tried on both devices
+  ([`v1-coverage.md`](v1-coverage.md#a5), A5), since no browser case can prove it.
 - Terry's visual acceptance is a gate of its own, beside the suites (`docs/concept.md` section 14).
 
 ## 5. Not covered by this record

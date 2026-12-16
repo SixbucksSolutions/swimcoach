@@ -28,29 +28,33 @@ asserts is known to V2, but no document states it as a requirement.
 | 1 | [A1](#a1) The UI suite finds everything by V1's own ids, class names, tag names and animation calls, and no document lists them. A correct V2 fails the suite | Everyone | MUST be written down, or the suite changed |
 | 2 | [B1](#b1) The CLI has no black-box check at all: every CLI row of coverage.md rests on V1's own tests or on nothing | Reporting agents | MUST be checked |
 | 3 | [B7](#b7) Nothing proves that a real report reaches the real page | Everyone | MUST be checked |
-| 4 | [C1](#c1) `docs/concept.md` section 3 still states superseded rules as current: the card-state table, the 10-second poll, slot and type sizes | Terry | MUST be corrected before a builder reads it |
+| 4 | [C1](#c1) `docs/concept.md` sections 3 to 8 and 10 still state superseded rules, and parts of the prototype, as current: the card-state table, the 10-second poll, slot and type sizes, storage, hosting, sign-in | Terry, builders | MUST be corrected before a builder reads it |
 | 5 | [A2](#a2) What counts as a new ask, and that asks already open when the page loads are silent | Terry | MUST be written and checked |
 | 6 | [A3](#a3) Chance on time never reads below 1% or above 99% | Terry | MUST be written and checked |
 | 7 | [A4](#a4) The RTR chart's scale, its cap at 3 and its end label | Terry | MUST be written and checked |
 | 8 | [A5](#a5) One swipe moves one display however hard, and taps scroll smoothly | Terry | MUST be written; checked on the device |
-| 9 | [A6](#a6) The page's words that no document states: both warning lines, the tile words, both flags | Terry | MUST be written; mostly checked already |
-| 10 | [A7](#a7) The project display's sizes, spacing and weights | Terry | MUST be written; a render comparison is the cheap check |
-| 11 | [A8](#a8) Colors of the warning line and the two flags, which brand.md leaves "beside their rules" in code | Terry | MUST be written and checked |
-| 12 | [A9](#a9) The chime's pitches and timing | Terry | MUST be written; pitches checked |
-| 13 | [B2](#b2) `over_budget`, `stalled` and the `up` bin are never produced through the server | Terry, agents | MUST be checked |
-| 14 | [B3](#b3) The wake lock: on, 30 minutes on the phone, no limit on the iPad | Terry | MUST be checked |
-| 15 | [A10](#a10) How far the LIVE dot and GO TO KEYBOARD breathe | Terry | MUST be written; SHOULD be checked |
-| 16 | [A11](#a11) One malformed milestone fails the whole poll, so the board goes OFFLINE | Terry | MUST be written and checked |
-| 17 | [B4](#b4) Page timing: the 8 s time-out, no overlapping polls, the poll on return to view | Terry | MUST be checked |
-| 18 | [C2](#c2) The contract disagrees with itself on red, on `sample: none` and on stored events | Agents | MUST be corrected |
-| 19 | [A12](#a12) The CLI's output words, and what it accepts as a `url` | Agents | SHOULD be written |
-| 20 | [A13](#a13) The rest of the overview's look: radii, padding, weights, dots, empty state | Terry | SHOULD be written |
-| 21 | [A14](#a14) The Worker's checks on the Access token beyond signature, `aud` and `exp` | Security | MUST be written; checked by V2's own tests |
-| 22 | [A15](#a15) The tab title's "(N)" and the arrow keys | Terry, on the laptop | SHOULD be written and checked |
-| 23 | [A16](#a16) The page's other files, the manifest, and their caching | Terry, rarely | SHOULD be written |
-| 24 | [C3](#c3) Smaller contradictions in brand.md, the ledger and the fixtures README | Builders | SHOULD be corrected |
+| 9 | [A17](#a17) A slow or failed first poll still shows the page, within 3 s, with the waiting box and no cards | Terry | MUST be written and checked |
+| 10 | [A6](#a6) The page's words that no document states: both warning lines, the tile words, both flags | Terry | MUST be written; mostly checked already |
+| 11 | [A7](#a7) The project display's sizes, spacing and weights | Terry | MUST be written; a render comparison is the cheap check |
+| 12 | [A8](#a8) Colors of the warning line and the two flags, which brand.md leaves "beside their rules" in code | Terry | MUST be written and checked |
+| 13 | [A9](#a9) The chime's pitches and timing | Terry | MUST be written; pitches checked |
+| 14 | [B2](#b2) `over_budget`, `stalled` and the `up` bin are never produced through the server, and the call cutoffs are only loosely held | Terry, agents | MUST be checked |
+| 15 | [B3](#b3) The wake lock: on, 30 minutes on the phone, no limit on the iPad | Terry | MUST be checked |
+| 16 | [A10](#a10) How far the LIVE dot and GO TO KEYBOARD breathe | Terry | MUST be written; SHOULD be checked |
+| 17 | [A11](#a11) One malformed milestone fails the whole poll, so the board goes OFFLINE | Terry | MUST be written and checked |
+| 18 | [B4](#b4) Page timing: the 8 s time-out, no overlapping polls, the poll on return to view | Terry | MUST be checked |
+| 19 | [C2](#c2) The contract disagrees with itself on red, on `sample: none` and on stored events | Agents | MUST be corrected |
+| 20 | [B5](#b5) Ledger rows only partly proved: the bell's way out, a redirect at sign-in, a card that leaves by going done or red, and others | Terry | SHOULD be checked |
+| 21 | [A12](#a12) The CLI's output words, and what it accepts as a `url` | Agents | SHOULD be written |
+| 22 | [A13](#a13) The rest of the overview's look: radii, padding, weights, dots, empty state | Terry | SHOULD be written |
+| 23 | [A14](#a14) The Worker's checks on the Access token beyond signature, `aud` and `exp` | Security | MUST be written; checked by V2's own tests |
+| 24 | [A15](#a15) The tab title's "(N)" and the arrow keys | Terry, on the laptop | SHOULD be written and checked |
+| 25 | [A16](#a16) The page's other files, the manifest, and their caching | Terry, rarely | SHOULD be written |
+| 26 | [C3](#c3) Smaller contradictions in brand.md, the ledger and the fixtures README | Builders | SHOULD be corrected |
+| 27 | [B6](#b6) Small server gaps: `GET /`, the message's capital, thinning of a long milestone | Rarely anyone | MAY be checked |
 
-**Turn T02 already takes three of these** (`docs/handoff-architect.md`): #0092 is B1, #0093 is B7, and #0094 is B2 except its 15% gate.
+**Turn T02 already takes three of these** (`docs/handoff-architect.md`): #0092 is B1, #0093 is B7, and #0094 is B2 except its
+15% gate and its cutoffs.
 B1, B2 and B7 are also the gaps of 2026-11-14 that section 4 of [`README.md`](README.md) says V2 MUST close and that are still
 open; its gap V, six half slots under the warning line, is closed (overview-warn.ts).
 
@@ -123,7 +127,7 @@ pass. The API does return 1 and 0 (API-107, API-110).
 - Right of the plot, "1.00" sits at the dashed line, and the last value sits at the line's end in the state
   color, bold. The last value is left out when it would be within 9% of the plot's height of "1.00".
 - The line is 3 px with round joins and ends, in the state color. The 1.00 line is dashed 4 on, 4 off, in
-  `--dim`. The plot is 150 px high and leaves 38 px at the right for the labels, which are 11 px.
+  `--dim`. The plot has a 1 px `--line` border at the left and the bottom, is 150 px high and leaves 38 px at the right for the labels, which are 11 px.
 - With fewer than two samples the chart is replaced by "The RTR timeline appears after the second report."
 
 Searched `clamp`, `timeline appears`, `chart.*(scale|axis|range)`, `end label`: nothing. UX-084's case checks the height, one
@@ -148,7 +152,7 @@ scripted scroll, because WebKit cannot inject a touch drag, so no browser case c
 a device step.
 
 ### A6
-**Words no document states.** The cases named here already assert the first five groups, so for those V2 only
+**Words no document states.** The cases named here already assert the first eight groups, so for those V2 only
 needs them listed in the ledger.
 
 - Warning line, OFFLINE: "Can't reach the board for 1h 05m. Everything below is old." Before any good poll the
@@ -161,6 +165,10 @@ needs them listed in the ledger.
   this block is finished." (project-sections.ts, project-hero.ts).
 - Bars: "4 of 7 tickets · 57%", "1.83 of 4.0 hrs · 46%". Used hours have up to two decimals with trailing
   zeros dropped; the cap has exactly one. The percent may pass 100 ("130%") while the bar stops at full (project-small.ts).
+- Hero label: "RTR · sharp up", the trend in lower case, over the call; "RTR" alone when no hand is drawn, as over "Agent silent for 35m"
+  (project-hero.ts, project-small.ts).
+- Trend tile: the sign is always shown, and a fall uses the minus sign U+2212, not a hyphen (project-sections.ts).
+- Footer: "Last ticket move 3:07pm · reported 3:10pm by claude" (project-sections.ts).
 - Bell labels for a screen reader: "Alerts off", "Alerts on", "Alerts on, tap anywhere for sound"
   (overview-alerts.ts).
 - **Asserted nowhere:** "at the recent pace" under "No progress"; an en dash for a missing chance or RTR at end of
@@ -169,7 +177,7 @@ needs them listed in the ledger.
   with a copy of the rule.
 
 Searched each phrase. `Can.t reach the board`, `projected landing|if the recent pace`, `Every ticket in this block`,
-`at the recent pace`, `nearest minute`: 0 in the spec.
+`at the recent pace`, `nearest minute`, `reported [0-9<]`, `RTR · `, `U\+2212|minus sign`: 0 in the spec.
 
 ### A7
 **The project display's measurements** (`public/css/project.css`). The spec gives the order of the parts and the
@@ -250,8 +258,8 @@ an agent only where it reads what to fix.
 
 - **Cards:** radius 18, padding 12 and 18, 12 px between name and RTR. Title weight 800, line height 1.12; GO TO
   KEYBOARD weight 900 with 0.04em spacing. Blurb line height 1.3 at opacity 0.85, full opacity on green.
-- **Health box:** radius 7, padding 0 and 9, 13 px, weight 800, 0.07em; an 8 px white dot 6 px before the word. Before the first
-  poll it shows U+2026 on `--panel2`.
+- **Health box:** radius 7, padding 0 and 9, 13 px, weight 800, 0.07em; an 8 px white dot 6 px before the word, at 0.3 opacity
+  whenever the box is not LIVE (`base.css:208-214`). Before the first good poll it shows U+2026 on `--panel2`.
 - **Warning line:** 17 px, weight 600, radius 12, padding 11 and 14, margins 2, 14 and 8.
 - **GO CODE REVIEW line:** 14 px, weight 900, 0.04em, radius 10. It stays at the bottom while a long list scrolls.
 - **Empty state:** 15 px `--dim` on `--panel`, 1 px dashed `--line` border, radius 14, padding 18.
@@ -269,7 +277,7 @@ subject. A missing or malformed setting refuses every request. Searched `nbf|RS2
 first; V2 needs tests of its own.
 
 ### A15
-**Two things for a keyboard and a tab** (`public/js/nav.js:260-268`, `:303-320`). The Left and Right arrow keys move one display. The tab's title is
+**Two things for a keyboard and a tab** (`public/js/nav.js:264-271`, `:304-320`). The Left and Right arrow keys move one display. The tab's title is
 "swimcoach", or "(2) swimcoach" while two cards have an ask. Searched `ArrowLeft|arrow key`, `tab title|document title|page title`: nothing. Not checked.
 
 ### A16
@@ -280,6 +288,15 @@ files carry `Cache-Control: public, max-age=0, must-revalidate` and an `ETag`, t
 (`test/page-files.test.ts` holds them). Searched
 `manifest`, `orientation`, `theme.color`, `max-age|etag`, `maskable`: only the manifest's `short_name`. V2 may name its files as it
 likes; what matters is that an open page never mixes files of two releases.
+
+### A17
+**A slow or failed first poll does not leave a blank page** (`public/js/main.js:35`, `:152-172`). The page is revealed when the first poll has settled, good or
+bad, and the font is ready, or 3 s after the script starts, whichever comes first. Until a good poll it shows the Status line with the waiting box
+([A13](#a13)), no warning line and no cards; after 75 s with none, the box reads OFFLINE. The independent review of this audit measured 3.1 s with the state request hanging, and
+0.1 s with a 500. `docs/concept.md` lines 450 to 453, UX-103 and UX-107 give the 3 s to the font alone and keep the page hidden until "the first render is
+done". Searched `first poll`, `blank page`, `waiting box`, `before (any|the first)`: the waiting box is only named, in UX-183. No case delays the first poll:
+overview-load.ts holds back only the font. A failed one is only brushed past: the SIGN IN cases (overview-health.ts) need a reveal within 6 s after a 401 or 403, and
+overview-retired.ts reads the waiting box after a 404. A V2 that waits for its first render shows Terry a blank page for as long as the server hangs, and the suite passes.
 
 ## 3. Written but not checked (B)
 
@@ -301,10 +318,17 @@ the audit of 2026-11-14 and is still open. What a black-box CLI suite MUST cover
 **Verdicts the server never has to produce.** The page's cases feed it ready-made bodies, so these can be wrong on the server with both suites green.
 
 - **`over_budget`** (api.md 6.6 row 5): no API case sends a small block past its cap. `helpers.ts` knows the rule, but nothing reaches it.
-- **`stalled` as a reason** (row 6): API-125 proves the flag, its 45-minute edge, and that a small block ignores it. For the larger
-  milestone it compares the verdict only with the suite's own copy of the table, and does not assert the reason.
+- **`stalled` as a reason** (row 6): API-125 proves the flag, its 45-minute edge, and that a small block ignores it. Its larger
+  milestone has a 13% chance, so `running_late` wins and the reason is never `stalled`. A case needs a card that lands 46 to 60 active minutes before the
+  newest report, with most of the cap left: 6 cards and a cap of 8 h, three of them landing between reports at 1.0 and 1.1 h, then a report every 0.2 h to 1.9 h with
+  no move, gives `stalled` (tried on the local service).
 - **`up`**: no fixture has that trend bin. `sharp_up`, `flat`, `down`, `sharp_down` and `null` each have one.
 - **The 15% gate**: never tested alone. The 45-minute gate is met at exactly 45 (API-129).
+- **The cutoffs**: no fixture's chance falls between 0.060 and 0.381 or between 0.511 and 0.704, and no trend between 0 and +0.222 or between -0.090 and 0.
+  Over the whole API suite the gaps are 0.164 to 0.330 and 0.571 to 0.704. So a V2 that calls at 0.20 or 0.60, or bins at 0.08, passes. Nothing asserts the
+  4-sample rule: the one milestone it alone holds back (API-065, three reports) is checked only for its spark.
+
+One run of the whole API suite on the local service, with every state reply recorded, confirms these: the reasons `over_budget` and `stalled` and the bin `up` never appear.
 
 ### B3
 **The wake lock** (UX-213, UX-217). No UI case cites either row; the proof is `test/page/wakelock*.test.ts`. A case can stub
@@ -314,7 +338,7 @@ iPad, taken again on a touch and on return to view, and silent when refused. If 
 ### B4
 **When the page polls** (concept.md 3.1, UX-232). Only the 5 s interval is asserted.
 
-- A poll gives up after 8 s, and no second poll starts while one is open (`public/js/poll.js:30`, `:131`). No case delays a reply.
+- A poll gives up after 8 s, and no second poll starts while one is open (`public/js/poll.js:30`, `:125-128`). No case delays a reply.
 - The page polls at once when it comes back into view (`poll.js:167`). **This one is also written nowhere**: `visibilitychange`,
   `polls? at once|immediately|right away`: 0 in the spec. Two cases use it as a tool (project-departed.ts, "A project that comes back during the countdown makes its
   display live again", and overview-motion-edges.ts, "A poll that lands while a card is leaving leaves no ghost and keeps the GO CODE REVIEW line"), so a V2
@@ -328,6 +352,7 @@ iPad, taken again on a touch and on return to view, and silent when refused. If 
 - UX-154: a redirect. The cases answer 401 and 403, but what Access sends a signed-out page is a redirect.
 - UX-236: a tab without session storage, which MUST NOT reload in a loop.
 - UX-188: the jump under reduced motion. UX-186 and UX-235: no motion while the page is hidden.
+- UX-178: a card that leaves the grid because it went done or red. Both cases stop the milestone.
 - UX-222: alerts come back on at the next load after being turned off.
 - The call on a red display. `contract/api.md` 6.6 says its hero shows the first rule that matches after the ask. Two cases assert it: "Running late"
   (project-hero.ts, "A red project's display shows the Go to keyboard flag with the ask, under the hero") and, for a small block, "Under budget"
@@ -347,7 +372,8 @@ cover a report that adds a card, one that turns it red, and a stop that takes it
 ## 4. Written wrong, or documents that disagree (C)
 
 ### C1
-**`docs/concept.md` section 3, read by every V2 builder.** None of these lines says it is superseded.
+**`docs/concept.md`, read by every V2 builder.** None of these lines says it is superseded or belongs to the prototype. One "Prototype only" line over each of 6.2 and 6.4 to 6.6,
+like the one 6.3 has, would settle most of the second half.
 
 | Line | Says | V1 does |
 | --- | --- | --- |
@@ -363,6 +389,15 @@ cover a report that adds a card, one that turns it red, and a stop that takes it
 | 731 | Cutoffs are "hard-coded in `index.html`; the rest are environment variables" | All are constants of the server and reach the page in `thresholds` (api.md 6.8) |
 | 747 | Screen staying awake: "Not handled" | Handled (UX-213, UX-217) |
 | 838 | "The page shows today only" | Everything still tracked |
+| 481 | A report may give `block.start` and `block.end` for the clock | Only `active_hours` and `cap_hours` (api.md 4.1) |
+| 491, 550-562 | `SWIMCOACH_` environment variables set the timers | Constants of the server (api.md 6.8) |
+| 584-585 | Lanes matched by name, with overrides in the report | Five fixed keys, and any other is refused (api.md 4.1) |
+| 599, 783 | The page reads `GET /api/state` | The dated path (api.md 3) |
+| 622-630 | An array of reports, `?since=`, `DELETE /api/projects/<name>` | One report a request, query strings ignored, `POST .../stop` (api.md 1, 4, 5) |
+| 668-677 | An SQLite file with an events table | One Durable Object, no events. V2 chooses its own storage |
+| 679-686 | Hosting on the LAN or the QNAP | Cloudflare; the host is V2's choice (api.md 1) |
+| 688-694 | Reads open on the LAN, a bearer token on writes | Every request passes Access (api.md 2) |
+| 743 | "The API accepts `cards`" | It refuses the field (api.md 4.1) |
 
 ### C2
 **The contract.**
@@ -370,16 +405,19 @@ cover a report that adds a card, one that turns it red, and a stop that takes it
 - `contract/api.md` line 319 says any ask "makes the card red". Section 6.6 puts done first, and API-150 proves that done wins.
 - `contract/schemas/report.schema.json` line 106 gives two reasons for `sample: "none"`: total 0 and active hours 0. There is a third, every card waiting
   on Terry (api.md 4.4 step 5, API-127).
-- `contract/schemas/state.schema.json` allows 160 points in `spark`; api.md 6.9 says it never exceeds 159, which is what V1 does.
-- `contract/api.md` sections 5 and 10 speak of stored events. V1 stores none (`src/board/store.ts:5`), and nothing in the API shows any.
+- `contract/schemas/state.schema.json` line 185 allows 160 points in `spark`; api.md 6.9 says it never exceeds 159, which is what V1 does.
+- `contract/api.md` lines 211 and 513 speak of stored events, while line 422 says events are gone. V1 stores none (`src/board/store.ts:5`), and nothing in the API shows any.
 
 ### C3
 **Smaller ones.**
 
 - brand.md section 5: no hex for `--bad` ([A8](#a8)); `--panel2` for the "Health box when idle", a retired state; `--line` for "parked lanes", which are not shown;
   `--board` for "the done card", which is gone; and tokens defined by `mocks/index.html`, while the page's own are in `public/css/base.css`.
+- brand.md section 5, line 117, lists "silent agent" under `--risk`, the yellow. A silent agent is gray (api.md 6.6, and line 107 of brand.md itself).
 - brand.md section 7 allows capitals for LIVE, GO TO KEYBOARD and the health states, and omits GO CODE REVIEW.
 - UX-183 uses "LIVE 7m" to "LIVE 8m" as its example, though LIVE has no age (UX-203). UX-186 points to UX-157 and UX-160, both superseded.
+- UX-041 and UX-063 say a too-early card shows its RTR. A milestone with 0 active hours has none (api.md 6.3), and V1 shows the words alone (`overview.js:75-77`).
+- UX-139 calls "Over budget" and "Under budget" Detail blurb words. They show only in the hero; the blurb stays "1 of 2 done · 2.6 of 2.0 hrs" (UX-131).
 - `contract/fixtures/README.md`, "Open for Terry" item 1, still asks about the day boundary that api.md 6.9 settles, and line 6 names "the MVP's metrics module".
 
 ## 5. Defects in V1 (D)
@@ -411,7 +449,7 @@ the suite.
 
 ## 6. What needs nothing
 
-These are V1's own business. V2 may do otherwise, and T03 SHOULD NOT spend a row on them.
+These are V1's own business. V2 MAY do otherwise, and T03 SHOULD NOT spend a row on them.
 
 - Cards leave to 24 px past the edge, and a departed display is removed 700 ms after its glide starts.
 - The order of `problems`. Codes and paths are the interface, and the cases compare them without order.
@@ -524,8 +562,8 @@ files are under `acceptance/ui/cases/`.
 | UX-146 | The hand stays at least 16 px from the Card edge | Yes | overview-slots.ts "The clock hand stays at least 16 px from the Card edge: about 56 px full, 16 px half" |
 | UX-147 | The slot mode is chosen in the same step that draws the Cards, before first paint | Yes | overview-load.ts "The page stays hidden until the cards are drawn and the font is ready, fades in once, and then never shifts" |
 | UX-148 | Silent agent alone (one project over 25 min silent | Yes | overview-cards.ts "A silent agent alone keeps the box LIVE and makes its Card gray with Agent silent for, the RTR, and no arrow" |
-| UX-149 | Precedence: the first matching rule wins: done, red, silent (gray) | Partly. Over budget is not in this case; UX-151's cases cover it | overview-cards.ts "Precedence: the Card paints what the first matching rule says, whatever the other fields hold" |
-| UX-151 | In `count_and_time` mode the Card is green while `active_hours` is within `cap_hours` ... | Yes | project-small.ts "A small block is green under budget and yellow over budget", "A small block is red only for an ask, and gray when its agent is silent even over budget", "A finished small block is done, ranking above over budget" |
+| UX-149 | Precedence: the first matching rule wins: done, red, silent (gray) | Partly. Over budget is not in this case; UX-151's cases cover it (the page only) | overview-cards.ts "Precedence: the Card paints what the first matching rule says, whatever the other fields hold" |
+| UX-151 | In `count_and_time` mode the Card is green while `active_hours` is within `cap_hours` ... | Partly. The page only; no API case gives `over_budget` as the reason ([B2](#b2)) | project-small.ts "A small block is green under budget and yellow over budget", "A small block is red only for an ask, and gray when its agent is silent even over budget", "A finished small block is done, ranking above over budget" |
 | UX-152 | Gray: agent silent over 25 min. The Detail blurb names the reason ("Agent silent for ... | Yes | overview-cards.ts "A silent agent alone keeps the box LIVE and makes its Card gray with Agent silent for, the RTR, and no arrow"; project-small.ts "A silent agent's display keeps the RTR, draws no clock hand, and says how long it has been silent" |
 | UX-153 | On a desktop browser the page is a centered 402 x 874 phone-width column with no bezel | Yes | overview-slots.ts "On a desktop browser the page is a centered 402 x 874 column with no bezel and no side panel"; overview-tablet.ts "A laptop's browser (fine pointer, wide screen) keeps the centered 402 x 874 column and no tablet mark" |
 | UX-154 | SIGN IN: when Access refuses a poll (a redirect, 401 or 403) | Partly. 401 and 403; not a redirect | overview-health.ts "SIGN IN: Access answers 401; one reload, then the red box, grayed displays, a tap to reload", "SIGN IN: Access answers 403; one reload, then the red box, grayed displays, a tap to reload" |
@@ -538,13 +576,13 @@ files are under `acceptance/ui/cases/`.
 | UX-164 | Launched from the home-screen icon, the page opens full-screen (standalone) | Device only: Terry's iPhone, 2026-11-14, by hand | - |
 | UX-166 | The home-screen icon is the swimcoach mark on the dark ground ... | Device only: Terry's iPhone, 2026-11-14, by hand | - |
 | UX-171 | Opened from the home-screen icon, the page shows the board without a sign-in page | Device only: Terry's iPhone, 2026-11-14, by hand | - |
-| UX-172 | In the home-screen app the page fills the whole screen | Device only: Terry's iPhone, by hand | - |
+| UX-172 | In the home-screen app the page fills the whole screen | Device only: Terry's iPhone, 2026-11-14, by hand | - |
 | UX-173 | A done milestone (`total > 0` and `finished == total` | Yes | overview-done.ts "A done milestone takes no slot and counts on the GO CODE REVIEW line, even with a stale ask" |
 | UX-174 | Done still ranks above red: a done milestone with a stale `needs_me` joins the GO CODE ... | Yes | overview-done.ts "A done milestone takes no slot and counts on the GO CODE REVIEW line, even with a stale ask" |
 | UX-175 | The GO CODE REVIEW line: when N >= 1 milestones are done | Yes | overview-done.ts "The GO CODE REVIEW line is slate, reads GO CODE REVIEW and the count, sits above the dots, and opens the first done display", "No GO CODE REVIEW line while nothing is done" |
 | UX-176 | Every tracked milestone done: the card area reads "Nothing running." above the GO CODE ... | Yes | overview-done.ts "Every milestone done: Nothing running. above the GO CODE REVIEW line" |
 | UX-177 | A project card that joins the overview grid after the first render slides in from off ... | Yes | overview-motion.ts "A project card that joins the grid slides in from off the left edge, after the cards below glide down" |
-| UX-178 | A project card that leaves the overview grid (stopped, done | Yes | overview-motion-edges.ts "A poll that lands while a card is leaving leaves no ghost and keeps the GO CODE REVIEW line"; overview-motion.ts "A project card that leaves the grid accelerates off the right edge, then the cards below glide up" |
+| UX-178 | A project card that leaves the overview grid (stopped, done | Partly. Only a stop; not a card that goes done or red ([B5](#b5)) | overview-motion-edges.ts "A poll that lands while a card is leaving leaves no ghost and keeps the GO CODE REVIEW line"; overview-motion.ts "A project card that leaves the grid accelerates off the right edge, then the cards below glide up" |
 | UX-179 | GO TO KEYBOARD, swimcoach's own entry, moves vertically | Yes | overview-motion.ts "GO TO KEYBOARD drops in from above the card area and retracts up out of it" |
 | UX-180 | The GO CODE REVIEW line, swimcoach's own, moves vertically | Yes | overview-motion.ts "The GO CODE REVIEW line rises from under the dots and sinks back under them" |
 | UX-181 | One poll's motion plays in up to three phases of 0.3 s | Yes | overview-motion.ts "Exits, then one glide that resizes cards across the 3/6 boundary, then arrivals, 0.3 s each" |
@@ -578,7 +616,7 @@ files are under `acceptance/ui/cases/`.
 | UX-222 | Alerts are on when the page opens, every time, with no tap | Partly. On at load; not that the choice is never stored | overview-alerts.ts "Alerts are on when the page opens, with no tap: the bell is the on bell" |
 | UX-223 | Sound needs one tap first (browser rule | Partly. Not the return after iOS stops the audio system | overview-alerts.ts "Nothing plays before the first tap; the first tap anywhere unlocks sound, and the next new needs-you item chimes", "Before the first tap, a new needs-you item still jumps the page to the overview", "A key press unlocks sound as a tap does" |
 | UX-224 | While Alerts are on and sound is not live (before UX-223's first tap | Partly. Not the 1.5 s way out, nor a bell that dims again | overview-alerts.ts "The on bell is at half strength until sound is live, then full; a first tap on the dimmed bell brings it to full on with a chime, never off", "A first tap anywhere else also brings the dimmed bell to full strength" |
-| UX-225 | Yellow: no ticket moved in 45 min of work | Yes | overview-cards.ts "Yellow Cards: Running late, Toss-up and No ticket moved each name their reason on yellow"; overview-stall.ts "The stall words fit on one line in a half slot on the phone", "The stall words fit on one line in a half slot on the ipad", "The stall words stand still between reports: page time and later polls never tick them" |
+| UX-225 | Yellow: no ticket moved in 45 min of work | Partly. The page only; no API case gives `stalled` as the reason ([B2](#b2)) | overview-cards.ts "Yellow Cards: Running late, Toss-up and No ticket moved each name their reason on yellow"; overview-stall.ts "The stall words fit on one line in a half slot on the phone", "The stall words fit on one line in a half slot on the ipad", "The stall words stand still between reports: page time and later polls never tick them" |
 | UX-226 | Projection tiles: chance on time, with "3 landed in last 60m of work, 3 to go" | Partly. 88% and 38%; not the 1% and 99% limits ([A3](#a3)) | project-sections.ts "A projection tile gives the chance on time, with how many landed lately and how many are to go" |
 | UX-227 | Projection tiles: RTR at end of block | Partly. Not the en dash for a missing value | project-sections.ts "Projection tiles give the RTR at the end of the block and the RTR trend as a signed change" |
 | UX-228 | Too early to call: one tile says so and states the gates | Yes | project-sections.ts "Too early to call: one tile says so and states the gates" |
@@ -606,7 +644,7 @@ The contract's sections against `acceptance/api/cases/`. Every case listed was r
 | 4.4 Storing a report | API-060 to 063, 122, 123, 127, 128, 129 | That a report is applied as one step |
 | 5 Stop | API-029, 030, 064, 065 | Nothing |
 | 6.1, 6.2 State fields | API-060, 063, 100 to 119, 124, 125, 130 | Nothing |
-| 6.3 Metrics | API-100 to 119, 126 to 129 | The `up` bin and the 15% gate alone ([B2](#b2)) |
+| 6.3 Metrics | API-100 to 119, 126 to 129 | The `up` bin, the 15% gate alone, the 4-sample rule, and where the call and trend cutoffs lie ([B2](#b2)) |
 | 6.4 Ask | API-150, 151 | Nothing |
 | 6.5, 6.6 Mode and verdict | API-100 to 119, 124, 125, 127, 150 | `over_budget`, and `stalled` as a reason ([B2](#b2)) |
 | 6.7, 6.8 Feed and thresholds | API-124, 130, 131, 132 | Nothing |
@@ -637,19 +675,20 @@ Every section of `contract/cli.md` (1 to 8): no black-box check. See [B1](#b1) a
 
   | Count | Number |
   | --- | --- |
-  | Findings written nowhere (A) | 16 |
+  | Findings written nowhere (A) | 17 |
   | Findings written but not checked (B) | 7 |
   | Groups of wrong or conflicting text (C) | 3 |
   | Defects (D) | 5 |
   | Ledger rows, all and live | 236 and 160 |
-  | Live rows proved by a case | 128 |
-  | Live rows partly proved | 25 |
+  | Live rows proved by a case | 125 |
+  | Live rows partly proved | 28 |
   | Live rows proved only by hand on a device | 5 |
   | Live rows with no black-box proof | 2 |
   | UI cases, by title | 177 |
   | API cases, all and needing the test clock | 79 and 38 |
 
-- **Measured:** one load of V1's page, for A3 and D1 to D4. Everything else comes from reading. No suite was run.
+- **Measured:** one load of V1's page, for A3 and D1 to D4. The API suite was run on the
+  local service of #0090 with its state replies recorded, for B2. Everything else comes from reading. The browser suite was not run.
 - **`test/` was read for its assertions**, in every test file, with the set-up lines, helpers and stand-ins filtered out or skimmed. It added the caching headers and the
   missing maskable icon ([A16](#a16)) and the red display's call ([B5](#b5)), and contradicted nothing here.
 - **The two schemas** were read in full. That `src/ingest/validate.ts` agrees with them on every input rests on V1's own test against Python's
