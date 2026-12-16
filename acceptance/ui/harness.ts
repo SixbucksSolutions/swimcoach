@@ -225,4 +225,4 @@ async function startUi(target: Target, browserName: BrowserName): Promise<UiRun>
 }
 
 export type { BrowserName, CaseContext, Target, UiRun };
-export { shifted, startUi };
+export { contextFor, launch, shifted, startUi };

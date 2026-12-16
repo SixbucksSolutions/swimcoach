@@ -159,6 +159,10 @@ V2 either way.
 | 8 | Sender rules: what a report counts (D3) and the push cadence | A42, C29 | MAY carry | They bind the agent's instruction text, not the server or the CLI, so no suite can close them; only a review of that text against `contract/cli.md` section 8 and a real agent's full turn (section 6, item 2) can |
 | V | Six half slots with the warning line shown (the qualification finding in section 1) | UX-141, UX-142, UX-144 | MUST close | It broke three live ledger rows while every suite passed |
 
+**Closed since.** Gap 5, on 2026-12-16 (localswim #0093): the live suite,
+[`acceptance/live/`](../../acceptance/README.md#the-live-suite), sends reports with the real command and reads them
+off the real page on one running service. CI's `check` runs it.
+
 **Each row has exactly one call.** B's gap 1 named C01 to C29 and its gap 8 named C26 and C29 again;
 this record resolves both. C26, the CLI never sending `Swimcoach-Test-Now`, is in gap 1 and MUST
 close: a CLI that sent it would have every production report refused, and a CLI suite against a stub

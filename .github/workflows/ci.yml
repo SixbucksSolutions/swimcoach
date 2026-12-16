@@ -161,6 +161,11 @@ jobs:
           du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"
       - name: Run the browser suite
         run: node acceptance/ui/run.ts --local public
+      # The live suite (localswim #0093): a report sent by this checkout's CLI shows on this checkout's
+      # page, both on this checkout's Worker, with nothing stubbed. About 40 seconds.
+      - name: Run the live suite
+        run: npm run acceptance:live
+        timeout-minutes: 5
       - name: Report Mesa's shader cache after the suite
         if: always()
         run: du -s --block-size=1K ~/.cache/mesa_shader_cache 2>/dev/null || echo "None"

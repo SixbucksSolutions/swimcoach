@@ -54,6 +54,37 @@ copying `cli.json` and changing `url`. An agent MUST NOT read or copy either fil
 
 Exit status is `node:test`'s: non-zero when any case fails.
 
+## The live suite
+
+```
+npm run acceptance:live
+```
+
+The API suite never opens the page, and the browser suite in `ui/` answers the page's polls itself. The live
+suite checks the join between them (localswim card #0093): the real command sends a report to a running service,
+and the real page, open the whole time, polls that service and draws it. Nothing is intercepted and no clock is
+faked. It follows one milestone: new, changed, asking for Terry in its own words and in the server's, done, stopped.
+It takes about 40 seconds, most of it the page's 5 s poll, and CI's `check` job runs it after the browser suite.
+
+The npm script starts the service from this checkout. Against a service that is already running:
+
+```
+node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <file>
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--command <word>` | The command under test, one flag for each word. It runs with `--config <file>` added, and with an empty home folder, so it never finds a real token |
+| `--config <file>` | As for the API suite. The page is loaded from its `url`, with its Access headers |
+| `--browser webkit` or `chrome` | WebKit when left out, as in the browser suite. The page is always the phone's |
+| `--allow-remote` | Allows a service that is not on this machine. Without it the suite refuses one before it sends or loads anything |
+
+- **The suite turns a card red.** On Terry's board that sounds his iPad, so `--allow-remote` MUST NOT be given for
+  the production board without his word.
+- Its one milestone is named `zz acceptance <runId>`, and it is stopped at the end even when a case fails. It reads
+  only its own card and display, so other milestones MAY be on the board.
+- `live/` uses the browser suite's own helpers to find things on the page, and adds no V1 element name of its own.
+
 ## Files
 
 | File               | Job                                                                                         |
@@ -70,6 +101,7 @@ Exit status is `node:test`'s: non-zero when any case fails.
 | `api/fixtures.ts`  | Loads `contract/fixtures/*.json`                                                            |
 | `api/selftest/`    | Proves the harness against a local `node:http` stub. `npm run selftest --prefix acceptance` |
 | `api/cases/`       | The cases themselves (MVP-09 B)                                                             |
+| `live/`            | The live suite: `run.ts`, `live.ts` (page and command), `cases.ts`, `guard.ts`, `selftest/` |
 
 ## Writing a case
 
