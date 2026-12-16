@@ -173,6 +173,8 @@ const SAME_PX = 0.6;
  * times that when the change found the ease part way and only the rest of its path is seen.
  */
 const STEP_SHARE = 0.12;
+/** What one step MAY add to that, in px: the browser rounds sizes and the scroll to whole pixels. */
+const ROUNDING_PX = 1;
 
 function everyPart(f: Frame): Part[] {
   const all = [...f.cards, ...f.leaving];
@@ -208,7 +210,7 @@ function smooth(g: Glide): void {
     const path = frames.map((f) => f.cards.find((c) => c.name === name));
     for (const key of PARTS) {
       const values = path.map((p) => p?.[key] ?? Number.NaN);
-      const most = STEP_SHARE * (Math.max(...values) - Math.min(...values)) + SAME_PX;
+      const most = STEP_SHARE * (Math.max(...values) - Math.min(...values)) + ROUNDING_PX;
       values.slice(1).forEach((value, i) => {
         const by = Math.abs(value - (values[i] ?? Number.NaN));
         assert.ok(by <= most, `${name}'s ${key} moves ${by} px at step ${i + 1}, at most ${most}.`);

@@ -39,9 +39,9 @@ const gliding = new WeakSet();
 let fittedHeight = Number.NaN;
 
 /**
- * The card area as it is seen now: its top edge in viewport px, its grid, the slot height, and each
- * Title line's font size, seen and as fitCards wrote it.
- * @typedef {{ top: number, cards: HTMLElement|null, slot: number,
+ * The card area as it is seen now: its top edge in viewport px, how far its list is scrolled, its grid,
+ * the slot height, and each Title line's font size, seen and as fitCards wrote it.
+ * @typedef {{ top: number, scroll: number, cards: HTMLElement|null, slot: number,
  *   names: Map<HTMLElement, { seen: number, written: string }> }} Area
  */
 
@@ -68,19 +68,36 @@ function heightAtRest() {
 }
 
 /**
+ * Puts the list's scroll back where it was, if a fit moved it: one write, so a finger that scrolls on is
+ * not held.
+ * @param {HTMLElement} section  the overview's section
+ * @param {number} scroll
+ */
+function scrollBack(section, scroll) {
+  if (section.scrollTop !== scroll) {
+    section.scrollTop = scroll;
+  }
+}
+
+/**
  * Fits the cards to the area (fitCards) with every size at rest: an animation that changes sizes is
  * moved to its end, and then back to where it was, all before the next paint. So a fit that lands
- * mid-glide gets the sizes the page lands on, not those of one frame, and the glide runs on.
+ * mid-glide gets the sizes the page lands on, not those of one frame, and the glide runs on. A list
+ * too long for the area at rest can lose some of its scroll on the way, so that is put back too.
  * @param {HTMLElement} section  the overview's section
  */
 function fitArea(section) {
   const held = playing(sizing).map((a) => ({ a, at: a.currentTime }));
+  const scroll = section.scrollTop;
   for (const { a } of held) {
     a.currentTime = a.effect?.getComputedTiming().endTime ?? 0;
   }
   fitCards(section);
   for (const { a, at } of held) {
     a.currentTime = at;
+  }
+  if (held.length > 0) {
+    scrollBack(section, scroll);
   }
   fittedHeight = heightAtRest();
 }
@@ -102,7 +119,13 @@ function areaOf(section) {
   /** @type {HTMLElement|null} */
   const cards = section.querySelector(":scope > .cards:not(.ghost)");
   /** @type {Area} */
-  const area = { top: section.getBoundingClientRect().top, cards, slot: 0, names: new Map() };
+  const area = {
+    top: section.getBoundingClientRect().top,
+    scroll: section.scrollTop,
+    cards,
+    slot: 0,
+    names: new Map(),
+  };
   if (cards !== null) {
     area.slot = Number.parseFloat(getComputedStyle(cards).getPropertyValue("--slot"));
     /** @type {NodeListOf<HTMLElement>} */
@@ -173,6 +196,9 @@ function openArea(section, before) {
       a.currentTime = Math.max(Number(a.currentTime), a.effect?.getTiming().delay ?? 0);
     }
   }
+  // Last: the sizes are the old ones again, so a list scrolled to its end has that end back. From here
+  // the browser holds the scroll to the list's end frame by frame, as the end moves.
+  scrollBack(section, before.scroll);
 }
 
 export { areaOf, areaResized, fitArea, gliding, openArea, PHASE_MS, STILL_PX, sizing };

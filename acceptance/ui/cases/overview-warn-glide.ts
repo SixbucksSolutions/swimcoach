@@ -97,7 +97,7 @@ async function fits(ctx: UiContext): Promise<void> {
 }
 
 /** Ends the glide and asserts that every card rests exactly where the last frame showed it. */
-async function landed(ctx: UiContext, g: Glide): Promise<void> {
+async function rests(ctx: UiContext, g: Glide): Promise<void> {
   await release(ctx);
   await settle(ctx);
   const cards = await cardsOf(ctx.page);
@@ -109,6 +109,11 @@ async function landed(ctx: UiContext, g: Glide): Promise<void> {
     near(card.box.h, last.cards[i]?.height ?? Number.NaN, 0.1, `${card.name} rests at its size`);
     near(card.nameSize, last.cards[i]?.font ?? Number.NaN, 0.05, `${card.name}'s Title line rests`);
   });
+}
+
+/** The same, for a grid that fits the area. */
+async function landed(ctx: UiContext, g: Glide): Promise<void> {
+  await rests(ctx, g);
   await fits(ctx);
 }
 
@@ -222,9 +227,11 @@ const warnGlideCases: UiCase[] = [
 
 export {
   almostOffline,
+  changeTo,
   fits,
   MID_EXIT_MS,
   offline,
+  rests,
   slotsAndBar,
   TURNS_OFFLINE_MS,
   untilOffline,

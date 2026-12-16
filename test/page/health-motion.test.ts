@@ -65,7 +65,7 @@ async function untilOffline(): Promise<void> {
   await vi.advanceTimersByTimeAsync(OFFLINE_AT_MS - 50);
 }
 
-describe("the Health box changing state (UX-183, UX-184, UX-185)", () => {
+describe("the Health box changing state (UX-183, UX-185, UX-235)", () => {
   beforeEach(setUp);
   afterEach(tearDown);
 

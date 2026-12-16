@@ -145,8 +145,12 @@ export function showHealth(h) {
     pending = h;
     return;
   }
-  if (shown === null || keyOf(h) === shown || still()) {
+  if (shown === null || keyOf(h) === shown) {
     write(h);
+    return;
+  }
+  if (still()) {
+    moveAround(() => write(h)); // moves nothing now, but the cards are fitted to the line at once
     return;
   }
   fadeOut(h);

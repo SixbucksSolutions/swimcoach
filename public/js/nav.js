@@ -240,7 +240,7 @@ export function refitAround(change) {
   const [overview] = sections();
   if (overview === undefined || !motionAllowed(keys()[current()] === ALL)) {
     change();
-    fitOverview();
+    onAreaResized(); // here and now: the line can come and go before the observer gets a frame
     return;
   }
   const before = areaOf(overview);

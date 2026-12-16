@@ -57,15 +57,18 @@ function placeOf(el) {
 }
 
 /**
- * True when the page MAY move: the overview is the display on screen, and the viewer has not asked
- * for reduced motion (UX-190).
+ * True when the page MAY move: it has been revealed, the overview is the display on screen, and the
+ * viewer has not asked for reduced motion (UX-190).
  * @param {boolean} overviewInView
  * @returns {boolean}
  */
 function motionAllowed(overviewInView) {
   // A hidden tab can hold back an exit's finish event, and the ghost with it, so it does not move.
   return (
-    overviewInView && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches
+    overviewInView &&
+    !document.documentElement.classList.contains("loading") &&
+    !document.hidden &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
 

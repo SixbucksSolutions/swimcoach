@@ -121,10 +121,29 @@ describe("the cards landing at once around the warning line (UX-235, UX-190)", (
     expect(glides()).toEqual([]);
   });
 
-  it("glides nothing under reduced motion", async () => {
+  it("glides nothing for a state that changes before the page is revealed", async () => {
+    await loadPage(fresh(afternoon));
+    document.documentElement.className = "loading";
+    const { showHealth } = await import("../../public/js/health.js");
+    showHealth({ st: "off", label: "OFFLINE", age: 100, msg: "Old." });
+    expect($("#warn").textContent).toBe("Old.");
+    expect(glides()).toEqual([]);
+  });
+
+  it("glides nothing under reduced motion, and fits the cards in the same step", async () => {
     stubs.reduceMotion = true;
-    await untilOffline();
-    expect(health()).toEqual(["off", "OFFLINE", "off"]);
+    const seen = vi.fn();
+    await loadWatched(() => seen($("#warn").textContent), []);
+    const { showHealth } = await import("../../public/js/health.js");
+    const { fitOverview } = await import("../../public/js/nav.js");
+    $("#pages").style.marginTop = "0px"; // happy-dom reports no margin at all unless it is set
+    fitOverview();
+    seen.mockClear();
+    showHealth({ st: "off", label: "OFFLINE", age: 100, msg: "Old." });
+    expect(seen.mock.calls).toEqual([["Old."]]);
+    // A new duration alone is only written.
+    showHealth({ st: "off", label: "OFFLINE", age: 160, msg: "Older." });
+    expect(seen).toHaveBeenCalledTimes(1);
     expect(glides()).toEqual([]);
   });
 
@@ -162,8 +181,10 @@ describe("a fit while the cards glide (UX-235)", () => {
   beforeEach(setUpArea);
   afterEach(tearDownArea);
 
-  it("measures the page as it lands, then puts the glide back where it was", async () => {
-    const seen = vi.fn();
+  it("measures the page as it lands, then puts the glide and the scroll back where they were", async () => {
+    const seen = vi.fn((_at: unknown) => {
+      $("#pages .page").scrollTop = 0; // as a browser does when the list at rest is shorter
+    });
     const running: { currentTime: number }[] = [];
     await loadWatched(seen, running);
     const effect = { getComputedTiming: () => ({ endTime: FADE_MS }) };
@@ -179,9 +200,11 @@ describe("a fit while the cards glide (UX-235)", () => {
     });
     expect(running[0]?.currentTime).toBe(100);
     seen.mockClear();
+    $("#pages .page").scrollTop = 40;
     fitOverview();
     expect(seen.mock.calls).toEqual([[FADE_MS]]);
     expect(running[0]?.currentTime).toBe(100);
+    expect($("#pages .page").scrollTop).toBe(40);
   });
 
   it("is skipped for a glide's own frames, and made for any other change of height", async () => {
