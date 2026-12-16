@@ -57,6 +57,8 @@ async function startWorker(certs: string, testClock: boolean): Promise<URL> {
   Object.assign(process.env, {
     WRANGLER_SEND_METRICS: "false",
     CLOUDFLARE_CF_FETCH_ENABLED: "false",
+    // Production's settings, whatever environment the shell selects.
+    CLOUDFLARE_ENV: "",
   });
   // The harness sends every fetch the Worker makes through this process's global fetch. The Worker
   // makes one, for the team's keys. Anything else is refused, so the Worker never reaches the network.
@@ -66,10 +68,12 @@ async function startWorker(certs: string, testClock: boolean): Promise<URL> {
     }
     return Promise.reject(new Error("The local service has no network."));
   };
-  const vars: Record<string, string> = { ACCESS_TEAM_DOMAIN: TEAM_DOMAIN, ACCESS_AUD: AUDIENCE };
-  if (testClock) {
-    vars.SWIMCOACH_TEST_CLOCK = "on";
-  }
+  const vars = {
+    ACCESS_TEAM_DOMAIN: TEAM_DOMAIN,
+    ACCESS_AUD: AUDIENCE,
+    // Always given, so a .dev.vars or .env file cannot turn it on. Only "on" does (src/http.ts).
+    SWIMCOACH_TEST_CLOCK: testClock ? "on" : "off",
+  };
   const harness = createTestHarness({
     root: REPO,
     workers: [{ configPath: "wrangler.jsonc", vars }],

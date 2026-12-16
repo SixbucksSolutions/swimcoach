@@ -19,12 +19,12 @@ node tools/local-service/run.ts [--test-clock]
 - **With a command,** the exit status is the command's own. Scripts and CI SHOULD use this form: there is
   nothing to wait for and nothing to stop. `npm run acceptance:api` runs the API suite this way, in both tiers.
 - **Without one,** it prints one line once the service answers, `Ready. Config file: <path>`. A script MAY wait
-  for that line, and stops the service with SIGTERM (exit status 143). SIGKILL MUST NOT be used: it leaves
-  `workerd` and the config file behind.
+  for that line, and stops the service with SIGTERM (exit status 143). SIGKILL and SIGQUIT MUST NOT be
+  used: they leave `workerd` and the config file behind.
 - **The config file** has the CLI's shape ([`contract/cli.md`](../../contract/cli.md) section 5), with a secret
   made for that run. It sits in a temporary folder that is removed when the service stops.
 - **`--test-clock`** turns the test clock on ([`contract/api.md`](../../contract/api.md) section 9). It is off
-  otherwise, as in production.
+  otherwise, as in production, whatever the shell or a `.dev.vars` file says.
 - A Worker that does not bundle or start ends the command with a message and exit status 1.
 
 Each start is a new, empty board.
