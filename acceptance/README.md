@@ -115,11 +115,11 @@ node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swim
 
 ## Flags
 
-| Flag | Meaning |
-| --- | --- |
+| Flag               | Meaning                                                                                                                                                                                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--command <word>` | Required. The command under test, one word each time: `--command node --command cli/swimcoach.ts`. A word that names a file here is made absolute, because the suite runs the command from a folder of its own. A word that starts with a dash is written `--command=--word`. On Windows a `.cmd` file MUST be named with its extension |
-| `--config <file>` | Required. A running service's config file, in the CLI's shape |
-| `--allow-remote` | Lets the suite write to a service that is not on this machine. Without it, any host but `127.0.0.1`, `::1` and `localhost` is refused before anything is sent |
+| `--config <file>`  | Required. A running service's config file, in the CLI's shape                                                                                                                                                                                                                                                                           |
+| `--allow-remote`   | Lets the suite write to a service that is not on this machine. Without it, any host but `127.0.0.1`, `::1` and `localhost` is refused before anything is sent                                                                                                                                                                           |
 
 - **What it writes:** milestones of the project `zz acceptance <run>` on the real service, with no ask and no card in
   Needs Terry, so no card turns red. It ends by stopping every `zz acceptance` milestone still listed, as
@@ -132,17 +132,17 @@ node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swim
 
 ## Files
 
-| File | Job |
-| --- | --- |
-| `cli/run.ts` | Parses the flags, refuses a remote service, registers the cases |
-| `cli/types.ts` | The case format, and what a case is given |
-| `cli/context.ts` | One case's folders, config files and stand-in services |
-| `cli/command.ts` | Starts the command, or a shell that runs it, and searches its output for the secret |
-| `cli/quote.ts` | Quoting for a Windows batch file, proven in `cli/selftest/` against a model of cmd.exe |
-| `cli/stub.ts` | The stand-in service: refusals, redirects, broken answers, silence |
-| `cli/flags.ts` | The report's flags, written out from the contract |
-| `cli/expect.ts` | The output rules and the one request |
-| `cli/cases/` | The cases, worst consequence first |
+| File             | Job                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `cli/run.ts`     | Parses the flags, refuses a remote service, registers the cases                        |
+| `cli/types.ts`   | The case format, and what a case is given                                              |
+| `cli/context.ts` | One case's folders, config files and stand-in services                                 |
+| `cli/command.ts` | Starts the command, or a shell that runs it, and searches its output for the secret    |
+| `cli/quote.ts`   | Quoting for a Windows batch file, proven in `cli/selftest/` against a model of cmd.exe |
+| `cli/stub.ts`    | The stand-in service: refusals, redirects, broken answers, silence                     |
+| `cli/flags.ts`   | The report's flags, written out from the contract                                      |
+| `cli/expect.ts`  | The output rules and the one request                                                   |
+| `cli/cases/`     | The cases, worst consequence first                                                     |
 
 ## Not covered
 
