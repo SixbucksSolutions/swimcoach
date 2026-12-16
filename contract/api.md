@@ -1,6 +1,6 @@
 # swimcoach HTTP API
 
-The MVP's HTTP contract, written by MVP-01 A on 2026-11-13. RFC 2119 keywords; the capitals are
+V1's HTTP contract, first written for the MVP by MVP-01 A on 2026-11-13. RFC 2119 keywords; the capitals are
 load-bearing. V2 MUST reproduce everything in this document. The schemas in [`schemas/`](schemas/) are
 its machine-checkable half: where the two disagree, this document wins, and the schema MUST be corrected
 in the same commit.
@@ -13,7 +13,7 @@ count active work only (6.3), which the prototype does not.
 
 ## 1. Conventions
 
-- **Base URL.** The MVP serves `https://swimcoach.sixbuckssolutions.workers.dev`. V2 MAY use another
+- **Base URL.** V1 serves `https://swimcoach.sixbuckssolutions.workers.dev`. V2 MAY use another
   host; every path below is relative to it.
 - **Times** are Unix epoch seconds, UTC, as JSON numbers, with an optional fraction. Durations carry
   their unit in the field name (`_hours`, `_minutes`).
@@ -477,7 +477,7 @@ switched on.**
   such as `if (env.X)` treats the string `"false"` or `"0"` as on.
 - **The production deployment's configuration MUST NOT define the switch at all,** so no value there can
   turn the test clock on.
-- **The switch's name and its one enabling value are the implementation's business.** The MVP uses a
+- **The switch's name and its one enabling value are the implementation's business.** V1 uses a
   Worker variable that only a separate test Worker (MVP-09) defines. V2 MAY use another mechanism, and
   it MUST fail closed in the same way.
 
@@ -498,7 +498,7 @@ setting differs. And V2 implements one header, so the black-box suite runs again
 **Consequences for MVP-09 and MVP-12.**
 
 - The timed cases (every golden fixture, staleness, stalls, the health states) MUST run against a test
-  deployment. For the MVP that is a second Worker with its own Durable Object, created with the local
+  deployment. For V1 that is a second Worker with its own Durable Object, created with the local
   token (the CI token cannot create Workers; `docs/planning/RESUME.md` risk 3). It sits behind Access
   like everything else.
 - Against production the suite can run only its clock-free cases: authentication, validation, the

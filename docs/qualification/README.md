@@ -136,8 +136,12 @@ server's state reaches the page; today that join is Terry's phone (`coverage.md`
 
 ## 4. Gaps, and what V2 MUST do about each
 
+**This section's bar is against V1** (Terry, 2026-12-16, localswim #0080: V2 rebuilds V1's behavior, not
+the MVP's). The gaps below were found in the MVP on 2026-11-14, and the table, its row numbers and its
+calls stand as recorded that day. The same audit of V1 is [`v1-coverage.md`](v1-coverage.md).
+
 B ranked the gaps (`coverage.md`, "Gaps that matter"); this section makes the call for V2 on each.
-**MUST close** means V2 MUST NOT replace the MVP until a black-box check covers the gap and V2 passes
+**MUST close** means V2 MUST NOT replace V1 until a black-box check covers the gap and V2 passes
 it. **MAY carry** means V2 MAY ship with the gap still open; the contract's rule itself still binds
 V2 either way.
 
@@ -171,7 +175,8 @@ shells) is in gap 1.
 - Both suites, unchanged, MUST pass against V2: API `clock-free` and UI on V2's production, API
   `full` and UI on its test deployment, with no case removed, skipped or weakened.
 - The gaps marked MUST close above MUST each have a black-box check that V2 passes.
-- The 4 manual-only ledger rows MUST be observed again on Terry's phone, since no suite checks them.
+- The manual-only ledger rows (4 in the MVP; `v1-coverage.md` section 7.1 marks V1's) MUST be observed
+  again on Terry's phone, since no suite checks them.
 - Terry's visual acceptance is a gate of its own, beside the suites (`docs/concept.md` section 14).
 
 ## 5. Not covered by this record
