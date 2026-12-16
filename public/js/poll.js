@@ -6,10 +6,16 @@
 // Sign-in (contract/api.md section 2). Once the Access session cookie expires, a poll comes back as a
 // redirect (an "opaqueredirect" under redirect: "manual"), a 401 or a 403. That is not the board being
 // unreachable, so it never counts toward OFFLINE. The page reloads once, so the browser navigates to
-// "/" and Access shows its login. One reload per AUTH_RELOAD_GAP_MS per tab (sessionStorage), so a
+// "/" and Access shows its login. One reload per RELOAD_GAP_MS per tab (sessionStorage), so a
 // board that refuses the poll while serving the page cannot loop. Past that, the health box reads SIGN
 // IN in OFFLINE's red, the displays gray out, and the warning line says to tap it; a tap reloads (the
 // home-screen web app has no reload button). The next good poll clears it.
+//
+// A retired API date (UX-236). When a release moves the API date, the date this page asks for answers
+// 404 (contract/api.md, Versioning), and only a newer page knows the new one. So a 404 also reloads the
+// page once per RELOAD_GAP_MS per tab, on a record of its own, so neither reason spends the other's
+// reload. Past that, or with no session storage, a 404 is a failed poll like any other: 75 s of them is
+// OFFLINE, never SIGN IN.
 
 import { restartBreath } from "./dom.js";
 import { dur, POLL_MS } from "./format.js";
@@ -18,15 +24,17 @@ import { toView } from "./state.js";
 
 /** @import { View } from "./view.js" */
 /** @import { Health } from "./health.js" */
-/** @typedef {'ok'|'auth'|'fail'} Outcome */
+/** @typedef {'ok'|'auth'|'retired'|'fail'} Outcome */
 
 const STATE_PATH = "/api/2026-12-15/state";
 const POLL_TIMEOUT_MS = 8000;
 // LIVE needs a successful poll in the last 75 s; past that the box is OFFLINE (Terry, 2026-11-15;
 // concept.md 3.1, UX-204, UX-205). At the 20 s poll that holds through three failed polls.
 const OFFLINE_AFTER_MS = 75_000;
-const AUTH_RELOAD_GAP_MS = 5 * 60_000;
+const RELOAD_GAP_MS = 5 * 60_000;
+// When this tab last reloaded itself, one sessionStorage record per reason.
 const AUTH_RELOAD_KEY = "swimcoach.authReloadAt";
+const RETIRED_RELOAD_KEY = "swimcoach.retiredReloadAt";
 // U+2026, the ellipsis glyph, drawn in Inter (docs/brand.md section 7), until the first poll lands.
 const ELLIPSIS = String.fromCharCode(8230);
 
@@ -49,7 +57,7 @@ let onView = null;
 /**
  * One poll: the View, or why there is none. A network error and the 8 s timeout are quiet failures;
  * a body that is not JSON, or one toView() refuses, is a failure that also reaches the console.
- * @returns {Promise<View|"auth"|"fail">}
+ * @returns {Promise<View|"auth"|"retired"|"fail">}
  */
 async function fetchView() {
   /** @type {Response} */
@@ -76,24 +84,29 @@ async function fetchView() {
   }
 }
 
-/** The page reloads once so Access can show its login; see the top of this file. */
-function onAuthFailure() {
+/**
+ * Reloads the page, at most once per RELOAD_GAP_MS for the reason `key` records; see the top of this
+ * file. The record is written before the reload, so a storage that cannot keep it never reloads.
+ * @param {string} key   the reason's sessionStorage key
+ * @returns {boolean}   whether the page is reloading
+ */
+function reloadOnce(key) {
   const now = Date.now();
   try {
-    const raw = sessionStorage.getItem(AUTH_RELOAD_KEY);
+    const raw = sessionStorage.getItem(key);
     let last = null;
     if (raw !== null) {
       last = Number(raw);
     }
     if (mayReload(last, now)) {
-      sessionStorage.setItem(AUTH_RELOAD_KEY, String(now));
+      sessionStorage.setItem(key, String(now));
       location.reload();
-      return;
+      return true;
     }
   } catch {
-    // No storage, so no record to stop a loop: show SIGN IN instead of reloading.
+    // No storage, so no record to stop a loop: do not reload.
   }
-  authFailed = true;
+  return false;
 }
 
 /**
@@ -116,7 +129,13 @@ async function poll() {
   try {
     const got = await fetchView();
     if (got === "auth") {
-      onAuthFailure();
+      // The reload lets Access show its login. Once it is spent, the box reads SIGN IN.
+      if (!reloadOnce(AUTH_RELOAD_KEY)) {
+        authFailed = true;
+      }
+    } else if (got === "retired") {
+      // The reload fetches a page that knows the new date. Once it is spent, this is a failed poll.
+      reloadOnce(RETIRED_RELOAD_KEY);
     } else if (got !== "fail") {
       lastView = got;
       lastOk = Date.now();
@@ -198,14 +217,18 @@ export function healthOf(view, lastOkMs, nowMs) {
 }
 
 /**
- * What a poll's response means: a redirect, a 401 or a 403 is a sign-in failure (api.md section 2);
- * any other non-2xx is a failed poll.
+ * What a poll's response means: a redirect, a 401 or a 403 is a sign-in failure (api.md section 2); a
+ * 404 is an API date the server no longer serves (api.md, Versioning); any other non-2xx is a failed
+ * poll.
  * @param {{type: string, status: number, ok: boolean}} res
  * @returns {Outcome}
  */
 export function outcomeOf(res) {
   if (res.type === "opaqueredirect" || res.status === 401 || res.status === 403) {
     return "auth";
+  }
+  if (res.status === 404) {
+    return "retired";
   }
   if (res.ok) {
     return "ok";
@@ -214,8 +237,8 @@ export function outcomeOf(res) {
 }
 
 /**
- * Whether a sign-in failure may reload the page now: no reload recorded in this tab, or the last one
- * at least AUTH_RELOAD_GAP_MS ago (or in the future, after a clock change).
+ * Whether the page may reload itself now for one reason: no reload recorded for it in this tab, or the
+ * last one at least RELOAD_GAP_MS ago (or in the future, after a clock change).
  * @param {number|null} lastReloadMs
  * @param {number} nowMs
  * @returns {boolean}
@@ -224,7 +247,7 @@ export function mayReload(lastReloadMs, nowMs) {
   if (lastReloadMs === null || Number.isNaN(lastReloadMs)) {
     return true;
   }
-  return nowMs - lastReloadMs >= AUTH_RELOAD_GAP_MS || nowMs < lastReloadMs;
+  return nowMs - lastReloadMs >= RELOAD_GAP_MS || nowMs < lastReloadMs;
 }
 
 /** For the breath check (test/page/breath-window.test.ts, UX-210). */
