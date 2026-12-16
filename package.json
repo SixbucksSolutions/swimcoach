@@ -8,10 +8,11 @@
   "scripts": {
     "postinstall": "npm ci --prefix cli && npm ci --prefix acceptance",
     "types": "wrangler types src/worker-configuration.d.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p cli/tsconfig.json && tsc --noEmit -p tsconfig.page.json && tsc --noEmit -p acceptance/tsconfig.json && tsc --noEmit -p tools/metrics-replay/tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p cli/tsconfig.json && tsc --noEmit -p tsconfig.page.json && tsc --noEmit -p acceptance/tsconfig.json && tsc --noEmit -p tools/metrics-replay/tsconfig.json && tsc --noEmit -p tools/local-service/tsconfig.json",
     "lint": "biome check --error-on-warnings . && node scripts/biome-no-infos.mjs",
     "test": "vitest run",
     "acceptance:selftest": "npm run selftest --prefix acceptance",
+    "acceptance:api": "node tools/local-service/run.ts --test-clock -- node acceptance/api/run.ts --suite full && node tools/local-service/run.ts -- node acceptance/api/run.ts --suite clock-free",
     "check": "wrangler types --check src/worker-configuration.d.ts && npm run typecheck && npm run lint && npm test && npm run acceptance:selftest"
   },
   "devDependencies": {

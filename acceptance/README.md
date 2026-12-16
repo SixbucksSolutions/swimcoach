@@ -6,10 +6,24 @@ swimcoach and checks every answer against [`contract/`](../contract/). It import
 `docs/planning/t4-interfaces.md`, "MVP-09".
 
 It is its own npm package, like `cli/`. The root `postinstall` runs `npm ci --prefix acceptance`, so
-`npm ci` at the root installs it. It is never part of `npm test`: it needs a network and an Access token.
-Its own selftest, which needs neither, runs in `npm run check`.
+`npm ci` at the root installs it. It is never part of `npm test` or `npm run check`: it needs a running
+service. Its own selftest, which needs none, runs in `npm run check`.
 
-## Run
+## Run it on this machine
+
+```
+npm run acceptance:api
+```
+
+This needs no deployment, no credential and no network, and takes about 15 seconds. It starts the service
+from this checkout with [`tools/local-service`](../tools/local-service/README.md) and runs both tiers on it:
+`full` with the test clock on, then `clock-free` with it off. CI's required `check` job runs the same command
+on every pull request and every push to `main`, before the browser suite, so a red API suite blocks a merge.
+
+The suite knows nothing about that tool. It gets a config file, as it does for a deployment, so V2 brings its
+own way to start a service and runs the suite unchanged.
+
+## Run it against a deployment
 
 ```
 node acceptance/api/run.ts --config <file> --suite clock-free|full
@@ -21,7 +35,7 @@ Both flags are required. There is no default config and no `--url`.
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--config <file>`    | A JSON file shaped like the CLI's config ([`contract/cli.md`](../contract/cli.md) section 5): `url`, `access_client_id`, `access_client_secret`. The secret goes only to the `url` beside it |
 | `--suite clock-free` | Cases that send no `Swimcoach-Test-Now` header. MAY run against production                                                                                                                   |
-| `--suite full`       | Every case. Needs a test deployment with the test clock on                                                                                                                                   |
+| `--suite full`       | Every case. Needs a service with the test clock on: the local one, or the test deployment                                                                                                    |
 
 Production uses `cli.json`. The test deployment uses `cli-test.json` beside it, which Terry makes by
 copying `cli.json` and changing `url`. An agent MUST NOT read or copy either file's values.
