@@ -38,6 +38,12 @@ jobs:
       - name: Run the API suite
         run: npm run acceptance:api
         timeout-minutes: 5
+      # The black-box command suite (localswim #0092): the swimcoach command against the same kind of
+      # local service and against a stand-in for its failures. It takes about 20 seconds, 15 of them
+      # the command's own time-out.
+      - name: Run the command suite
+        run: npm run acceptance:cli
+        timeout-minutes: 5
       # The black-box browser suite (localswim #0084), in WebKit against this checkout's public/.
       # docs/qualification/webkit-host-failures.md, Recommendations and E7: it runs in its full
       # order, and Mesa's shader cache is kept between jobs, because a fresh runner draws its first

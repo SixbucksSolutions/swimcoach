@@ -179,10 +179,15 @@ gap 1 to MUST**, for the reason in the table. Rows B listed as untested or inter
 rank (A12, A40, S10) MAY be carried on gap 8's reasoning; C27 (the CLI in cmd, PowerShell and POSIX
 shells) is in gap 1.
 
+**Closed since:** gap 1, on 2026-12-16, by the command suite in `acceptance/cli/` (localswim #0092), which CI runs on
+every pull request. Two rows are not in that run: C27's cmd and PowerShell wait for the suite's run on
+Windows, and exit 1 (C16) cannot be provoked from outside.
+
 **The bar V2 MUST clear**, as `docs/concept.md` section 14 asks:
 
 - Both suites, unchanged, MUST pass against V2: API `clock-free` and UI on V2's production, API
   `full` and UI on its test deployment, with no case removed, skipped or weakened.
+- The command suite (`acceptance/cli/`), unchanged, MUST pass against V2's command, on Linux and on Windows.
 - The gaps marked MUST close above MUST each have a black-box check that V2 passes.
 - The ledger rows no suite checks MUST be observed again on the device each one names. The MVP had 4.
   V1 has UX-163, UX-164, UX-166, UX-171 and UX-172 on the iPhone, and the wake lock, UX-213 on the iPhone
