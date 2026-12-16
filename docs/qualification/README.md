@@ -150,7 +150,7 @@ V2 either way.
 - Gap 2, `over_budget`: API-160, API-161, API-181 and API-185.
 - Gap 3, `stalled` as the reason: API-162 to API-164 and API-182.
 - Gap 7, the trend bin `up`: API-168 and API-169.
-- Of gap 7's edges, the two too-early gates alone (API-173 to API-176), and the call cutoffs from close by on
+- Of gap 7's edges, each too-early gate alone (API-173 to API-178), and the call cutoffs from close by on
   both sides (API-165 to API-167, with API-114), as are the trend bins' (API-166, API-168 to API-172, with API-103
   and API-106). The exact edges, the limit branches and the spark past 160 samples stay open.
 

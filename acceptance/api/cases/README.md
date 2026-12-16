@@ -18,7 +18,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 | API-126 to 129 | `active.ts`     | timed      | A pause, waiting cards, a raised cap, hours that go down        |
 | API-130 to 141 | `feed.ts`       | timed      | `feed` states, `spark` thinning                                 |
 | API-150 to 151 | `needs-me.ts`   | timed      | `needs_me` and the Needs Terry sentence                         |
-| API-160 to 176 | `golden.ts`     | timed      | The fixtures for each verdict, its order and its cutoffs        |
+| API-160 to 178 | `golden.ts`     | timed      | The fixtures for each verdict, its order and its cutoffs        |
 | API-180 to 185 | `verdicts.ts`   | timed      | Silent, an ask and done, each over the causes it outranks       |
 
 A fixture added to `contract/fixtures/` without a line in `golden.ts` stops the suite from loading.

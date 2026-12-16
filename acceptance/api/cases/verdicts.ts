@@ -30,7 +30,11 @@ interface Cause {
   readonly want: unknown;
 }
 
-/** Every cause below `silent` in api.md 6.6's table, each in a series that gives it alone. */
+/**
+ * Five of the seven causes below `silent` in api.md 6.6's table, each the card's verdict until time passes or
+ * an ask comes. API-124 has silence over the other two, too_early and under_budget. `small-over-cap` also has
+ * a running_late call, which MUST NOT count in a small block.
+ */
 const CAUSES: readonly Cause[] = [
   {
     id: "API-180",

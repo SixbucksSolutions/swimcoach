@@ -728,11 +728,30 @@ SPECS: tuple[Spec, ...] = (
     ),
     Spec(
         "four-samples",
-        "The three-samples series with a fourth report after the comparison sample: no longer too early to call.",
+        "The three-samples series with one more report, so four from the comparison sample on: no longer too early "
+        "to call.",
         4.0,
         6,
         (0, 1, 1, 2, 2, 3),
-        hours=(0.25, 0.5, 1.0, 1.4, 1.7, 2.0),
+        hours=(0.25, 0.5, 1.0, 1.5, 1.7, 2.0),
+    ),
+    Spec(
+        "history-under-45",
+        "The oldest of six samples is 44.4 active minutes old, with block used enough: too early to call on the "
+        "history alone.",
+        4.0,
+        6,
+        (0, 1, 1, 2, 2, 3),
+        hours=(0.5, 0.7, 0.9, 1.0, 1.1, 1.24),
+    ),
+    Spec(
+        "history-over-45",
+        "The history-under-45 series with its last report 1.8 active minutes later, so the oldest sample is 46.2 "
+        "minutes old: no longer too early to call.",
+        4.0,
+        6,
+        (0, 1, 1, 2, 2, 3),
+        hours=(0.5, 0.7, 0.9, 1.0, 1.1, 1.27),
     ),
 )
 

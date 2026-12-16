@@ -12,6 +12,8 @@ import chanceOver30 from "../../contract/fixtures/chance-over-30.json" with { ty
 import chanceUnder30 from "../../contract/fixtures/chance-under-30.json" with { type: "json" };
 import chanceUnder70 from "../../contract/fixtures/chance-under-70.json" with { type: "json" };
 import fourSamples from "../../contract/fixtures/four-samples.json" with { type: "json" };
+import historyOver45 from "../../contract/fixtures/history-over-45.json" with { type: "json" };
+import historyUnder45 from "../../contract/fixtures/history-under-45.json" with { type: "json" };
 import keyboard from "../../contract/fixtures/keyboard.json" with { type: "json" };
 import midnightRollover from "../../contract/fixtures/midnight-rollover.json" with { type: "json" };
 import morning from "../../contract/fixtures/morning.json" with { type: "json" };
@@ -58,6 +60,8 @@ const FIXTURES: readonly Fixture[] = [
   chanceUnder30,
   chanceUnder70,
   fourSamples,
+  historyOver45,
+  historyUnder45,
   keyboard,
   midnightRollover,
   morning,
@@ -98,6 +102,8 @@ const README_NAMES = [
   "chance-under-30",
   "chance-under-70",
   "four-samples",
+  "history-over-45",
+  "history-under-45",
   "keyboard",
   "midnight-rollover",
   "morning",
@@ -168,7 +174,7 @@ function problemsOf(fixture: Fixture, base: number): string[] {
 }
 
 describe("golden fixtures, contract/fixtures/", () => {
-  it("covers the thirty-six fixtures of the README's scenario table", () => {
+  it("covers the thirty-eight fixtures of the README's scenario table", () => {
     expect(FIXTURES.map((f) => f.name).toSorted()).toEqual(README_NAMES);
   });
 
