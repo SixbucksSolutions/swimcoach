@@ -2,6 +2,7 @@
 // the real page. Each report is complete (cli.md section 2), so a case does not need the one before it.
 import assert from "node:assert/strict";
 import { STATE_PATH } from "../api/transport.ts";
+import { COLOR } from "../ui/cases/overview-kit.ts";
 import type { Live, Shown } from "./live.ts";
 
 interface LiveCase {
@@ -51,9 +52,17 @@ function displays(shown: Shown, ...wanted: readonly RegExp[]): void {
   }
 }
 
-/** Asserts the milestone is in GO TO KEYBOARD, has no Card of its own, and shows its ask. */
+/**
+ * Asserts the milestone is in GO TO KEYBOARD on its red (docs/brand.md section 5, --bad-fill), has no Card of
+ * its own, and shows its ask. UX-047 also asks for a breath, which is the browser suite's to prove.
+ */
 function asks(shown: Shown, ask: string): void {
   assert.ok(shown.keyboard, "GO TO KEYBOARD does not name the milestone.");
+  assert.equal(
+    shown.keyboard.bg,
+    COLOR.badFill,
+    `GO TO KEYBOARD is ${shown.keyboard.bg}, not red.`,
+  );
   assert.equal(shown.card, undefined, "A red project has no Card of its own.");
   displays(shown, /go to keyboard:/iu);
   assert.ok(shown.display?.includes(ask), `The display does not show "${ask}": ${shown.display}`);
@@ -108,7 +117,7 @@ const cases: readonly LiveCase[] = [
   },
   {
     cites: "api.md 6.4, 6.6",
-    ids: ["UX-035", "UX-047", "UX-051", "UX-055"],
+    ids: ["UX-035", "UX-051", "UX-055"],
     title:
       "A milestone that asks for Terry goes to GO TO KEYBOARD, and its display shows its sentence",
     async run(live) {
@@ -118,7 +127,7 @@ const cases: readonly LiveCase[] = [
   },
   {
     cites: "api.md 6.4, 6.6",
-    ids: ["UX-035", "UX-047", "UX-051", "UX-055"],
+    ids: ["UX-035", "UX-051", "UX-055"],
     title: "Cards in Needs Terry with no sentence ask in the server's own words",
     async run(live) {
       await report(live, 1.5, [2, 0, 2, 4, 2]);
@@ -138,7 +147,7 @@ const cases: readonly LiveCase[] = [
       await live.see((shown) => {
         displays(shown, /\b10 of 10 tickets/iu, /every ticket in this block is finished/iu);
         assert.equal(shown.card, undefined, "A done milestone has no Card.");
-        assert.equal(shown.keyboard, false, "A done milestone asks for nothing.");
+        assert.equal(shown.keyboard, undefined, "A done milestone asks for nothing.");
       });
       await live.page.getByText(/GO CODE REVIEW/u).waitFor();
     },
@@ -154,7 +163,7 @@ const cases: readonly LiveCase[] = [
       await live.see((shown) => hasCard(shown, "1.80"));
       await live.run("stop");
       await live.see((shown) => {
-        assert.deepEqual(shown, { card: undefined, keyboard: false, display: undefined });
+        assert.deepEqual(shown, { card: undefined, keyboard: undefined, display: undefined });
       });
     },
   },

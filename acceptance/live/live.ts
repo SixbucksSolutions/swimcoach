@@ -16,6 +16,10 @@ import { type BrowserName, contextFor, launch } from "../ui/harness.ts";
 
 /** Every case follows this one milestone, so each step changes the card the step before it left. */
 const MILESTONE = "T01";
+/** The suite answers these itself (prepare.ts): Playwright would end the process before the stop. */
+const OWN_SIGNALS = Object.fromEntries(
+  ["handleSIGINT", "handleSIGTERM", "handleSIGHUP"].map((option) => [option, false]),
+);
 /** Three polls and some room. The waits between looks are what count, so a slow host gets longer. */
 const SEEN_WITHIN_MS = 18_000;
 
@@ -23,8 +27,8 @@ const SEEN_WITHIN_MS = 18_000;
 interface Shown {
   /** Its own Card, when it has one. */
   readonly card: CardInfo | undefined;
-  /** Whether GO TO KEYBOARD names it. */
-  readonly keyboard: boolean;
+  /** The GO TO KEYBOARD slot, when it names the milestone. */
+  readonly keyboard: CardInfo | undefined;
   /** Its project display's text, when it has one. */
   readonly display: string | undefined;
 }
@@ -56,7 +60,7 @@ async function shownOf(page: Page, title: string): Promise<Shown> {
   }
   return {
     card: own[0],
-    keyboard: cards.some((c) => c.name === "GO TO KEYBOARD" && c.detail?.includes(title) === true),
+    keyboard: cards.find((c) => c.name === "GO TO KEYBOARD" && c.detail?.includes(title) === true),
     display: text,
   };
 }
@@ -116,9 +120,17 @@ async function startLive(bench: Bench, browserName: BrowserName): Promise<Live> 
   const url = access.url.replace(/\/+$/u, "");
   const board = service.api;
   const { cli } = await bench.open("live");
+
+  async function stop(): Promise<void> {
+    const reply = await board.stop(board.project(), MILESTONE);
+    const gone = reply.status === 200 || errorCode(reply) === "not_tracked";
+    assert.ok(gone, `"${title}" could not be stopped: status ${reply.status}.`);
+  }
+  bench.onInterrupt(stop);
+
   const names = ["--project", board.project(), "--milestone", MILESTONE];
   const title = `${board.project()} ${MILESTONE}`;
-  const browser = await launch(browserName);
+  const browser = await launch(browserName, OWN_SIGNALS);
   const headers = {
     "CF-Access-Client-Id": access.accessClientId,
     "CF-Access-Client-Secret": access.accessClientSecret,
@@ -149,9 +161,7 @@ async function startLive(bench: Bench, browserName: BrowserName): Promise<Live> 
       ),
     async close() {
       try {
-        const reply = await board.stop(board.project(), MILESTONE);
-        const gone = reply.status === 200 || errorCode(reply) === "not_tracked";
-        assert.ok(gone, `"${title}" could not be stopped: status ${reply.status}.`);
+        await stop();
       } finally {
         await browser.close();
       }

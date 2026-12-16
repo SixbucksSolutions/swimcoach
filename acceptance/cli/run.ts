@@ -32,6 +32,7 @@ async function begin(): Promise<Bench> {
 
 const bench = await begin();
 const { api } = bench.service;
+bench.onInterrupt(() => api.cleanup());
 
 /** False runs the case; a sentence skips it and says why. */
 function skipReason(entry: CliCase): string | false {

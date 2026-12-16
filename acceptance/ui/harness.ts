@@ -8,6 +8,7 @@ import {
   type Browser,
   type BrowserContext,
   chromium,
+  type LaunchOptions,
   type Page,
   type Route,
   webkit,
@@ -87,11 +88,11 @@ function exampleBody(name: string): Json {
   return JSON.parse(readFileSync(new URL(`state.${name}.json`, EXAMPLES), "utf8")) as Json;
 }
 
-async function launch(name: BrowserName): Promise<Browser> {
+async function launch(name: BrowserName, options: LaunchOptions = {}): Promise<Browser> {
   if (name === "chrome") {
-    return await chromium.launch({ channel: "chrome" });
+    return await chromium.launch({ ...options, channel: "chrome" });
   }
-  return await webkit.launch();
+  return await webkit.launch(options);
 }
 
 async function contextFor(

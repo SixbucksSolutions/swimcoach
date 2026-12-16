@@ -106,14 +106,22 @@ function endTree(child: ChildProcess): void {
 
 /** Every command that has not ended. Its own process group keeps a signal to the suite from it. */
 const running = new Set<ChildProcess>();
-process.on("exit", () => {
+let over = false;
+
+/** Ends every command still running, and lets no other start. */
+function endCommands(): void {
+  over = true;
   for (const child of running) {
     endTree(child);
   }
-});
+}
+process.on("exit", endCommands);
 
 function start(launch: Launch, options: StartOptions): Promise<Run> {
   const { label, folders, secrets, stdin = "" } = options;
+  if (over) {
+    return Promise.reject(new Error(`${label}: the suite was interrupted.`));
+  }
   return new Promise((resolve, reject) => {
     const child = spawn(launch.file, launch.args, {
       cwd: folders.work,
@@ -163,4 +171,4 @@ function start(launch: Launch, options: StartOptions): Promise<Run> {
 }
 
 export type { Folders };
-export { launchCommand, launchShell, start, WINDOWS };
+export { endCommands, launchCommand, launchShell, start, WINDOWS };

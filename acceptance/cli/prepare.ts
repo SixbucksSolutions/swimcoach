@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { type Config, loadConfig } from "../api/config.ts";
 import { createHarness } from "../api/harness.ts";
+import { endCommands } from "./command.ts";
 import { type OpenCase, openCase } from "./context.ts";
 import { usesOurHome } from "./preflight.ts";
 import type { CaseContext, CliCase } from "./types.ts";
@@ -20,7 +21,7 @@ const COMMAND_FLAGS = {
 
 /** The loopback hosts, as `URL.hostname` writes them. */
 const LOOPBACK: readonly string[] = ["127.0.0.1", "[::1]", "localhost"];
-/** The signals that would end the process without its "exit" handlers, and the status each gives. */
+/** The signals that would end the process without its "exit" handlers, and the exit status for each. */
 const SIGNALS = { SIGHUP: 129, SIGINT: 130, SIGTERM: 143 } as const;
 
 interface CommandFlags {
@@ -39,6 +40,8 @@ interface Bench {
   readonly open: (id: string) => Promise<OpenCase>;
   /** Opens them for one case, runs it, and closes them whatever happens. */
   readonly runCase: (entry: Pick<CliCase, "id" | "run">) => Promise<void>;
+  /** Says what to clean up when a signal ends the suite, where no "after" hook runs. */
+  readonly onInterrupt: (work: () => Promise<void>) => void;
 }
 
 function isLocal(url: string): boolean {
@@ -53,7 +56,7 @@ function resolveWord(word: string): string {
   return word;
 }
 
-/** A temporary folder that goes when this process does, also when a signal ends it. */
+/** A temporary folder that goes when this process does. */
 function temporaryRoot(): string {
   const root = mkdtempSync(join(tmpdir(), "swimcoach-command-"));
   process.on("exit", () => {
@@ -64,10 +67,31 @@ function temporaryRoot(): string {
       process.stderr.write(`Warning: the temporary folder ${root} could not be removed.\n`);
     }
   });
-  for (const [signal, status] of Object.entries(SIGNALS)) {
-    process.once(signal, () => process.exit(status));
-  }
   return root;
+}
+
+/** What an interrupted suite still does before it ends. */
+let cleanUp: (() => Promise<void>) | undefined;
+let interrupted = false;
+
+function onInterrupt(work: () => Promise<void>): void {
+  cleanUp = work;
+}
+
+/** Ends the suite's commands, then cleans up, then exits. A second signal exits at once. */
+async function interrupt(status: number): Promise<void> {
+  if (interrupted) {
+    process.exit(status);
+  }
+  interrupted = true;
+  // First, so that no report arrives after the milestone it is about was stopped.
+  endCommands();
+  try {
+    await cleanUp?.();
+  } catch (error) {
+    process.stderr.write(`${(error as Error).message}\n`);
+  }
+  process.exit(status);
 }
 
 /** Throws, with a message for the person who typed the flags, unless the suite MAY start. */
@@ -94,6 +118,9 @@ async function prepare(flags: CommandFlags): Promise<Bench> {
 
   const command = flags.command.map(resolveWord);
   const root = temporaryRoot();
+  for (const [signal, status] of Object.entries(SIGNALS)) {
+    process.on(signal, () => interrupt(status));
+  }
   // The clock-free harness refuses to write anything that could touch Terry's own cards (api/guard.ts).
   const api = createHarness({ config, suite: "clock-free" });
   const service = { config: configPath, url: config.url, api };
@@ -114,7 +141,7 @@ async function prepare(flags: CommandFlags): Promise<Bench> {
 
   // This MUST finish before any case starts, so it is not a case itself.
   await runCase({ id: "preflight", run: usesOurHome });
-  return { service, access: config, local, open, runCase };
+  return { service, access: config, local, open, runCase, onInterrupt };
 }
 
 export type { Bench };

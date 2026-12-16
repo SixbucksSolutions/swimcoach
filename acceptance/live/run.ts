@@ -20,8 +20,12 @@ import { type Live, startLive } from "./live.ts";
 const USAGE =
   "Usage: node acceptance/live/run.ts --command <word> [--command <word> ...] --config <file> [--browser webkit|chrome] [--allow-remote]\nThis suite turns a card red on the service's board.\n";
 const USAGE_ERROR = 2;
-/** A case waits twice at most, so this is reached only by something that hangs. */
-const LIMIT = { timeout: 120_000 };
+/**
+ * Only something that hangs reaches this: the slowest case fails in about 25 s, and a command that hangs is
+ * ended, and named, after 45 s (../cli/command.ts). If every case and both hooks hang, a run takes about
+ * 7 minutes, inside the 10 that CI gives the step, so the failures still print.
+ */
+const LIMIT = { timeout: 50_000 };
 
 async function begin(): Promise<{ bench: Bench; browser: BrowserName }> {
   try {

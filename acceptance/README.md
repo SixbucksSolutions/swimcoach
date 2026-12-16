@@ -85,8 +85,9 @@ node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <
   after the same opening check, and with both output streams searched for the secret before an error can show them.
   Unless the opening check passes, it ends with exit 2, loads no page and runs no case. What that check shows, and
   what it cannot, is under "Safety" in the command suite's [Flags](#flags).
-- Its one milestone is named `zz acceptance <runId>`, and it is stopped at the end even when a case fails. It reads
-  only its own card and display, so other milestones MAY be on the board.
+- Its one milestone is named `zz acceptance <runId>`, and it is stopped at the end, also when a case fails or
+  Ctrl+C, SIGINT or SIGTERM ends the suite. Only a suite that is killed outright leaves it. The suite reads only its
+  own card and display, so other milestones MAY be on the board.
 - `live/` uses the browser suite's own helpers to find things on the page, and adds no V1 element name of its own.
 
 ## Files
@@ -170,7 +171,7 @@ node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swim
   the config file in that home. It cannot show that a command never looks elsewhere as well, for example in `report`
   alone.
 - **A command that hangs** is ended after 45 s, with whatever it started. So is one still running when the suite ends,
-  also by Ctrl+C or SIGTERM. A suite ended by a signal stops no milestone on the service.
+  also by Ctrl+C or SIGTERM. The suite stops its milestones on the service then too.
 - **The command MUST accept an `http:` address** in its config file: the local service and the stand-ins have no TLS.
 - **The secret** is looked for in both output streams of every run, not only in the cases about it.
 
