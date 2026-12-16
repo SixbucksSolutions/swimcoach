@@ -4,8 +4,9 @@
 //   API-010 to 016  routing                    API-120 to 129  time and active work (timed)
 //   API-020 to 030  validation                 API-130 to 141  feed and spark (timed)
 //   API-040 to 049  names and limits           API-150 to 151  needs_me (timed)
-//   API-060 to 066  lifecycle
+//   API-060 to 066  lifecycle                  API-160 to 178  more golden fixtures (timed)
 //   API-080         production's test_clock_disabled
+//                                              API-180 to 185  the order of causes (timed)
 import type { Case } from "../types.ts";
 import { accessCases } from "./access.ts";
 import { activeCases } from "./active.ts";
@@ -18,6 +19,7 @@ import { productionCases } from "./production.ts";
 import { routingCases } from "./routing.ts";
 import { timeCases } from "./time.ts";
 import { validationCases } from "./validation.ts";
+import { verdictCases } from "./verdicts.ts";
 
 function uniqueIds(list: Case[]): Case[] {
   const seen = new Set<string>();
@@ -42,4 +44,5 @@ export const cases: Case[] = uniqueIds([
   ...activeCases,
   ...feedCases,
   ...needsMeCases,
+  ...verdictCases,
 ]);

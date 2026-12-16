@@ -111,7 +111,9 @@ class Spec:
     oldest first; from report `held_from` on, one card sits in Needs Terry; one card is in progress
     while any card is unfinished and not held; the rest are ready for work.
 
-    Five things depart from that series, for the cases it cannot make. `held` is how many cards sit
+    Six things depart from that series, for the cases it cannot make. `hours` gives the active hours of
+    each report where they are not 10 minutes apart; each arrives as long after the first as it worked.
+    `held` is how many cards sit
     there from `held_from` on. `first_cap` is the cap until report `raised_from`, and `cap_hours` from
     then on. `pause_after` is a report that a pause follows: PAUSE_REPORTS copies of it go out, 10 minutes
     apart, with the same hours. `pause_moves` finishes that many cards
@@ -130,6 +132,7 @@ class Spec:
     pause_after: int | None = None
     pause_moves: int = 0
     restart_at: int | None = None
+    hours: tuple[float, ...] | None = None
 
 
 def load_prototype() -> ModuleType:
@@ -268,6 +271,11 @@ def lanes_of(spec: Spec, i: int, done: int) -> Lanes:
 def reports_of(spec: Spec) -> list[Report]:
     """Build the fixture's reports the way make-scenarios.py builds the mock's, plus the Spec's departures."""
     out: list[Report] = []
+    if spec.hours is not None:
+        for i, (hours, done) in enumerate(zip(spec.hours, spec.hist, strict=True)):
+            at_hours = round(hours - spec.hours[0], 4)
+            out.append(Report(at_hours, hours, lanes_of(spec, i, done), spec.cap_hours))
+        return out
     for i, done in enumerate(spec.hist):
         step = i + 1
         if spec.restart_at is not None and i >= spec.restart_at:
@@ -442,6 +450,8 @@ def render(spec: Spec) -> str:
 # The mock's eight scenarios (mocks/index.html ORDER), one representative project each, with the
 # exact inputs mocks/tools/make-scenarios.py gives that project. Then the four edge cases.
 FGA_T04 = (4.0, 7, (0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4))
+# One series that three of the edge fixtures read against their own cap and number of stories.
+TWO_LANDED = (0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2)
 SPECS: tuple[Spec, ...] = (
     Spec(
         "afternoon",
@@ -595,6 +605,153 @@ SPECS: tuple[Spec, ...] = (
         (0, 0, 0, 0, 0, 0, 0, 0, 0),
         held_from=8,
         held=4,
+    ),
+    # The verdicts and cutoffs no series above reaches (localswim #0094). Each edge fixture sits close to
+    # one cutoff, so a wrong cutoff fails, and never on it. README.md's "Cutoffs" table pairs them up.
+    Spec(
+        "small-at-cap",
+        "Two stories, one done, at exactly 2h of a 2h cap: not over budget yet, and too early to call does "
+        "not apply.",
+        2.0,
+        2,
+        (0, 0, 1, 1),
+        hours=(0.5, 1.0, 1.5, 2.0),
+    ),
+    Spec(
+        "small-over-cap",
+        "Two stories, one done, at 2.01h of a 2h cap: over budget, and the running-late call does not apply.",
+        2.0,
+        2,
+        (0, 0, 0, 1, 1),
+        hours=(0.5, 1.0, 1.25, 1.5, 2.01),
+    ),
+    Spec(
+        "stalled",
+        "Three of six stories landed together, then 50 minutes of work with no move, early in an 8h cap: "
+        "stalled, while the call is on time.",
+        8.0,
+        6,
+        (0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3),
+    ),
+    Spec(
+        "stalled-toss-up",
+        "One of six stories landed, then 50 minutes of work with no move: both stalled and a toss-up, and stalled "
+        "wins.",
+        6.0,
+        6,
+        (0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1),
+    ),
+    Spec(
+        "stalled-too-early",
+        "Nothing has moved in the first hour of an 8h cap: both stalled and too early to call, and stalled wins.",
+        8.0,
+        6,
+        (0,) * 6,
+    ),
+    Spec(
+        "chance-under-30",
+        "The chance on time is just under 30%: running late.",
+        4.0,
+        6,
+        TWO_LANDED,
+    ),
+    Spec(
+        "chance-over-30",
+        "The chance on time is just over 30%: a toss-up.",
+        3.5,
+        5,
+        TWO_LANDED,
+    ),
+    Spec(
+        "chance-under-70",
+        "The chance on time is just under 70%: still a toss-up.",
+        6.0,
+        5,
+        (0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2),
+    ),
+    Spec(
+        "trend-just-up",
+        "RTR rose by just over 0.05 in the look-back: up, not flat.",
+        4.0,
+        5,
+        TWO_LANDED,
+    ),
+    Spec(
+        "trend-almost-sharp-up",
+        "RTR rose by just under 0.20 in the look-back: up, not sharp up.",
+        6.0,
+        7,
+        (0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 5, 5, 5, 5),
+    ),
+    Spec(
+        "trend-almost-down",
+        "RTR fell by just under 0.05 in the look-back: flat, not down.",
+        3.0,
+        7,
+        (0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2),
+    ),
+    Spec(
+        "trend-just-down",
+        "RTR fell by just over 0.05 in the look-back: down, not flat.",
+        5.0,
+        7,
+        (0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3),
+    ),
+    Spec(
+        "trend-almost-sharp-down",
+        "RTR fell by just under 0.20 in the look-back: down, not sharp down.",
+        3.0,
+        5,
+        (0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3),
+    ),
+    Spec(
+        "block-under-15",
+        "1h of a 7h cap, 14.3% of it, with history and samples enough: too early to call on the block used alone.",
+        7.0,
+        6,
+        (0, 0, 1, 1, 2, 2),
+    ),
+    Spec(
+        "block-over-15",
+        "1h of a 6.5h cap, 15.4% of it: the block-under-15 series, and no longer too early to call.",
+        6.5,
+        6,
+        (0, 0, 1, 1, 2, 2),
+    ),
+    Spec(
+        "three-samples",
+        "Five reports, but only three from the comparison sample on: too early to call on the samples alone.",
+        4.0,
+        6,
+        (0, 1, 1, 2, 3),
+        hours=(0.25, 0.5, 1.0, 1.5, 2.0),
+    ),
+    Spec(
+        "four-samples",
+        "The three-samples series with one more report, so four from the comparison sample on: no longer too early "
+        "to call.",
+        4.0,
+        6,
+        (0, 1, 1, 2, 2, 3),
+        hours=(0.25, 0.5, 1.0, 1.5, 1.7, 2.0),
+    ),
+    Spec(
+        "history-under-45",
+        "The oldest of six samples is 44.4 active minutes old, with block used enough: too early to call on the "
+        "history alone.",
+        4.0,
+        6,
+        (0, 1, 1, 2, 2, 3),
+        hours=(0.5, 0.7, 0.9, 1.0, 1.1, 1.24),
+    ),
+    Spec(
+        "history-over-45",
+        "The history-under-45 series with its last report 1.8 active minutes later, so the oldest sample is 46.2 "
+        "minutes old: no longer too early to call.",
+        4.0,
+        6,
+        (0, 1, 1, 2, 2, 3),
+        hours=(0.5, 0.7, 0.9, 1.0, 1.1, 1.27),
     ),
 )
 

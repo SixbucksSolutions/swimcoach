@@ -6,6 +6,14 @@ import afternoon from "../../contract/fixtures/afternoon.json" with { type: "jso
 import allWaiting from "../../contract/fixtures/all-waiting.json" with { type: "json" };
 import alldone from "../../contract/fixtures/alldone.json" with { type: "json" };
 import allgreen from "../../contract/fixtures/allgreen.json" with { type: "json" };
+import blockOver15 from "../../contract/fixtures/block-over-15.json" with { type: "json" };
+import blockUnder15 from "../../contract/fixtures/block-under-15.json" with { type: "json" };
+import chanceOver30 from "../../contract/fixtures/chance-over-30.json" with { type: "json" };
+import chanceUnder30 from "../../contract/fixtures/chance-under-30.json" with { type: "json" };
+import chanceUnder70 from "../../contract/fixtures/chance-under-70.json" with { type: "json" };
+import fourSamples from "../../contract/fixtures/four-samples.json" with { type: "json" };
+import historyOver45 from "../../contract/fixtures/history-over-45.json" with { type: "json" };
+import historyUnder45 from "../../contract/fixtures/history-under-45.json" with { type: "json" };
 import keyboard from "../../contract/fixtures/keyboard.json" with { type: "json" };
 import midnightRollover from "../../contract/fixtures/midnight-rollover.json" with { type: "json" };
 import morning from "../../contract/fixtures/morning.json" with { type: "json" };
@@ -19,7 +27,22 @@ import raisedCap from "../../contract/fixtures/raised-cap.json" with { type: "js
 import restarted from "../../contract/fixtures/restarted.json" with { type: "json" };
 import resumed from "../../contract/fixtures/resumed.json" with { type: "json" };
 import silent from "../../contract/fixtures/silent.json" with { type: "json" };
+import smallAtCap from "../../contract/fixtures/small-at-cap.json" with { type: "json" };
+import smallOverCap from "../../contract/fixtures/small-over-cap.json" with { type: "json" };
 import stale from "../../contract/fixtures/stale.json" with { type: "json" };
+import stalled from "../../contract/fixtures/stalled.json" with { type: "json" };
+import stalledTooEarly from "../../contract/fixtures/stalled-too-early.json" with { type: "json" };
+import stalledTossUp from "../../contract/fixtures/stalled-toss-up.json" with { type: "json" };
+import threeSamples from "../../contract/fixtures/three-samples.json" with { type: "json" };
+import trendAlmostDown from "../../contract/fixtures/trend-almost-down.json" with { type: "json" };
+import trendAlmostSharpDown from "../../contract/fixtures/trend-almost-sharp-down.json" with {
+  type: "json",
+};
+import trendAlmostSharpUp from "../../contract/fixtures/trend-almost-sharp-up.json" with {
+  type: "json",
+};
+import trendJustDown from "../../contract/fixtures/trend-just-down.json" with { type: "json" };
+import trendJustUp from "../../contract/fixtures/trend-just-up.json" with { type: "json" };
 import zeroProgress from "../../contract/fixtures/zero-progress.json" with { type: "json" };
 import { THRESHOLDS } from "../../src/contract.ts";
 import { computeMetrics, finishedOf, totalOf } from "../../src/metrics/core.ts";
@@ -31,6 +54,14 @@ const FIXTURES: readonly Fixture[] = [
   alldone,
   allgreen,
   allWaiting,
+  blockOver15,
+  blockUnder15,
+  chanceOver30,
+  chanceUnder30,
+  chanceUnder70,
+  fourSamples,
+  historyOver45,
+  historyUnder45,
   keyboard,
   midnightRollover,
   morning,
@@ -44,8 +75,61 @@ const FIXTURES: readonly Fixture[] = [
   restarted,
   resumed,
   silent,
+  smallAtCap,
+  smallOverCap,
   stale,
+  stalled,
+  stalledTooEarly,
+  stalledTossUp,
+  threeSamples,
+  trendAlmostDown,
+  trendAlmostSharpDown,
+  trendAlmostSharpUp,
+  trendJustDown,
+  trendJustUp,
   zeroProgress,
+];
+
+/** The README's scenario table, sorted. */
+const README_NAMES = [
+  "afternoon",
+  "all-waiting",
+  "alldone",
+  "allgreen",
+  "block-over-15",
+  "block-under-15",
+  "chance-over-30",
+  "chance-under-30",
+  "chance-under-70",
+  "four-samples",
+  "history-over-45",
+  "history-under-45",
+  "keyboard",
+  "midnight-rollover",
+  "morning",
+  "offline",
+  "one-story",
+  "only-terry-left",
+  "over-cap",
+  "pause-in-look-back",
+  "paused",
+  "raised-cap",
+  "restarted",
+  "resumed",
+  "silent",
+  "small-at-cap",
+  "small-over-cap",
+  "stale",
+  "stalled",
+  "stalled-too-early",
+  "stalled-toss-up",
+  "three-samples",
+  "trend-almost-down",
+  "trend-almost-sharp-down",
+  "trend-almost-sharp-up",
+  "trend-just-down",
+  "trend-just-up",
+  "zero-progress",
 ];
 
 /** The README's frozen keys; every fixture MUST carry them. */
@@ -90,28 +174,8 @@ function problemsOf(fixture: Fixture, base: number): string[] {
 }
 
 describe("golden fixtures, contract/fixtures/", () => {
-  it("covers the nineteen fixtures of the README's scenario table", () => {
-    expect(FIXTURES.map((f) => f.name).toSorted()).toEqual([
-      "afternoon",
-      "all-waiting",
-      "alldone",
-      "allgreen",
-      "keyboard",
-      "midnight-rollover",
-      "morning",
-      "offline",
-      "one-story",
-      "only-terry-left",
-      "over-cap",
-      "pause-in-look-back",
-      "paused",
-      "raised-cap",
-      "restarted",
-      "resumed",
-      "silent",
-      "stale",
-      "zero-progress",
-    ]);
+  it("covers the thirty-eight fixtures of the README's scenario table", () => {
+    expect(FIXTURES.map((f) => f.name).toSorted()).toEqual(README_NAMES);
   });
 
   for (const fixture of FIXTURES) {

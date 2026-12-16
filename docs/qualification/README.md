@@ -145,6 +145,15 @@ B ranked the gaps (`coverage.md`, "Gaps that matter"); this section makes the ca
 it. **MAY carry** means V2 MAY ship with the gap still open; the contract's rule itself still binds
 V2 either way.
 
+**Closed on 2026-12-16** (localswim #0094), each by API cases that V2 MUST pass:
+
+- Gap 2, `over_budget`: API-160, API-161, API-181 and API-185.
+- Gap 3, `stalled` as the reason: API-162 to API-164 and API-182.
+- Gap 7, the trend bin `up`: API-168 and API-169.
+- Of gap 7's edges, each too-early gate alone (API-173 to API-178), and the call cutoffs from close by on
+  both sides (API-165 to API-167, with API-114), as are the trend bins' (API-166, API-168 to API-172, with API-103
+  and API-106). The exact edges, the limit branches and the spark past 160 samples stay open.
+
 | B's # | Gap | Rows | V2 | Reason |
 |---|---|---|---|---|
 | 1 | No black-box check of the real CLI against a deployment | C01 to C28 | MUST close | The CLI is how every project agent reports, so a V2 that broke it would cut every agent off the board and still pass every suite |
