@@ -22,7 +22,7 @@ import {
   watchDocument,
 } from "./controller-stand-ins.ts";
 
-/** LIVE holds 75 s after the last good poll, and not a millisecond longer (UX-204, UX-205). */
+/** LIVE holds 75 s after the last good poll, and not a millisecond longer (UX-234, UX-205). */
 const LIVE_UNTIL_MS = 75 * SEC;
 
 // The controller (public/js/main.js and the modules it wires), loaded into the page shell with fetch
@@ -75,14 +75,15 @@ describe("the controller on a steady board (UX-110)", () => {
     expect(changes()).toEqual([]);
   });
 
-  it("restarts the LIVE dot's breath through Web Animations, writing nothing", async () => {
+  it("restarts the LIVE dot's breath in phase through Web Animations, writing nothing", async () => {
     await loadPage(fresh(afternoon));
-    const breath = { currentTime: 15_000, playState: "running", play: vi.fn() };
+    const effect = { getComputedTiming: () => ({ duration: 2 * SEC }) };
+    const breath = { currentTime: 14_700, playState: "running", play: vi.fn(), effect };
     Object.assign($("#health i"), { getAnimations: () => [breath] });
     await revealed();
     const changes = watchDocument();
     await vi.advanceTimersByTimeAsync(POLL_MS);
-    expect([breath.currentTime, breath.play.mock.calls.length]).toEqual([0, 1]);
+    expect([breath.currentTime, breath.play.mock.calls.length]).toEqual([700, 1]);
     expect(changes()).toEqual([]);
   });
 });
@@ -131,9 +132,10 @@ describe("the controller on failed polls", () => {
   beforeEach(setUp);
   afterEach(tearDown);
 
-  it("turns OFFLINE 75 s after the last good poll, through three failed polls, never SIGN IN", async () => {
+  it("turns OFFLINE 75 s after the last good poll, however many polls fail, never SIGN IN", async () => {
     await loadPage(fresh(afternoon), new TypeError("Failed to fetch"));
     await vi.advanceTimersByTimeAsync(LIVE_UNTIL_MS);
+    expect(fetch).toHaveBeenCalledTimes(1 + LIVE_UNTIL_MS / POLL_MS);
     expect(health()).toEqual(["live", "LIVE", "live"]);
     await vi.advanceTimersByTimeAsync(5 * SEC);
     expect(health()).toEqual(["off", "OFFLINE", "off"]);
@@ -143,7 +145,7 @@ describe("the controller on failed polls", () => {
 
   it("counts a body it cannot read as a failed poll, and says why in the console", async () => {
     await loadPage(fresh(afternoon), { now: "soon" });
-    await vi.advanceTimersByTimeAsync(4 * POLL_MS);
+    await vi.advanceTimersByTimeAsync(LIVE_UNTIL_MS + 5 * SEC);
     expect(health()).toEqual(["off", "OFFLINE", "off"]);
     expect(stubs.reported).toHaveBeenCalledWith(expect.any(TypeError));
   });
@@ -162,7 +164,7 @@ describe("the controller on a sign-in failure", () => {
   it("shows SIGN IN, not OFFLINE, when the reload is spent, and a tap reloads", async () => {
     sessionStorage.setItem("swimcoach.authReloadAt", String(T0 - 60 * SEC));
     await loadPage(fresh(afternoon), 401);
-    await vi.advanceTimersByTimeAsync(4 * POLL_MS); // past OFFLINE's 75 s, still SIGN IN
+    await vi.advanceTimersByTimeAsync(LIVE_UNTIL_MS + 5 * SEC); // past OFFLINE's 75 s, still SIGN IN
     expect(stubs.reload).not.toHaveBeenCalled();
     expect(health()).toEqual(["off", "SIGN IN", "off"]);
     expect($("#warn").textContent).toBe("Signed out of the board. Tap here to sign in again.");
@@ -174,7 +176,7 @@ describe("the controller on a sign-in failure", () => {
     sessionStorage.setItem("swimcoach.authReloadAt", String(T0));
     await loadPage(401, fresh(afternoon));
     expect($("#health b").textContent).toBe("SIGN IN");
-    // The poll lands at 20 s; SIGN IN fades out for 0.3 s before LIVE is written (UX-183).
+    // The next poll lands; SIGN IN fades out for 0.3 s before LIVE is written (UX-183).
     await vi.advanceTimersByTimeAsync(POLL_MS + 300);
     expect([$("#health b").textContent, $("#warn").textContent]).toEqual(["LIVE", ""]);
   });

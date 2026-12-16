@@ -160,5 +160,5 @@ export function onLineChange(move) {
   moveAround = move;
 }
 
-/** For the breath check (test/page/breath-window.test.ts, UX-210). */
+/** For the breath check (test/page/breath-window.test.ts, UX-233). */
 export { FADE_MS };

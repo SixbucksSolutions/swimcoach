@@ -196,7 +196,7 @@ const motionCases: UiCase[] = [
       assert.deepEqual([arrive.easing, arrive.duration], ["ease-out", PHASE_MS]);
       // UX-179: the retract starts from where GO TO KEYBOARD sits. Polled mid-arrival, still inside its
       // 300 ms delay, the card is above the card area and has no distance to retract, so the arrival
-      // has to end first. Polls are 20 s apart in use.
+      // has to end first. Polls are 5 s apart in use.
       await untilMotionEnds(ctx);
       ctx.answer({ body: calm });
       await pollOnce(ctx);

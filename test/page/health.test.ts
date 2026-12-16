@@ -54,7 +54,7 @@ describe("healthOf", () => {
       ["off", "OFFLINE", 75.001, "Can't reach the board for 1m."],
     ],
     ["2 minutes after a report", aged(120), 5, ["live", "LIVE", 125, ""]],
-    // LIVE holds for 75 s after the last good poll (UX-204): three failed 20 s polls (UX-196).
+    // LIVE holds for 75 s after the last good poll, however many polls fail (UX-234).
     ["60 s after the last good poll", aged(60), 60, ["live", "LIVE", 120, ""]],
     ["75 s after the last good poll", aged(60), 75, ["live", "LIVE", 135, ""]],
     ["75.001 s after the last good poll", aged(60), 75.001, ["off", "OFFLINE", 75.001, gone("1m")]],

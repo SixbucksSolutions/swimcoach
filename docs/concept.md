@@ -197,24 +197,31 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   all-done board with working polls reads LIVE with the breathing dot, and the "No reports yet today."
   line and the done cards say the rest. STALE still wins while any project is unfinished, because a
   silent agent is the "all good in the hood" failure this box exists to catch.
-- **The page polls every 20 seconds** (Terry, 2026-11-15, localswim swimcoach #0047; UX-196). It
-  polled every 10 seconds until 2026-11-14, then every 30 (Terry, 2026-11-14: project agents report
-  "no more often than once every five minutes", so "we can lower web client poll to every 30
-  seconds"; UX-156). His "within 30 seconds" above was said at the 10 s poll, when 30 s was three
-  polls; the rule kept was three polls (60 s at the 20 s poll, UX-158, UX-159) until Terry set it
-  outright on 2026-11-15 (card #0050): "As long as we've had one successful poll in last 75 seconds,
-  we are live." His reason: it "gives time for two tries with buffer for status polls". At the 20 s
-  poll the window in fact spans three tries (20, 40 and 60 s, each with an 8 s timeout), so LIVE holds
-  through three failed polls and OFFLINE starts at 75 s (UX-204, UX-205). He kept STALE the same day: a silent agent on an unfinished board still turns the box
-  orange.
+- **The page polls every 5 seconds** (Terry, 2026-12-16, localswim swimcoach #0087: "Push goes V2,
+  let's do 5 second poll in V1"; UX-232; section 8, item 14). It polled every 10 seconds until
+  2026-11-14, then every 30 (Terry, 2026-11-14: project agents report "no more often than once every
+  five minutes", so "we can lower web client poll to every 30 seconds"; UX-156), then every 20 from
+  2026-11-15 (#0047; UX-196, UX-230). His "within 30 seconds" above was said at the 10 s poll, when
+  30 s was three polls; the rule kept was three polls (60 s at the 20 s poll, UX-158, UX-159) until
+  Terry set it outright on 2026-11-15 (card #0050): "As long as we've had one successful poll in last
+  75 seconds, we are live." His reason: it "gives time for two tries with buffer for status polls". The
+  75 s did not change with the 5 s poll: LIVE holds however many polls fail inside them, and OFFLINE
+  starts at 75 s (UX-234, UX-205). A poll still times out after 8 s, and while one is in flight the
+  page starts no other, so a board that hangs is asked every 10 s. He kept STALE on 2026-11-15: a
+  silent agent on an unfinished board still turns the box orange.
 
 - **The dot breathes whenever the box says LIVE** (Terry, 2026-11-15, card #0051: "Dot must be
   breathing whenever LIVE is up and 75 s is fine"). The breathing animation runs a fixed 80 seconds (40
-  cycles of 2 s) and is restarted by each successful poll (UX-210). 80 s outlasts the 75 s LIVE window,
-  the 1 s tick that turns the box OFFLINE and its 0.3 s fade. If the page's script freezes, the dot
-  stops by itself about 5 s after its LIVE window would have ended. A plain infinite animation would
+  cycles of 2 s), and each successful poll restarts it at the same point of its first cycle (UX-233),
+  so 78 to 80 s are left. That outlasts the 75 s LIVE window, the 1 s tick that turns the box OFFLINE
+  and its 0.3 s fade. If the page's script freezes, the dot stops by itself 3 to 5 s after its LIVE
+  window would have ended. A plain infinite animation would
   keep a dead page looking alive. Until #0051 the breath ran 30 s (15 cycles; 16 s at the 10 s poll,
   40 s at the 30 s poll, UX-197), so the box could read LIVE over a still dot.
+- **A good poll never makes the breath jump** (2026-12-16, card #0087; UX-233). Until then a good poll
+  set the breath back to its first frame (UX-210). A 20 s poll landed between two breaths, so that did
+  not show; a 5 s poll lands at the brightest point and would snap the dot dim every time. So the
+  restart keeps the breath's place in its cycle, for the dot and GO TO KEYBOARD together.
 - **A change of health box state fades** (Terry, 2026-11-14, localswim swimcoach #0036: "going from
   LIVE to STALE? do a fade out/in to draw my eye gently"; UX-183, UX-185, UX-186 and
   UX-235). The old state and its warning line fade out over 0.3 s, then the new ones fade in over 0.3 s while the displays ease into or
@@ -224,7 +231,7 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   0.3 s in which the new state fades in (localswim swimcoach #0088; UX-235). Until then they jumped. They
   land at once on the first render, under reduced motion, while the page is hidden, and while a project
   display is on screen.
-- The page polls `GET /api/2026-12-15/state` every 20 seconds.
+- The page polls `GET /api/2026-12-15/state` every 5 seconds.
 - **Alerts button:** when on, a new needs-you item plays a two-tone chime and calls `navigator.vibrate`.
   The page also jumps to the all-projects display. iOS Safari has no vibration API, so on the iPhone
   and the iPad it is chime only.
@@ -303,8 +310,9 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   confirmed: Terry, "chefs kiss to draw my eye." Each red project's own display still shows its full ask.
 - **GO TO KEYBOARD breathes in step with the LIVE dot.** Terry, 2026-11-13. Same 2 s `ease-in-out` cycle
   peaking together, same 40 cycles (UX-211; 8 at the 10 s poll, 20 at the 30 s poll, 15 until card
-  #0051), restarted by the same successful poll, and only while the health
-  box says LIVE. So a frozen or stale page stops both at once rather than leaving the red slot looking alive
+  #0051), restarted by the same successful poll at the same point of the cycle, even while a finger on
+  the displays holds that poll's paint back (UX-233), and only while the health box says LIVE.
+  So a frozen or stale page stops both at once rather than leaving the red slot looking alive
   (the dead-page tell in section 3.1). Measured: both animations read the same time to the millisecond
   after load, between polls and after a poll, both stop when OFFLINE and both restart together.
 - **One card per non-red project.** Solid background color, project name, RTR, trend arrow. Fixed
@@ -588,7 +596,7 @@ The MVP shape, set by Terry on 2026-11-13:
 ```
 project agent (Codex or Claude) --> swimcoach CLI --> Worker API (Cloudflare Access) --> Durable Object
                                                                                             |
-                                     phone browser <-- GET / and GET /api/state (every 20 s)
+                                     phone browser <-- GET / and GET /api/state (every 5 s)
 ```
 
 - **Project agents push their own status.** The agent working a project runs the swimcoach CLI at
@@ -693,7 +701,7 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
 | Project agents push complete updates through the swimcoach CLI (2026-11-13) | The agent moving the cards knows its milestone's cards and time, which no board can supply because cards are not tied to milestones; one hop, no relay | A swimcoach or monitoring agent relaying (the prototype's shape); server reading localswim directly; parsing the chatops text (fragile) |
 | Agents send raw counts and hours; server computes RTR | One definition in one place; the agent's 1.23 and the server's 1.24 differ only by rounding | Trusting each agent's own ratio |
 | Standard library Python, one HTML file | Runs on a dev box or NAS with nothing to install or build | A framework stack |
-| Page polls every 20 s (10 s until 2026-11-14, then 30 s until 2026-11-15) | Phones suspend tabs; polling recovers on its own; agents report at most every 5 minutes | Server push (SSE, WebSocket) |
+| Page polls every 5 s (10 s until 2026-11-14, 30 s until 2026-11-15, 20 s until 2026-12-16) | Phones suspend tabs; polling recovers on its own; agents report at most every 5 minutes | Server push (SSE, WebSocket) |
 | Health shown as LIVE/STALE/OFFLINE, displays grayed when not live | Terry's stated worst case is a stale dashboard reading as all good | A "last updated" timestamp alone |
 | RTR plus trend plus a call | Terry: RTR "feels necessary but not sufficient"; 0.80 trending up worries him less | RTR thresholds alone (the first version used < 0.8 = behind) |
 | Projection framed as "does every ticket land in the block" | Mathematically the same as projecting RTR to 1.0, and readable as "20m early" | Fitting a line to the RTR series |
@@ -772,13 +780,14 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     for example once the next increment has started. For the MVP, entries are removed only by the
     project agent's swimcoach CLI stop command, because that is easier. The MVP's page MUST NOT grow
     this control.
-14. **Push updates to the page (Terry, 2026-11-13).** The page polls `GET /api/state` every 20 seconds (10 until 2026-11-14, 30 until 2026-11-15),
-    and that is fine for the MVP. Push (server-to-page updates, for example SSE from the Board Durable
-    Object) is a goal for V1 and is REQUIRED for V2. V2 MUST still handle a phone that slept and lost
-    its connection, by reading the full state on wake. Worker-level Access does not support WebSockets,
+14. **Push updates to the page (Terry, 2026-11-13).** The page polls `GET /api/state` every 5 seconds
+    (10 until 2026-11-14, 30 until 2026-11-15, 20 until 2026-12-16), and polling is fine for the MVP. Push
+    (server-to-page updates, for example SSE from the Board Durable Object) was a goal for V1 and is
+    REQUIRED for V2. V2 MUST still handle a phone that slept and lost its connection, by reading the full
+    state on wake. Worker-level Access does not support WebSockets,
     so SSE over plain HTTP is the likely route on Cloudflare.
     **Decided 2026-12-16 (localswim #0078): push waits for V2, and V1 polls every 5 seconds instead.** Terry:
-    "Push goes V2, let's do 5 second poll in V1" (localswim #0087, not yet built). The reasons he was given:
+    "Push goes V2, let's do 5 second poll in V1" (built in localswim #0087; UX-232). The reasons he was given:
     agents report at most every 5 minutes, so push saves seconds; V2 rebuilds it from nothing; and it
     changes what LIVE and OFFLINE mean. For V2, from Cloudflare's Durable Objects pricing, lifecycle and
     limits pages, read that day: an open response stream keeps an object active and billed, so one object

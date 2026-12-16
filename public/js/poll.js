@@ -1,6 +1,6 @@
 // @ts-check
 // Polling and the health box (concept.md 3.1; contract/api.md 6 and 6.7; mock lines 517-546). Polls
-// GET /api/2026-12-15/state every 20 s and when the page comes back into view, and keeps the status
+// GET /api/2026-12-15/state every 5 s and when the page comes back into view, and keeps the status
 // line's health box and warning line current every second.
 //
 // Sign-in (contract/api.md section 2). Once the Access session cookie expires, a poll comes back as a
@@ -29,7 +29,7 @@ import { toView } from "./state.js";
 const STATE_PATH = "/api/2026-12-15/state";
 const POLL_TIMEOUT_MS = 8000;
 // LIVE needs a successful poll in the last 75 s; past that the box is OFFLINE (Terry, 2026-11-15;
-// concept.md 3.1, UX-204, UX-205). At the 20 s poll that holds through three failed polls.
+// concept.md 3.1, UX-234, UX-205), however many polls failed in between.
 const OFFLINE_AFTER_MS = 75_000;
 const RELOAD_GAP_MS = 5 * 60_000;
 // When this tab last reloaded itself, one sessionStorage record per reason.
@@ -140,7 +140,7 @@ async function poll() {
       lastView = got;
       lastOk = Date.now();
       authFailed = false;
-      restartBreath(); // the dot breathes 80 s from each good poll, past the LIVE window (UX-210)
+      restartBreath(); // the breath gets its full run again, past the LIVE window (UX-233)
       onView?.(got);
     }
   } finally {
@@ -250,5 +250,5 @@ export function mayReload(lastReloadMs, nowMs) {
   return nowMs - lastReloadMs >= RELOAD_GAP_MS || nowMs < lastReloadMs;
 }
 
-/** For the breath check (test/page/breath-window.test.ts, UX-210). */
+/** For the breath check (test/page/breath-window.test.ts, UX-233). */
 export { OFFLINE_AFTER_MS };

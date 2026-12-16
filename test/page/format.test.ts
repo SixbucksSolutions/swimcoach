@@ -138,7 +138,10 @@ describe("the constants", () => {
 
   it("keeps ALL apart from every card key, which is a JSON array", () => {
     expect(ALL.startsWith("[")).toBe(false);
-    expect(POLL_MS).toBe(20_000);
+  });
+
+  it("polls every 5 s (UX-232)", () => {
+    expect(POLL_MS).toBe(5000);
   });
 
   it("strikes the bell through only while alerts are off", () => {
