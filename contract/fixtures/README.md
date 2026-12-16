@@ -131,12 +131,43 @@ pace, projection, finish, chance) within `1e-9`.
 | `restarted` | Edge: the hours start again after 2h | 1.99 | null | null | null | gray |
 | `only-terry-left` | Edge: 5 of 6 finished, the last waits on Terry | 2.00 | sharp_up | 100% | on_time | red, not done |
 | `all-waiting` | Edge: every card waits on Terry at the newest report, none finished | null | flat | 6.0% | running_late | red |
+| `small-at-cap` | Verdict: 2 stories at exactly the 2h cap | 0.50 | null | null | null | green (D1, `under_budget`) |
+| `small-over-cap` | Verdict: 2 stories at 2.01h of 2h | 0.50 | sharp_up | 0.0% | running_late | yellow (D1, `over_budget`) |
+| `stalled` | Verdict: stalled, and nothing else wrong | 2.19 | sharp_up | 99.0% | on_time | yellow (`stalled`) |
+| `stalled-toss-up` | Verdict: stalled and a toss-up | 0.55 | sharp_up | 52.2% | toss_up | yellow (`stalled`) |
+| `stalled-too-early` | Verdict: stalled and too early to call | 0.00 | null | null | null | yellow (`stalled`) |
+| `chance-under-30` | Cutoff: chance just under 30% | 0.61 | flat | 29.7% | running_late | yellow |
+| `chance-over-30` | Cutoff: chance just over 30% | 0.65 | flat | 30.6% | toss_up | yellow |
+| `chance-under-70` | Cutoff: chance just under 70% | 1.20 | flat | 69.6% | toss_up | yellow |
+| `trend-just-up` | Cutoff: RTR up by 0.054 | 0.74 | up | 42.2% | toss_up | yellow |
+| `trend-almost-sharp-up` | Cutoff: RTR up by 0.196 | 1.22 | up | 87.8% | on_time | green |
+| `trend-almost-down` | Cutoff: RTR down by 0.048 | 0.47 | flat | 9.1% | running_late | yellow |
+| `trend-just-down` | Cutoff: RTR down by 0.053 | 0.80 | down | 38.8% | toss_up | yellow |
+| `trend-almost-sharp-down` | Cutoff: RTR down by 0.196 | 0.83 | down | 32.1% | toss_up | yellow |
+| `block-under-15` | Gate: 14.3% of the block used, history and samples enough | 2.33 | null | null | null | gray |
+| `block-over-15` | Gate: the same series, 15.4% of the block used | 2.17 | sharp_up | 93.3% | on_time | green |
+| `three-samples` | Gate: 3 samples from the comparison sample on, history and block enough | 1.00 | null | null | null | gray |
+| `four-samples` | Gate: the same series with a fourth | 1.00 | sharp_up | 70.4% | on_time | green |
 
 **Every value of `paused` MUST equal `allgreen`'s.** The generator refuses to write the fixtures otherwise:
 it is Terry's "agent work shouldn't get punished because I took a nap" as a test. In `pause-in-look-back`
 the pause's reports share one moment in active time, all equally close to the look-back, and the first
 received is the comparison sample. In `all-waiting` the newest report stores no sample, so the trend is that
 of the samples before it while `rtr` and `work` are `null`.
+
+**Cutoffs.** Each cutoff has a fixture close by on both sides, so an implementation with a wrong one fails, and
+none on it, where floating point may differ:
+
+| Cutoff | Just below | Just above |
+| --- | --- | --- |
+| Chance 0.30 | `chance-under-30`, 0.2973 | `chance-over-30`, 0.3063 |
+| Chance 0.70 | `chance-under-70`, 0.6959 | `resumed` and `four-samples`, 0.7042 |
+| Trend -0.20 | `offline`, -0.2087 | `trend-almost-sharp-down`, -0.1961 |
+| Trend -0.05 | `trend-just-down`, -0.0529 | `trend-almost-down`, -0.0480 |
+| Trend +0.05 | `chance-over-30`, +0.0469 | `trend-just-up`, +0.0536 |
+| Trend +0.20 | `trend-almost-sharp-up`, +0.1959 | `silent`, +0.2222 |
+| Block used 0.15 | `block-under-15`, 0.1429 | `block-over-15`, 0.1538 |
+| 4 samples | `three-samples`, 3 | `four-samples`, 4 |
 
 The `silent`, `stale` and `offline` scenarios differ from the others by time passing after the last
 report, or by the page losing the board. The frozen format has no "now", so those fixtures carry only
@@ -183,6 +214,7 @@ prototype's value. D1 is decided, so it is not here: see "Expected keys".
 3. **"At least 4 samples lie in that span" (concept.md section 4.6).** The prototype counts the samples
    from the comparison sample (the one closest to 60 minutes back) through the newest, both included,
    not the samples in the 45-minute history span. The concept's wording allows either reading.
+   `four-samples` holds the prototype's: it has only 3 samples in the 45 minutes.
 4. **No time span gives no chance (concept.md section 4.4).** The concept says only that no time left
    gives 0. `chance_to_finish()` also returns 0 when the clock did not move over the look-back. No
    fixture hits this.
