@@ -40,7 +40,7 @@ auto-merge, and push docs-only changes straight to `main`.
    It answers only while Terry is connected. If it refuses, ask the keeper for what you need from
    the board rather than work without a card.
 6. **Tell Terry in a few lines where things stand** ([Where it stands](#where-it-stands)), then carry on
-   with [the next piece of work](#next-plan-release-v009-a-page-that-moves-with-the-news) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
+   with [the next piece of work](#next-release-v009-a-page-that-moves-with-the-news) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
 
 ## What you own
 
@@ -108,90 +108,36 @@ auto-merge, and push docs-only changes straight to `main`.
   times as `h:mmam`. Its pull requests are yours to review and merge.
 - **Archive a dev lead** once its pull requests are merged and its worktrees removed.
 
-## Next: plan release v0.09, a page that moves with the news
+## Next: release v0.09, a page that moves with the news
 
-**Epic #0078, in Backlog until Terry's own words in this session move it.** He asked for this handoff on
-2026-12-16, after completing v0.08; the prompt he starts you with says what he approves. Planning is not
-building: a dev lead MUST NOT start until he has seen the turns and stories and says go.
+**Epic #0078 is In Progress, planned, and waiting for Terry's approval (2026-12-16).** A dev lead MUST NOT
+start until he approves the plan and says to start one. The plan and its `agentspace-plan` block are in the
+epic's description, and each story's card carries what the architect found in the code.
 
-**Work it the way v0.08 went**, which he approved at each step: gather the facts, bring him one decision at a
-time with a recommendation and what it changes on his screen, then write the turns and stories with their
-`agentspace-plan` block into the epic's description and show him the plan. Each story gets its own card then,
-titled `E0.09-T<nn>-S<mm>: `.
+**His two decisions, 2026-12-16:** gray and slate stay as they are ("whatever you recommend is fine",
+concept.md section 8 item 3), and "Push goes V2, let's do 5 second poll in V1" (item 14, with what V2 needs to
+know about push).
 
-### The three stories, and what is already known
+**One turn, T01, with a 3 hour cap:**
 
-Their original text is in the epic. What follows was checked against the code on 2026-12-16 at 7f5cc1c.
+| Story | What | New ledger rows |
+| --- | --- | --- |
+| #0087, E0.09-T01-S01 | The page polls every 5 s. The LIVE dot's breath restarts on each good poll, and its 2 s cycle does not divide 5 s, so the restart has to keep its phase or the dot jumps | UX-232 to UX-234 |
+| #0088, E0.09-T01-S02 | Cards glide when the warning line comes and goes | UX-235 |
+| #0089, E0.09-T01-S03 | An open page reloads itself once on a 404, so a later API date move does not leave it on OFFLINE. The architect's addition; Terry MAY cut it | UX-236 |
 
-**1. Push updates instead of the poll (was #0025).** [concept.md](concept.md) section 8 item 14: "a goal for V1
-and is REQUIRED for V2", with server-sent events (SSE) as the likely route.
-
-- **What he would see:** little. The page polls every 20 s (`POLL_MS`, `public/js/format.js`), so news is at most
-  about 20 s old on arrival, and push makes it about a second. Agents may report a milestone at most every 5
-  minutes and MUST at least every 10 ([swimcoach-reporting.md](agents/swimcoach-reporting.md)), so the wait
-  for a report dwarfs the wait for a poll.
-- **It moves the API date.** Adding an endpoint MUST get a new date ([api.md](../contract/api.md), "Versioning"),
-  and the old date then answers 404. Two things follow:
-  - Any page open at the deploy shows OFFLINE until it is closed and reopened.
-  - Every copy of the CLI must be updated. The keeper pulls on the laptop, whose copy the projects use.
-- **The fix for the first is follow-up 1 in the comment on epic #0079:** reload once on a 404, as the page
-  already does for a sign-in failure (`onAuthFailure`, `public/js/poll.js`). It helps only a page that already
-  runs it, so it MUST be live, and Terry's page reopened on it, before the date moves. Taking it from v0.10
-  into v0.09 is his call.
-- **The rules it touches:** UX-204, UX-205 and UX-210 define LIVE, OFFLINE and the breathing dot by "a good poll
-  in the last 75 s", and UX-110 says a quiet poll changes nothing. With push, "good poll" needs a new
-  meaning, such as a heartbeat. The page MUST still read full state on wake.
-- **The server side:** `src/routes/state.ts` builds the body, and one Durable Object (`src/board/board.ts`)
-  holds all state. Colors and words also change as time passes with no report (silent, stalled), so sending
-  only on a report is not enough.
-- **Cost, from Cloudflare's Durable Objects pricing, lifecycle and limits pages, read 2026-12-16:** an object that
-  is idle and able to hibernate is not billed for duration, so today's poll costs almost nothing. An object stays
-  active "while a request, RPC call, response stream, WebSocket, or pending I/O is in flight", so an open stream
-  is billed the whole time. One object awake all day is 86,400 s at 128 MB, or about 332,000 GB-s in a 30-day
-  month. Terry has Workers Paid (concept.md section 14), which includes 400,000 a month for the whole account
-  and then charges $12.50 per million. **Not checked:** what the account's other objects use. No page read says
-  what happens to an open stream when its Access session expires.
-- **A faster poll is the cheap middle.** Every 5 s instead of 20 s is about 518,000 object requests in a 30-day
-  month from one page open all day, of 1 million included, with no new endpoint and no new API date.
-- **Not checked either:** whether SSE survives the iPad's home-screen web app sleeping and waking. Prove it
-  on the test Worker `swimcoach-test` before planning a turn around it; the keeper deploys that.
-
-**2. Glide the slots when the warning line comes and goes (was #0041).** The smallest and best understood.
-
-- **Today:** when STALE, OFFLINE or SIGN IN appears or goes, the card slots jump to their new sizes. UX-184 and
-  [brand.md](brand.md) section 6 both call that an unfinished follow-up.
-- **Why:** `write()` in `public/js/health.js` sets the warning line's text, the card area changes height, and a
-  `ResizeObserver` in `public/js/main.js` calls `fitOverview()` with no motion. By then the old positions are gone.
-- **The pieces exist:** `snapshot()` and `play()` in `public/js/motion.js` already glide cards across the 3/6 resize
-  (4/9 on the iPad). The snapshot has to be taken before the warning line is written.
-- **Watch for:** the refit lands at the Health box's swap, 0.3 s into its fade, and can cut off a card glide
-  already running (the review of pull request #56). Nothing may move on the first render, under reduced
-  motion, or while a project display is on screen (UX-190).
-- **Ledger:** UX-184 gets a new row that supersedes it, and brand.md section 6 loses its "do not move yet" line.
-
-**3. Confirm or drop the gray and dark slate card colors (was #0030): decided.** Terry, 2026-12-16, on the
-recommendation to keep both unchanged: "whatever you recommend is fine" (concept.md section 8 item 3). No page
-code changes. What is left is in the ledger, which moves by pull request: the "needs Terry, c8 item 3" notes on
-UX-033, UX-034, UX-041 and UX-063. They go with the first v0.09 pull request that touches the ledger.
-
-### The architect's suggestion, which Terry has not seen
-
-Suggestions from the architect that closed v0.08, to check rather than inherit:
-
-- **Ask about the colors first.** It is one question, and it may finish a story.
-- **Then ask whether push belongs in V1 at all.** The lean is to leave it to V2: the gain on his screen is
-  seconds, and V2 is a zero-reuse rewrite that must build it again. Against that, he named it a V1 goal, and a
-  trial in V1 would teach V2 what Access, sleep and cost do. Bring him the facts above and the missing ones.
-- **Possible turns:** T01 with the glide and the reload on a 404, which touch different files and do not wait on
-  each other; then T02 with push, only if he wants it. Without push, v0.09 is one small turn.
+The cap's basis: v0.07-T02, two page stories, took 1 h 50 min to its last merge, and v0.08's one-story turns
+took 42 and 47 min.
 
 ### Starting it, once he says so
 
-1. Move #0078 to In Progress with a comment quoting him.
-2. Add `v0.09` to `scripts/milestones.json` by pull request. The list is empty and the reporter is stopped, so ask
-   the keeper to pull and arm it after the merge. The milestone needs tickets to count, so in v0.08 it
-   started after the story cards existed (pull request #92).
-3. When he starts a turn, follow the "Starting a dev lead" and "Messages during a turn" rows below.
+1. Add `v0.09` (start 2026-12-16T18:31:59Z, when #0078 entered In Progress; tickets 87, 88 and 89) and
+   `v0.09-T01` to `scripts/milestones.json` by pull request. The list is empty and the reporter is stopped, so
+   ask the keeper to pull and arm it after the merge.
+2. Ask the keeper for the turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
+   below.
+3. Terry's open page runs the old code until he closes and reopens the app, so ask him to after the last
+   deploy.
 
 ### Just closed: release v0.08
 
@@ -206,15 +152,15 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 1:30pm Eastern.** Release v0.08 is live and closed, and v0.09 is next to plan. No dev lead or turn lease is held, and the
+**As of 2026-12-16, 2:00pm Eastern.** Release v0.08 is live and closed, and v0.09 is planned and waits for Terry's approval. No dev lead or turn lease is held, and the
 reporter has nothing to report until the next release. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Three proposed release epics are in Backlog, #0078 to #0080. Terry has completed every other card |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is next (above). v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) is In Progress, with its stories #0087 to #0089 in Ready For Work. Two proposed release epics are in Backlog, #0079 and #0080. Terry has completed every other card |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is planned (above). v0.10 (#0079, reporting and deploy hygiene) and v0.11 (#0080, ready for V2) are proposals until Terry pulls one. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 158 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 158 of 158 on pull request #96, 2026-12-15. Run it alone: a second browser run or any CPU-heavy job at the same time makes UX-184 and others fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |

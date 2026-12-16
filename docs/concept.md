@@ -757,6 +757,15 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     Object) is a goal for V1 and is REQUIRED for V2. V2 MUST still handle a phone that slept and lost
     its connection, by reading the full state on wake. Worker-level Access does not support WebSockets,
     so SSE over plain HTTP is the likely route on Cloudflare.
+    **Decided 2026-12-16 (localswim #0078): push waits for V2, and V1 polls every 5 seconds instead.** Terry:
+    "Push goes V2, let's do 5 second poll in V1" (localswim #0087, not yet built). The reasons he was given:
+    agents report at most every 5 minutes, so push saves seconds; V2 rebuilds it from nothing; and it
+    changes what LIVE and OFFLINE mean. For V2, from Cloudflare's Durable Objects pricing, lifecycle and
+    limits pages, read that day: an open response stream keeps an object active and billed, so one object
+    streaming all day uses about 332,000 GB-s in a 30-day month, of 400,000 included for the whole account.
+    An idle object that can hibernate is not billed for duration, so polling costs almost none. No page read
+    says what happens to an open stream when its Access session expires, or when an iPad's home-screen web
+    app sleeps and wakes; V2 MUST test both (RFC 2119 keywords).
 15. **Is a done milestone a GO TO KEYBOARD call? (open, Terry, 2026-11-14).** A done milestone MAY
     become a Needs Terry call, because reviewing a four-hour block's code is keyboard work: "I _do_ need
     to code review a four hour chunk of work which is definitely not something I do on my phone." That
