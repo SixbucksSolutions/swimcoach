@@ -1,0 +1,13 @@
+{
+  // A Node program, so it gets Node's types and not the Worker types the root tsconfig.json uses:
+  // the same arrangement as tools/metrics-replay/tsconfig.json, for the same reasons.
+  "extends": "../../tsconfig.json",
+  // erasableSyntaxOnly makes tsc refuse what Node's type stripping cannot run: enums, namespaces,
+  // parameter properties.
+  "compilerOptions": {
+    "typeRoots": ["../../acceptance/node_modules/@types"],
+    "types": ["node"],
+    "erasableSyntaxOnly": true
+  },
+  "include": ["./**/*.ts"]
+}
