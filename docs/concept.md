@@ -701,8 +701,11 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
    `docs/planning/v0.08-metrics-data.md`. The values: trend bins (0.05, 0.20), call cutoffs (70%, 30%), look-back 60 min,
    history 45 min, block used 15%, stalled 45 min, all three times in active minutes, silent 25 min. The call cutoffs and trend bins are
    hard-coded in `index.html`; the rest are environment variables.
-3. **Gray and done card colors** were added by the Architecture chat. Terry specified only green,
-   yellow and red. He has not objected, and has not confirmed.
+3. **Gray and slate colors: confirmed 2026-12-16 (localswim #0078).** Terry specified only green, yellow
+   and red; the Architecture chat added gray (not enough fresh data: too early to call, or a silent agent) and
+   dark slate (done). Shown both on today's page at his iPad's size, he took the architect's recommendation to
+   keep both unchanged: "whatever you recommend is fine". His words of 2026-11-14 already leaned that way:
+   gray in section 3.2, slate in item 15.
 4. **Reading localswim directly.** Terry called it "below planning radar" and deferred to Claude. The
    localswim README shows an HTTP API with an OpenAPI spec, `board get --view lanes` and
    `activity list`. Only the README was read, not the spec or code, and no card-count field was

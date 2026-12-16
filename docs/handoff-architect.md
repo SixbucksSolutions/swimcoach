@@ -144,12 +144,15 @@ and is REQUIRED for V2", with server-sent events (SSE) as the likely route.
 - **The server side:** `src/routes/state.ts` builds the body, and one Durable Object (`src/board/board.ts`)
   holds all state. Colors and words also change as time passes with no report (silent, stalled), so sending
   only on a report is not enough.
-- **Cost, from Cloudflare's pricing page, read 2026-12-16:** an object is billed while it cannot hibernate,
-  and an open stream probably prevents that; no page says so for SSE. One object awake all day is
-  86,400 s at 128 MB, or about 332,000 GB-s in a 30-day month. Terry has Workers Paid (concept.md section 14),
-  which includes 400,000 a month for the whole account and then charges $12.50 per million. **Not checked:**
-  what the account's other objects and the 20 s poll already use, and how a stream behaves through Access
-  when its session expires.
+- **Cost, from Cloudflare's Durable Objects pricing, lifecycle and limits pages, read 2026-12-16:** an object that
+  is idle and able to hibernate is not billed for duration, so today's poll costs almost nothing. An object stays
+  active "while a request, RPC call, response stream, WebSocket, or pending I/O is in flight", so an open stream
+  is billed the whole time. One object awake all day is 86,400 s at 128 MB, or about 332,000 GB-s in a 30-day
+  month. Terry has Workers Paid (concept.md section 14), which includes 400,000 a month for the whole account
+  and then charges $12.50 per million. **Not checked:** what the account's other objects use. No page read says
+  what happens to an open stream when its Access session expires.
+- **A faster poll is the cheap middle.** Every 5 s instead of 20 s is about 518,000 object requests in a 30-day
+  month from one page open all day, of 1 million included, with no new endpoint and no new API date.
 - **Not checked either:** whether SSE survives the iPad's home-screen web app sleeping and waking. Prove it
   on the test Worker `swimcoach-test` before planning a turn around it; the keeper deploys that.
 
@@ -166,19 +169,10 @@ and is REQUIRED for V2", with server-sent events (SSE) as the likely route.
   motion, or while a project display is on screen (UX-190).
 - **Ledger:** UX-184 gets a new row that supersedes it, and brand.md section 6 loses its "do not move yet" line.
 
-**3. Confirm or drop the gray and dark slate card colors (was #0030).** Terry's decision, and perhaps already
-made. Concept.md section 8 item 3 (written 2026-11-13) and the card (2026-11-14, 4:54pm Eastern) say he never
-confirmed them. He said these on 2026-11-14, the first that morning and the second that evening, and neither
-record takes them into account:
-
-- **Gray:** "let's change agent silent to the 'too early to call' gray. We can describe that color as 'not
-  enough FRESH data to signal green/yellow'" (concept.md section 3.2). He chose to use it more.
-- **Slate:** "slate feels right. Red means 'blocked' so we need another action color" (concept.md section 8 item
-  15), about the GO CODE REVIEW line. A done card no longer sits on the overview (UX-173), so slate shows
-  only there and on a done project's own display.
-
-So the question for him is a confirmation, not a design. If he confirms, no code changes: close item 3, the
-"needs Terry" notes on UX-041 and UX-063, and AGENTS.md's "Open questions waiting on Terry".
+**3. Confirm or drop the gray and dark slate card colors (was #0030): decided.** Terry, 2026-12-16, on the
+recommendation to keep both unchanged: "whatever you recommend is fine" (concept.md section 8 item 3). No page
+code changes. What is left is in the ledger, which moves by pull request: the "needs Terry, c8 item 3" notes on
+UX-033, UX-034, UX-041 and UX-063. They go with the first v0.09 pull request that touches the ledger.
 
 ### The architect's suggestion, which Terry has not seen
 

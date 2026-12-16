@@ -273,5 +273,4 @@ and `git fetch` in `C:\Projects\swimcoach`. Commit hashes stay identical.
 
 ## Open questions waiting on Terry
 
-See concept.md section 8. The most visible: whether to keep the gray (too early) and dark
-slate (done) card colors beyond green, yellow and red.
+See concept.md section 8. The gray and slate card colors were confirmed on 2026-12-16 (item 3).
