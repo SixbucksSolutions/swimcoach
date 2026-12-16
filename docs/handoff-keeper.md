@@ -186,14 +186,14 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-12-15, after release v0.07 closed out (epic #0076).** If a line here is stale,
+**As of 2026-12-16, after release v0.08 closed out (epic #0077).** If a line here is stale,
 `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | No lease is held: Terry had the last one (the architect's, made 2026-12-15) released at 1:11pm Eastern that day so the host stops. A new one is made when Terry asks for the architect or a turn |
-| The architect | Its session is alive and idle. Release v0.07 is closed: stories #0081 to #0084 and the epic #0076 are Completed (Terry, 2026-12-15), and both v0.07 milestones were stopped. No next release is approved; v0.08 to v0.11 are in Backlog |
+| swimcoach's host | Only the architect's lease is held (size `m`, made 2026-12-16); it ends 8:44pm Eastern that day and no turn lease is held. A new one is made when Terry asks for the architect or a turn |
+| The architect | Its session is alive and idle. Release v0.08 is closed: epic #0077 is in Ready For Review and both v0.08 milestones were stopped (Terry, 2026-12-16: "Yes, close it out"). No next release is picked; v0.09 to v0.11 are in Backlog |
 | The board | Nothing is in flight. #0072 (WebKit host-timing failures) is in Backlog |
 | Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
 | The board watcher | Re-arm it in "Start here" after every `/clear` |
