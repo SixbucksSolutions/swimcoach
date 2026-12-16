@@ -27,7 +27,7 @@ const DEVICES: readonly unknown[] = ["phone", "ipad", "ipad-app", "ipad-landscap
 /**
  * A case that has not finished in two minutes fails instead of hanging the run (the MVP-11 A
  * author saw runs against the test Worker hang for over ten minutes). The slowest case waits a real
- * 81 s (UX-210), which leaves about 38 s of slack.
+ * 81 s (UX-233), which leaves about 38 s of slack.
  */
 const CASE_TIMEOUT_MS = 120_000;
 

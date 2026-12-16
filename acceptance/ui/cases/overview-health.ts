@@ -1,5 +1,5 @@
 // Overview checks, area A and the health rows of M: the Health box in STALE, OFFLINE and SIGN IN, how
-// it recovers, and the 20 s poll (MVP-11 A). Failing polls go through `answer({ fail })`.
+// it recovers, and the 5 s poll (MVP-11 A). Failing polls go through `answer({ fail })`.
 import assert from "node:assert/strict";
 import type { UiCase, UiContext } from "../types.ts";
 import {
@@ -18,6 +18,8 @@ import { cardsOf, healthOf, runningBreaths, statusBoxesOf } from "./overview-pro
 const OUTAGE_MINUTES = 65;
 const LONG_ENOUGH_FOR_OFFLINE_MS = 100_000;
 const SEVENTY_SECONDS_MS = 70_000;
+/** The fewest polls that can start in 70 s: one every 10 s, when each runs into its 8 s timeout. */
+const FEWEST_POLLS = 7;
 const SECONDS_PER_MINUTE = 60;
 /** The page reloads for sign-in at most once per this much page time (UX-154). */
 const RELOAD_GAP_MS = 5 * MINUTE_MS;
@@ -105,7 +107,7 @@ const healthCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-204"],
+    ids: ["UX-234"],
     title: "LIVE needs a newest report under 25 minutes old: 24 minutes is LIVE, 26 is STALE",
     async run(ctx) {
       await openWith(ctx, older(ctx.example("afternoon"), 24 * SECONDS_PER_MINUTE));
@@ -146,16 +148,18 @@ const healthCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-204", "UX-205"],
+    ids: ["UX-234", "UX-205"],
     title:
-      "LIVE holds for 75 s after the last good poll, through three failed polls; then OFFLINE, grayed, word only",
+      "LIVE holds for 75 s after the last good poll, however many polls fail; then OFFLINE, grayed, word only",
     async run(ctx) {
       await openWith(ctx, ctx.example("afternoon"));
+      const polls = countPolls(ctx);
       ctx.answer({ fail: "abort" });
       await ctx.advance(SEVENTY_SECONDS_MS);
       await settle(ctx);
+      assert.ok(polls.count() >= FEWEST_POLLS, `Polls kept failing (${polls.count()} of them).`);
       const held = await healthOf(ctx.page);
-      assert.equal(held.label, "LIVE", "Three failed polls, 70 s, leave the box LIVE.");
+      assert.equal(held.label, "LIVE", "70 s of failed polls leave the box LIVE.");
       assert.equal(held.bg, COLOR.okFill);
       assert.equal(held.pagesOpacity, 1);
       await ctx.advance(10_000);
@@ -215,21 +219,24 @@ const healthCases: UiCase[] = [
   signInCase(401),
   signInCase(403),
   {
-    ids: ["UX-230"],
-    title: "The page polls every 20 seconds, not sooner",
+    ids: ["UX-232"],
+    title: "The page polls every 5 seconds, not sooner",
     async run(ctx) {
       const polls = countPolls(ctx);
       const start = ctx.now();
       await openWith(ctx, ctx.example("afternoon"));
       assert.equal(polls.count(), 1, "One poll on load.");
       const elapsedMs = (ctx.now() - start) * 1000;
-      await ctx.advance(POLL_MS - elapsedMs - 2000);
+      await ctx.advance(POLL_MS - elapsedMs - 500);
       await settle(ctx);
-      assert.equal(polls.count(), 1, "No second poll before 20 s.");
-      await pollOnce(ctx, 4000);
-      assert.equal(polls.count(), 2, "The second poll comes at 20 s.");
-      await pollOnce(ctx);
-      assert.equal(polls.count(), 3, "And the third 20 s later.");
+      assert.equal(polls.count(), 1, "No second poll before 5 s.");
+      await pollOnce(ctx, 1000);
+      assert.equal(polls.count(), 2, "The second poll comes at 5 s.");
+      await ctx.advance(POLL_MS - 1000);
+      await settle(ctx);
+      assert.equal(polls.count(), 2, "No third poll before 10 s.");
+      await pollOnce(ctx, 1000);
+      assert.equal(polls.count(), 3, "And the third 5 s after the second.");
     },
   },
 ];

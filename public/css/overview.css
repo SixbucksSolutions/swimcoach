@@ -33,8 +33,9 @@
   container-type: size;
 }
 /* GO TO KEYBOARD breathes in step with the LIVE dot (Terry, 2026-11-13): the same 2s ease-in-out cycle
-   peaking at 50%, the same 40 cycles (UX-210, UX-211), restarted by the same successful poll (syncBreath). Only while the
-   header says LIVE, so a frozen or stale page stops both together instead of looking alive. */
+   peaking at 50%, the same 40 cycles (UX-211, UX-233), restarted by the same successful poll at the
+   same point of the cycle (restartBreath, syncBreath), so it never jumps. Only while the header says
+   LIVE, so a frozen or stale page stops both together instead of looking alive. */
 .pc.kbd {
   --b: var(--bad-fill);
   --f: #fff;

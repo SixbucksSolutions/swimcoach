@@ -30,7 +30,8 @@ const COLOR = {
   text: "rgb(232, 238, 244)", // --text #E8EEF4, primary text; the bell's disc when alerts are on
 } as const;
 
-const POLL_MS = 20_000;
+/** The page's poll interval (UX-232). */
+const POLL_MS = 5000;
 const MINUTE_MS = 60_000;
 const SETTLE_REAL_MS = 80;
 const SETTLE_PAGE_MS = 20;
@@ -212,7 +213,12 @@ async function settle(ctx: UiContext): Promise<void> {
   await untilStill(ctx);
 }
 
-/** Moves page time on by one poll interval and waits until that poll has been answered. */
+/**
+ * Moves page time on by one poll interval and waits until that poll has been answered. One interval
+ * crosses one poll and ends less than 5 s after it, inside the page's 8 s poll timeout, which runs on
+ * the page clock too. A longer run crosses several polls, and can time one out before the route's
+ * answer reaches the page: advance() first, then poll once.
+ */
 async function pollOnce(ctx: UiContext, ms = POLL_MS): Promise<void> {
   const answered = Promise.race([
     ctx.page.waitForResponse((r) => isStatePoll(r.url())),
