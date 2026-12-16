@@ -217,9 +217,10 @@ header h1 .word span {
   background: var(--ok-fill);
 }
 
-/* 40 cycles, 80 s: the dot breathes for as long as the box can say LIVE, 75 s after the last good poll
-   (UX-204), plus the 1 s tick that turns it OFFLINE and the 0.3 s fade. A dead page still stops
-   breathing by itself, about 5 s after its LIVE window would have ended (UX-210). */
+/* 40 cycles, 80 s. Each good poll takes the breath back to the same point of its first cycle
+   (restartBreath), so 78 to 80 s are left: as long as the box can say LIVE, 75 s after the last good
+   poll (UX-234), plus the 1 s tick that turns it OFFLINE and the 0.3 s fade. A dead page still stops
+   breathing by itself, 3 to 5 s after its LIVE window would have ended (UX-233). */
 #health.live i {
   animation: breathe 2s ease-in-out 40;
 }

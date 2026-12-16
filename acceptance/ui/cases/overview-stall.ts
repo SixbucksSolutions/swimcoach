@@ -2,7 +2,16 @@
 // and they stand still between reports.
 import assert from "node:assert/strict";
 import type { UiCase } from "../types.ts";
-import { board, named, openWith, overviewOf, pick, pollOnce } from "./overview-kit.ts";
+import {
+  board,
+  MINUTE_MS,
+  named,
+  openWith,
+  overviewOf,
+  POLL_MS,
+  pick,
+  pollOnce,
+} from "./overview-kit.ts";
 import { cardsOf } from "./overview-probe.ts";
 
 /** A stalled milestone: 50 minutes of work since a ticket moved, whatever the wall clock says. */
@@ -42,7 +51,8 @@ const stallCases: UiCase[] = [
       for (let minute = 1; minute <= 5; minute += 1) {
         ctx.answer({ body: { ...first, now: Number(first.now) + minute * 60 } });
         // biome-ignore lint/performance/noAwaitInLoops: page time runs in one direction
-        await pollOnce(ctx, 60_000);
+        await ctx.advance(MINUTE_MS - POLL_MS);
+        await pollOnce(ctx); // the minute's last poll, answered and drawn
         assert.equal(named(await cardsOf(ctx.page), "alpha T02").detail, words);
       }
     },

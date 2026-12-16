@@ -136,8 +136,8 @@ export const departedCases: UiCase[] = [
     title: "A project that comes back during the countdown makes its display live again",
     async run(ctx) {
       await bravoLeaves(ctx);
-      // Bravo reports again within the countdown. A poll kicked now, not one 20 s of page time
-      // later, which would let the 5 s return run first.
+      // Bravo reports again within the countdown. A poll kicked now, not the next one: polls are 5 s
+      // of page time apart, as long as the countdown, so the return could run first.
       ctx.answer({ body: greens(ctx, ["alpha", "bravo", "charlie"]) });
       const back = ctx.page.waitForResponse((r) => r.url().includes("/state"));
       // biome-ignore lint/security/noSecrets: page script text; its punctuation reads as high entropy.

@@ -1,8 +1,8 @@
 // @ts-check
 // Small DOM helpers the controller's modules share, and the breathing (concept.md 3.1): the LIVE dot
-// breathes a fixed 80 s (40 cycles of 2 s) from each good poll, which outlasts the 75 s LIVE window, so
-// the dot breathes whenever the box says LIVE, and every GO TO KEYBOARD slot breathes on its clock
-// (UX-210, UX-211).
+// breathes 40 cycles of 2 s, and each good poll takes it back to the same point of its first cycle, so
+// it never jumps and has 78 to 80 s left. That outlasts the 75 s LIVE window, so the dot breathes
+// whenever the box says LIVE, and every GO TO KEYBOARD slot breathes on its clock (UX-233, UX-211).
 // Both run through the Web Animations API, so restarting a breath writes nothing to the DOM (UX-110).
 
 /**
@@ -24,6 +24,22 @@ function animationOf(el) {
     return running;
   }
   return seen.get(el);
+}
+
+/**
+ * How far into its cycle a breath is, in ms: the same point of its first cycle. The cycle's length
+ * comes from the animation itself, so it is always the style sheet's. A finished breath has run whole
+ * cycles, so it gives 0, the first frame.
+ * @param {Animation} breath
+ * @returns {number}
+ */
+function phaseOf(breath) {
+  const cycle = Number(breath.effect?.getComputedTiming().duration);
+  const phase = Number(breath.currentTime) % cycle;
+  if (Number.isNaN(phase)) {
+    return 0; // no cycle to keep a phase of
+  }
+  return phase;
 }
 
 /**
@@ -51,24 +67,33 @@ export function setText(el, text) {
 }
 
 /**
- * Starts the LIVE dot's 80 s breath over, from its first frame. Only while the box is LIVE: a box that
- * turns LIVE starts a fresh CSS animation of its own, and an old one would breathe in another state.
+ * Gives the breath its full run again without a jump (UX-233): the LIVE dot goes back to the same
+ * point of its first cycle, and every GO TO KEYBOARD slot with it, at once, because the paint that
+ * follows a poll waits while a finger is on the displays. A breath that had finished (the page was
+ * asleep) starts again. Only while the box is LIVE: a box that turns LIVE starts a fresh CSS
+ * animation of its own, and an old one would breathe in another state. An animation with no current
+ * time was cancelled by the style sheet (reduced motion, UX-075), so it stays still.
  */
 export function restartBreath() {
   if (ui("#health").className !== "live") {
     return;
   }
   const breath = animationOf(ui("#health i"));
-  if (breath !== undefined) {
-    breath.currentTime = 0;
+  if (breath !== undefined && breath.currentTime !== null) {
+    breath.currentTime = phaseOf(breath);
     breath.play();
+    syncBreath();
   }
 }
 
-/** Locks every GO TO KEYBOARD slot to the LIVE dot's breath: same animation clock, same phase. */
+/**
+ * Locks every GO TO KEYBOARD slot to the LIVE dot's breath: same animation clock, same phase. It runs
+ * as the box turns LIVE, so both breaths are seen from their start and a page that then sleeps past
+ * their end can start them again.
+ */
 export function syncBreath() {
-  const [dot] = ui("#health i").getAnimations();
-  if (dot === undefined) {
+  const dot = animationOf(ui("#health i"));
+  if (dot?.playState !== "running") {
     return; // not LIVE: the CSS rule has already stopped the slot
   }
   for (const slot of document.querySelectorAll(".pc.kbd")) {
