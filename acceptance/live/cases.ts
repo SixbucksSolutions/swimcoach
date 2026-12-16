@@ -37,6 +37,12 @@ function report(live: Live, hours: number, lanes: Lanes, needsMe?: string): Prom
   return live.run("report", flags);
 }
 
+/** Asserts the milestone has a Card of its own, with this RTR. */
+function hasCard(shown: Shown, rtr: string): void {
+  assert.ok(shown.card, "The milestone has no Card.");
+  assert.equal(shown.card.rtr, rtr, `The Card's RTR is ${shown.card.rtr}, not ${rtr}.`);
+}
+
 /** Asserts the milestone's project display holds every one of these. */
 function displays(shown: Shown, ...wanted: readonly RegExp[]): void {
   assert.ok(shown.display !== undefined, "The milestone has no project display.");
@@ -64,7 +70,7 @@ const cases: readonly LiveCase[] = [
       await report(live, 1.2, [5, 2, 0, 1, 2]);
       await live.see((shown) => {
         // 3 of 10 tickets in 1.2 of 4 hours: work 0.30 over clock 0.30.
-        assert.equal(shown.card?.rtr, "1.00");
+        hasCard(shown, "1.00");
         displays(
           shown,
           /\b3 of 10 tickets/iu,
@@ -88,7 +94,7 @@ const cases: readonly LiveCase[] = [
       await report(live, 1.5, [3, 1, 0, 4, 2]);
       await live.see((shown) => {
         // 6 of 10 tickets in 1.5 of 4 hours: work 0.60 over clock 0.375.
-        assert.equal(shown.card?.rtr, "1.60");
+        hasCard(shown, "1.60");
         displays(
           shown,
           /\b6 of 10 tickets/iu,
@@ -142,9 +148,10 @@ const cases: readonly LiveCase[] = [
     ids: ["UX-178"],
     title: "A stopped milestone leaves the page",
     async run(live) {
-      // Back among the cards first, so that a card leaves and a page that never had it fails here.
+      // Back among the cards first, so that a card leaves and a page that never had it fails here:
+      // 9 of 10 tickets in 2 of 4 hours.
       await report(live, 2, [1, 0, 0, 7, 2]);
-      await live.see((shown) => assert.ok(shown.card, "The milestone has no Card to stop."));
+      await live.see((shown) => hasCard(shown, "1.80"));
       await live.run("stop");
       await live.see((shown) => {
         assert.deepEqual(shown, { card: undefined, keyboard: false, display: undefined });

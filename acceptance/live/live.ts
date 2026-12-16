@@ -171,7 +171,11 @@ async function startLive(options: LiveOptions): Promise<Live> {
       see(
         async () => check(await shownOf(page, title)),
         async () =>
-          `${await serviceSays(board)}\nErrors on the page: ${errors.join("; ") || "none"}`,
+          [
+            await serviceSays(board),
+            `The page's last ${STATE_PATH}: ${seen.pollStatuses.at(-1) ?? "never asked"}`,
+            `Errors on the page: ${errors.join("; ") || "none"}`,
+          ].join("\n"),
       ),
     async close() {
       try {
