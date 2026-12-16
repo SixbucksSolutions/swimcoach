@@ -164,7 +164,7 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 4:00pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10 is planned and
+**As of 2026-12-16, 3:45pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10 is planned and
 waits for his approval. No dev lead or turn lease is held. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
