@@ -5,8 +5,8 @@ import { configDefaults, defineConfig } from "vitest/config";
 // under plain Node: it spawns the CLI against a local mock HTTP server. The page's modules
 // (public/js) are pure functions over a View, so test/page runs under plain Node too; a test that
 // needs a DOM (morph.test.ts) opts into happy-dom with a "// @vitest-environment happy-dom" comment
-// at the top of its file. The metrics replay tool is a Node program as well, and keeps its tests beside
-// it in tools/metrics-replay/test.
+// at the top of its file. The tools are Node programs as well, and each keeps its tests beside it in
+// tools/<name>/test.
 export default defineConfig({
   test: {
     projects: [

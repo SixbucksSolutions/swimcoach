@@ -110,7 +110,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 | `docs/qualification/` | The MVP-12 qualification record: what passed, where, and the gaps V2 MUST close |
 | `docs/img/` | Screenshots of the prototype |
 | `public/` | The MVP page (MVP-08), served from `GET /`, `/css/*.css` and `/js/*.js`: `index.html`, `css/`, and `js/` ES modules checked by `tsc -p tsconfig.page.json` (`// @ts-check` plus JSDoc, no build step) |
-| `acceptance/` | The black-box acceptance suites: the API suite (MVP-09), whose frozen case format is `acceptance/api/types.ts`, and the browser suite in `acceptance/ui/` (MVP-11). CI's `check` runs the browser suite in WebKit against `public/` on every pull request and push to `main` (card #0084) |
+| `acceptance/` | The black-box acceptance suites: the API suite (MVP-09), whose frozen case format is `acceptance/api/types.ts`, and the browser suite in `acceptance/ui/` (MVP-11). CI's `check` runs both on every pull request and push to `main`: the API suite on this checkout's Worker, running in the job (`npm run acceptance:api`, card #0090), and the browser suite in WebKit against `public/` (card #0084) |
 | `mocks/index.html` | The clickable mock: one self-contained file, no server. The approved design; no longer deployed |
 | `mocks/tools/make-scenarios.py` | Builds the mock's sample data with the prototype's math and writes it into `mocks/index.html` |
 | `mocks/tools/render-mock.py` | Renders every mock screen to `design/ui-mock/` |
@@ -127,6 +127,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 | `scripts/localswim.sh` | The same for agentspace (Linux), Terry's EC2 agent host (`github.com/SixbucksSolutions/agentspace`): runs the box's `localswim` wrapper as Bot. Every localswim call on agentspace MUST use it; the board is reachable only while Terry is connected, and an agent MUST stop and report when it is not (card #0054) |
 | `scripts/report-milestones.ps1` | Reports swimcoach's own release and turn milestones to swimcoach, counting each milestone's cards on the `swimcoach` board through `scripts/localswim.ps1` (card #0068). The keeper runs it on the laptop with `-Watch` under the Monitor tool and MUST re-arm it each time the Monitor expires; `-DryRun` prints what it would send |
 | `scripts/milestones.json` | The milestones `scripts/report-milestones.ps1` reports: name, start, cap hours and the tickets each counts. The architect changes it and tells the keeper; a milestone MUST be removed from it before `stop` is sent |
+| `tools/local-service/` | Runs this checkout's Worker on 127.0.0.1, behind a stand-in for Cloudflare Access, and writes a config file for the suites and the CLI (card #0090). No deployment, credential or network is needed; its README says how to run it |
 | `tools/metrics-replay/` | Replays every real milestone through `src/metrics/` and scores the metric numbers (card #0085). Read-only on the boards and the repositories; its README says how to run it. Its rule and results are in `docs/planning/v0.08-metrics-data.md` |
 
 ## Working agreements
