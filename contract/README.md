@@ -1,8 +1,8 @@
 # swimcoach contract
 
-Everything the swimcoach MVP does that V2 MUST reproduce, kept outside the MVP's code. RFC 2119
-keywords; the capitals are load-bearing. Why this folder exists: `docs/concept.md` section 14. The MVP's
-code is throwaway; this folder is not.
+Everything swimcoach V1 does that V2 MUST reproduce, kept outside V1's code. RFC 2119
+keywords; the capitals are load-bearing. Why this folder exists: `docs/concept.md` section 14. V1's
+code is throwaway; this folder is not. The MVP's stories wrote it, so the owners below are MVP stories.
 
 ## Index
 
@@ -95,7 +95,7 @@ registry holding both schemas under their `$id`s:
 - **The command line in [`cli.md`](cli.md)**: flags, exit codes and the config file, so no agent's
   instructions change.
 - **The test clock header** (`api.md` section 9), so the black-box suite runs against V2 unchanged.
-- Not the MVP's storage layout, language, host or code.
+- Not V1's storage layout, language, host or code.
 
 ## Decided in this contract
 

@@ -1,31 +1,32 @@
 # UX ledger
 
-The UX ledger lists every screen state and every transition of the swimcoach page, one row each. MVP-11
-fills the Check column with a browser check or a manual observation. RFC 2119 keywords; the capitals are
+The UX ledger lists every screen state and every transition of swimcoach V1's page, one row each. The
+Check column, first filled by MVP-11, names a browser check or a manual observation. RFC 2119 keywords; the capitals are
 load-bearing.
 
 ## How to read this file
 
-- Each row has an ID (`UX-001`, ...). A check in MVP-11 MUST cite the ID it proves. An ID MUST NOT be
+- Each row has an ID (`UX-001`, ...). A check MUST cite the ID it proves. An ID MUST NOT be
   renumbered or reused once a check cites it; a retired row stays, marked `RETIRED`.
 - **A row MUST NOT be rewritten when Terry changes his mind.** The old row keeps its text, and its V1
   cell reads "No: superseded by UX-nnn"; the new row gets the next free ID, and its Check cell says
-  "Supersedes UX-nnn". Terry, 2026-11-14: "we can show how the sausage is made." The MVP exists to try
-  things on the real phone, and the ledger records each change of mind with its date and reason.
+  "Supersedes UX-nnn". Terry, 2026-11-14: "we can show how the sausage is made." The MVP existed to
+  try things on the real phone, V1 goes on from real use, and the ledger records each change of mind with
+  its date and reason.
 - **V1** says whether the row survived as a V1 requirement (Terry, 2026-11-14: "throw stuff at the wall
   and see what works. Those that we keep become V1 requirements"). The values:
-  - `Pending`: the row is live; the MVP shows it and has not yet been accepted.
+  - `Pending`: the row was live before the MVP was accepted. No row reads this any more.
   - `No: superseded by UX-nnn`: Terry changed his mind; the named row replaces it.
   - `No: retired`: dropped with no replacement.
-  - `Yes`: survived. At MVP-12 acceptance every row still `Pending` that Terry keeps becomes `Yes`.
-    The `Yes` rows are the V1 requirements.
+  - `Yes`: the row is live. At MVP-12 acceptance every row still `Pending` that Terry kept became `Yes`,
+    and a row added in V1 is `Yes` from the start. The `Yes` rows are the V1 requirements.
   - **Terry accepted the MVP on 2026-11-14 and kept every live row** ("Accept, all rows Yes"), so all
     136 rows that read `Pending` now read `Yes`, and no row reads `Pending`.
 - **Rule** names what the row proves and cites a section of [`docs/concept.md`](../docs/concept.md)
   (`c3.2` means concept.md section 3.2) or [`docs/brand.md`](../docs/brand.md) (`b5` means brand.md section 5).
 - **Render** is the file in [`design/ui-mock/`](../design/ui-mock/) that shows the state. A dash means no
   render exists; the Notes column then says how to reach the state.
-- **Check** is empty here. MVP-11 writes `browser: <test name>` or `manual: <what was observed, date>`.
+- **Check** holds `browser: <test name>` or `manual: <what was observed, date>`.
 - Viewer: Chrome on an iPhone 16 Pro, 402 x 874 CSS px (1206 x 2622 px at 3x). A check MUST run at that size.
   **Superseded for the rows from UX-214 on (Terry, 2026-12-01, localswim #0069):** the primary viewer is
   Terry's iPad Air 11 inch (M2) in portrait, 820 x 1180 CSS px (1640 x 2360 px at 2x), iPadOS, Chrome
@@ -38,7 +39,7 @@ load-bearing.
   describe the phone; the tablet's grid is UX-219.
 - Screen-part names follow concept.md section 2 exactly: Status line, Health box, Card display area, Card,
   Title line, Detail blurb. Other terms: Swimlanes, GO TO KEYBOARD (the slot), slot, display.
-- Every row that is not superseded or retired describes behavior the MVP MUST show and V2 MUST reproduce. Rows marked **(measured)** carry
+- Every row that is not superseded or retired describes behavior V1 MUST show and V2 MUST reproduce. Rows marked **(measured)** carry
   a pixel or time figure from the mock; a check SHOULD allow about 1 px of tolerance on pixel figures and
   MUST NOT relax a time figure.
 
