@@ -167,8 +167,9 @@ and is REQUIRED for V2", with server-sent events (SSE) as the likely route.
 - **Ledger:** UX-184 gets a new row that supersedes it, and brand.md section 6 loses its "do not move yet" line.
 
 **3. Confirm or drop the gray and dark slate card colors (was #0030).** Terry's decision, and perhaps already
-made. The card and concept.md section 8 item 3 say he never confirmed them, but both predate these, all from
-2026-11-14:
+made. Concept.md section 8 item 3 (written 2026-11-13) and the card (2026-11-14, 4:54pm Eastern) say he never
+confirmed them. He said these on 2026-11-14, the first that morning and the second that evening, and neither
+record takes them into account:
 
 - **Gray:** "let's change agent silent to the 'too early to call' gray. We can describe that color as 'not
   enough FRESH data to signal green/yellow'" (concept.md section 3.2). He chose to use it more.
