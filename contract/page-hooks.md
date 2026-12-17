@@ -69,13 +69,13 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
 | `h1 .word` | The wordmark | Its `color` is that of "swim", and its `font-size` the wordmark's; takes a tap |
 | `.word span` | "coach" in the wordmark | Its `color` |
 | `#health` | The health box | Its box, `background-color` and `color`. Its fades run on this element. A tap on it goes nowhere |
-| `#health i` | The dot | Its breath and its `opacity` are on this element: 1 when LIVE under reduced motion |
+| `#health i` | The dot | Its breath and its `opacity` are on this element: 1 when LIVE under reduced motion. Its box is the dot alone, and grows and shrinks with the breath |
 | `#health b` | The state's word | Its text is the word alone; its `font-weight` |
 | `#health span` | The data's age, which no state shows now | There, and empty |
 | `#snd[aria-label]` | The bell, a button | `Alerts on`, `Alerts off`, or `Alerts on, tap anywhere for sound` while sound waits for a tap. It has no text. The disc is its `background-color`, the ring its `border-top-color`, the bell its `color`, and the bell's strength its `opacity` |
 | `#snd svg` | The bell's drawing | Its computed `stroke-width`, larger when alerts are on. Script adds it: the suite takes its first appearance as the moment the page's script started |
 | `#snd svg path` | The strokes of the drawing | Two when alerts are on, three when they are off |
-| `#warn` | The warning line | There in every state. With no warning it has no text and computes `display: none`. Its box has the whole height the line takes; while it glides, what shows of it is cut by `clip-path: inset()` on this element. A tap on it in SIGN IN reloads |
+| `#warn` | The warning line | There in every state. With no warning it has no text and computes `display: none`. Its box has the whole height the line takes; while it glides, what shows of it is cut by `clip-path: inset()` on this element. A tap on it in SIGN IN reloads. Its `background-color`, `border-top-color` and `color` |
 | `#warn[style]` | What a glide leaves behind | No `style` attribute once the glide has ended |
 
 ## The displays
@@ -92,6 +92,7 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
 | `.gone-note button` | The notice as a way back | Takes a tap |
 | `#dots` | The row of dots | Outside `#pages`. Its box ends on the screen, starts within 60 px of its bottom, and is in the same place on every display |
 | `#dots button` | One dot | One for each display, in the same order; takes a tap and a scripted `click()` |
+| `#dots button[aria-label]` | What a screen reader calls the dot | `All projects`, the milestone's title, or `Off the board` once it left |
 | `#dots button i` | The dot as painted | The lit one's `background-color` is `--text`, and all the others share another. Its `border-radius` is its shape: exactly `50%` for a milestone, anything else for the overview. Its box is above the home bar |
 | `#dots button.gone` | State: the dot of a departed display | The dimming is on its `i`: `opacity: 0.4` |
 
@@ -129,8 +130,8 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
 | `.hero .lab` | The words beside the RTR | The trend, then the call. Its box is to the right of that of `.big`, and centered on it |
 | `.lab b` | The call | Its text is the call alone, on a line of its own. Its `color` is the display's |
 | `.page .flag` | A flag under the hero | None when there is nothing to say. Two when both are due, the ask first; between the hero and the first `h4` |
-| `.flag.me` | The flag that carries the ask | |
-| `.flag.st` | The flag that says the agent is silent | |
+| `.flag.me` | The flag that carries the ask | Its `background-color`, `border-top-color` and `color` |
+| `.flag.st` | The flag that says the agent is silent | Its `background-color`, `border-top-color` and `color` |
 | `.page .chart` | The RTR today chart | Its box, 150 px tall |
 | `.chart polyline[points]` | The line of the day | The only `polyline` in the chart. One `x,y` pair for each sample, with white space between them and none around the comma. Its computed `stroke` is the display's color |
 | `.chart line[stroke-dasharray]` | The line at 1.00 | The only `line` in the chart: an axis or a grid is drawn another way. Dashed by this attribute, not by a style |
@@ -183,6 +184,7 @@ It also taps, clicks, presses keys, scrolls and turns the iPad as a person would
 | --- | --- | --- |
 | `touchstart` | `#pages` | Take it as a finger going down on the displays. It is a plain `Event` with no `touches`, because WebKit cannot make a `Touch` |
 | `touchend` | `#pages` | Take it as the finger lifting, with no `changedTouches` |
+| `click` | `#dots button`, `#snd` | Act as on a tap, sound included: it comes alone, with no pointer or touch event before it, and with no place |
 | `visibilitychange` | `document` | Poll at once when the page is visible, whatever the timer says |
 
 A swipe is `touchstart`, a smooth `scrollBy` of `#pages`, then `touchend`: the page MUST come to rest on a
@@ -197,8 +199,9 @@ it names, at the time of use: a copy kept from another frame, or another way to 
 | --- | --- | --- |
 | `Element.prototype.animate` | A recorder that then calls the real one | Start every scripted move and fade with it, on the element that moves. The keyframes are an array of objects, as below |
 | `Response.prototype.json` | A recorder that then calls the real one | Read each poll's answer with it, and act on the answer in the same task |
-| `window.AudioContext` | A stand-in with `createOscillator`, `createGain`, `resume`, `state`, `currentTime` and `destination` | Play the chime with one oscillator a tone, the pitch set on its `frequency` before `start()`. No context before the first tap or key |
+| `window.AudioContext` | A stand-in with `createOscillator`, `createGain`, `resume`, `state`, `currentTime` and `destination`, and no more: no `addEventListener` | Play the chime with one oscillator a tone, the pitch set on its `frequency` before `start()`, and `type` `sine`. Give `start()` and `stop()` times counted from the context's `currentTime`. Connect the oscillator straight to a gain node of its own, and shape the loudness on that node's `gain`, by `value`, `setValueAtTime` or the two ramps: nothing between the two and no other way to set it. No context before the first tap or key, and one for the life of the page |
 | `window.webkitAudioContext` | The same stand-in | MAY be used where the other is missing |
+| `navigator.vibrate` | A recorder | Call it once for each chime, with the pattern as an array, where it is there |
 
 ## Mechanisms
 
@@ -210,8 +213,8 @@ list by hand.
 | Where it is | `GET /` serves the page. Its title is `swimcoach`, with `(n) ` before it while n milestones ask |
 | The poll | Fetch exactly the state path of `api.md`, with no query, on the page's own origin. The suite answers it there, and counts the calls |
 | A reload | Load `/` again as a navigation: the suite waits for the `load` event |
-| The clock | The suite stops the page's clock and moves it on by hand (Playwright's `clock`). Every timer, and every time the page reads, MUST come from `setTimeout`, `setInterval`, `Date` or `performance.now()`. Moves, fades and scrolls run on the browser's own time |
-| A breath | A CSS animation, not `animate()`, of 2000 ms by 40, `ease-in-out`: on `#health i`, and on the GO TO KEYBOARD Card. The suite knows a breath by those two numbers, and reads `ease-in-out` from the computed `animation-timing-function`. It is the only CSS animation on either element. Neither runs when the box does not say LIVE, or under reduced motion. The two have the same `currentTime`, and a good poll sets both back by whole cycles |
+| The clock | The suite stops the page's clock and moves it on by hand (Playwright's `clock`). It also jumps it ahead, where each timer that is due fires once: time is measured from the clock, never by counting ticks. Every timer, and every time the page reads, MUST come from `setTimeout`, `setInterval`, `AbortSignal.timeout()`, `Date` or `performance.now()`. Moves, fades and scrolls run on the browser's own time |
+| A breath | A CSS animation, not `animate()`, of 2000 ms by 40, `ease-in-out`: on `#health i`, and on the GO TO KEYBOARD Card. The suite knows a breath by those two numbers, and reads `ease-in-out` from the computed `animation-timing-function`. It is the only CSS animation on either element. Neither runs when the box does not say LIVE, or under reduced motion. The two have the same `currentTime`, and a good poll sets both back by whole cycles. Its depth is in its keyframes: the dot's `opacity` and its size, by any means that changes its box, and the Card's `filter`, which computes to `none` or to `brightness()` alone. The suite pauses a breath and moves it to a point of its cycle by hand |
 | A move | Made with `animate()`, so that the suite can tell it from a breath (a CSS animation) and from a CSS transition. One call for each thing that moves. The duration, the easing and the delay are in the call's second argument, an object with `duration`, `easing` and `delay`: not a bare number, not in the keyframes, and not in a timer |
 | A move that waits | Shows its first keyframe until its delay is over (`fill: "backwards"`): a Card still to arrive is out of sight |
 | A move that has ended | Leaves nothing behind. `fill` MUST NOT be `forwards` or `both`: the suite waits until `document.getAnimations()` has no scripted one left |
