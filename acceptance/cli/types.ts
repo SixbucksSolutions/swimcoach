@@ -33,8 +33,8 @@ interface CaseContext {
   readonly write: (name: string, content: string | Uint8Array | object) => Promise<string>;
   /** A config file's keys for this address, with the suite's made-up token. */
   readonly keys: (url: string) => Record<string, string>;
-  /** Where the command looks for its config file when it gets no --config (contract/cli.md 5). */
-  readonly defaultConfig: string;
+  /** Writes the config file the command uses when it gets no --config (contract/cli.md 5). */
+  readonly writeDefaultConfig: (keys: object) => Promise<void>;
   /** The case's own folder: the command's current folder. */
   readonly folder: string;
   /** The made-up secret in every config file the suite writes. */

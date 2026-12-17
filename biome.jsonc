@@ -237,7 +237,9 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/src/**", "**/cli/**", "**/test/**", "**/public/**"],
+                    // From acceptance/<suite>/, "../cli/" is the command suite, acceptance/cli/ (localswim
+                    // #0093); the repository's cli/ is "../../cli/" there.
+                    "group": ["**/src/**", "**/cli/**", "!../cli/**", "**/test/**", "**/public/**"],
                     "message": "The acceptance suite MUST NOT import from src/, cli/, test/ or public/: V2 runs it unchanged."
                   }
                 ]

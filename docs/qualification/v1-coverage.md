@@ -314,6 +314,9 @@ the audit of 2026-11-14 and is still open. What a black-box CLI suite MUST cover
 7. `--file` and standard input, the byte order mark, and the refusal to mix `--file` with field flags.
 8. The config file: default path per platform, `--config`, unknown keys ignored, missing keys named.
 
+**Closed on 2026-12-16** by localswim #0092: the command suite in `acceptance/cli/`. What it leaves out is in
+[`README.md`](README.md) section 4, "Closed since".
+
 ### B2
 **Verdicts the server never has to produce.** The page's cases feed it ready-made bodies, so these can be wrong on the server with both suites green.
 
@@ -371,6 +374,8 @@ outside. `errorResponse.message` starting with a capital is stated in the schema
 (`acceptance/ui/harness.ts`). Nothing sends a report, loads the page from the same deployment and reads the card. A V2 whose page asked for the wrong path, or read a field its server
 names otherwise, could pass both suites. This is gap 5 of the record of 2026-11-14, still open. The local service of #0090 makes the check possible. It MUST
 cover a report that adds a card, one that turns it red, and a stop that takes it off the board.
+
+**Closed on 2026-12-16** by localswim #0093: the live suite in `acceptance/live/`.
 
 ## 4. Written wrong, or documents that disagree (C)
 

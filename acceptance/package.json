@@ -5,7 +5,7 @@
   "description": "The black-box API acceptance suite's own package (MVP-09): Node 26 and ajv, nothing from the MVP",
   "license": "MIT",
   "scripts": {
-    "selftest": "node --test \"api/selftest/*.test.ts\" \"cli/selftest/*.test.ts\""
+    "selftest": "node --test \"api/selftest/*.test.ts\" \"cli/selftest/*.test.ts\" \"live/selftest/*.test.ts\""
   },
   "dependencies": {
     "ajv": "8.20.0",

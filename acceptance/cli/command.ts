@@ -4,8 +4,10 @@
 //   holds the real token (contract/cli.md section 5), and a broken command MUST NOT find it.
 // - Both output streams are searched for every secret the command was given before anything else looks
 //   at them. A failure says which stream held one and never shows the text.
-import { type ChildProcess, spawn } from "node:child_process";
-import { once } from "node:events";
+//
+// No command outlives the suite either: whatever still runs when this process exits is ended with it.
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { parse } from "node:path";
 import process from "node:process";
 import { batchLine } from "./quote.ts";
 import type { Run, RunOptions, Shell } from "./types.ts";
@@ -16,6 +18,8 @@ const BATCH_FILE = /\.(?:cmd|bat)$/iu;
 const REPLACED = /^(?:home|userprofile|homedrive|homepath|node_test_context)$/iu;
 /** Longer than the command's own 15 s, so only a command that hangs meets it. */
 const RUN_LIMIT_MS = 45_000;
+/** taskkill takes well under a second. The suite MUST NOT wait for one that hangs. */
+const TASKKILL_LIMIT_MS = 10_000;
 
 /** The folders of one case. The command's current folder is none of the checkout's. */
 interface Folders {
@@ -71,7 +75,10 @@ function environment({ home, decoy }: Folders): NodeJS.ProcessEnv {
   if (WINDOWS) {
     homes = { HOME: decoy, USERPROFILE: home };
   }
-  return { ...Object.fromEntries(inherited), ...homes };
+  // Windows has a second name for the home folder, in two parts. Left out, Node could put the real one back.
+  const drive = parse(homes.USERPROFILE).root.slice(0, -1);
+  const split = { HOMEDRIVE: drive, HOMEPATH: homes.USERPROFILE.slice(drive.length) };
+  return { ...Object.fromEntries(inherited), ...homes, ...split };
 }
 
 /** Throws when a stream holds a secret, without showing the stream. */
@@ -83,23 +90,47 @@ function refuseSecrets(run: Run, secrets: readonly string[]): void {
   }
 }
 
-/** Ends the command and whatever it started: a shell, or cmd.exe, would leave the program behind. */
-async function endTree(child: ChildProcess): Promise<void> {
+/**
+ * Ends the command and whatever it started: a shell, or cmd.exe, would leave the program behind. It is
+ * synchronous, so it also works in an "exit" handler, and no event of the command can come in between.
+ */
+function endTree(child: ChildProcess): void {
+  if (child.pid === undefined) {
+    return;
+  }
   if (WINDOWS) {
-    const taskkill = spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], {
-      stdio: "ignore",
-    });
-    // It finds the tree through cmd.exe, so cmd.exe itself MUST NOT end first.
-    await once(taskkill, "close").catch(() => undefined);
-    child.kill();
-  } else if (child.pid !== undefined) {
+    const tree = ["/pid", String(child.pid), "/t", "/f"];
+    spawnSync("taskkill", tree, { stdio: "ignore", timeout: TASKKILL_LIMIT_MS });
+    // In case taskkill is missing, slow or failed. It does nothing to a command that has ended.
+    child.kill("SIGKILL");
+    return;
+  }
+  try {
     // The command leads a process group of its own (`detached`, below).
     process.kill(-child.pid, "SIGKILL");
+  } catch {
+    // It ended by itself in the meantime.
   }
 }
 
+/** Every command that has not ended. Its own process group keeps a signal to the suite from it. */
+const running = new Set<ChildProcess>();
+let over = false;
+
+/** Ends every command still running, and lets no other start. */
+function endCommands(): void {
+  over = true;
+  for (const child of running) {
+    endTree(child);
+  }
+}
+process.on("exit", endCommands);
+
 function start(launch: Launch, options: StartOptions): Promise<Run> {
   const { label, folders, secrets, stdin = "" } = options;
+  if (over) {
+    return Promise.reject(new Error(`${label}: the suite was interrupted.`));
+  }
   return new Promise((resolve, reject) => {
     const child = spawn(launch.file, launch.args, {
       cwd: folders.work,
@@ -109,16 +140,13 @@ function start(launch: Launch, options: StartOptions): Promise<Run> {
       windowsHide: true,
       windowsVerbatimArguments: launch.verbatim === true,
     });
+    running.add(child);
     const limit = setTimeout(() => {
-      const seconds = RUN_LIMIT_MS / 1000;
-      endTree(child)
-        // It may have ended by itself in the meantime.
-        .catch(() => undefined)
-        .finally(() => {
-          child.stdout.destroy();
-          child.stderr.destroy();
-          reject(new Error(`${label}: the command was still running after ${seconds} s.`));
-        });
+      // First, so that the killed command's own "close" cannot pass for a finished run.
+      reject(new Error(`${label}: the command was still running after ${RUN_LIMIT_MS / 1000} s.`));
+      endTree(child);
+      child.stdout.destroy();
+      child.stderr.destroy();
     }, RUN_LIMIT_MS);
     const stdout: Buffer[] = [];
     const stderr: Buffer[] = [];
@@ -129,10 +157,12 @@ function start(launch: Launch, options: StartOptions): Promise<Run> {
     child.stdin.end(stdin);
     child.on("error", (error) => {
       clearTimeout(limit);
+      running.delete(child);
       reject(new Error(`${label}: ${launch.file} did not start.`, { cause: error }));
     });
     child.on("close", (code) => {
       clearTimeout(limit);
+      running.delete(child);
       const run: Run = {
         label,
         code,
@@ -150,4 +180,4 @@ function start(launch: Launch, options: StartOptions): Promise<Run> {
 }
 
 export type { Folders };
-export { launchCommand, launchShell, start, WINDOWS };
+export { endCommands, launchCommand, launchShell, start, WINDOWS };

@@ -1,10 +1,8 @@
 // What the command reads: a report from --file, and the config file (contract/cli.md sections 1, 2 and 5).
 //
-// preflight.ts has shown that the command finds no config file but the ones the suite writes. Still, the runs
-// that use the default path only stop a "zz acceptance" milestone nobody tracks.
+// preflight.ts has shown that a stop takes its default file from the suite's own home folder. Still, the runs that
+// use the default path only stop a "zz acceptance" milestone nobody tracks.
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
 import { eachSeries } from "../../api/cases/helpers.ts";
 import { PROJECT_PREFIX } from "../../api/guard.ts";
 import { BYTE_ORDER_MARK } from "../../api/json.ts";
@@ -26,11 +24,6 @@ async function sendsFile(cli: CaseContext, text: string): Promise<unknown[]> {
   const stdin = await cli.run(["report", "-f", "-", "-c", stub.config], { stdin: text });
   expectSuccess(stdin, milestone);
   return expectRequests(stub, REPORT_PATH, cli.secret);
-}
-
-async function writeDefaultConfig(cli: CaseContext, keys: object): Promise<void> {
-  await mkdir(dirname(cli.defaultConfig), { recursive: true });
-  await writeFile(cli.defaultConfig, JSON.stringify(keys));
 }
 
 const inputCases: CliCase[] = [
@@ -87,7 +80,7 @@ const inputCases: CliCase[] = [
     async run(cli) {
       expectFailure(await cli.run(STOP), 6);
       const stub = await cli.stub();
-      await writeDefaultConfig(cli, cli.keys(stub.url));
+      await cli.writeDefaultConfig(cli.keys(stub.url));
       expectSuccess(await cli.run(STOP), "M13");
       assert.equal(stub.seen.length, 1, "Sent to the default file's address");
     },
@@ -99,7 +92,7 @@ const inputCases: CliCase[] = [
     async run(cli) {
       const usual = await cli.stub();
       const other = await cli.stub();
-      await writeDefaultConfig(cli, cli.keys(usual.url));
+      await cli.writeDefaultConfig(cli.keys(usual.url));
       await cli.write("other.json", cli.keys(other.url));
       expectSuccess(await cli.run([...STOP, "--config", other.config]), "M13");
       expectSuccess(await cli.run([...STOP, "-c", "other.json"]), "M13");
@@ -129,7 +122,7 @@ const inputCases: CliCase[] = [
       const stub = await cli.stub();
       const usual = await cli.stub();
       // A whole default file, so a command that takes what is missing from it would send something.
-      await writeDefaultConfig(cli, cli.keys(usual.url));
+      await cli.writeDefaultConfig(cli.keys(usual.url));
       const keys = cli.keys(stub.url);
       const text = JSON.stringify(keys);
       const files = ["", "{", text.slice(0, -1), "[]", "null", '"text"'];
