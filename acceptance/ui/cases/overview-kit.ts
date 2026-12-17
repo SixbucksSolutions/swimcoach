@@ -187,7 +187,7 @@ function pause(ms: number): Promise<void> {
 
 /**
  * Waits in real time until the Health box, the warning line and the displays have no animation of
- * their own: a change of state fades them for about 0.6 s on the browser's own time (UX-183), and a
+ * their own: a change of state fades them for about 0.6 s on the browser's own time (UX-274), and a
  * case reads the state it lands on. A page that is navigating counts as still.
  */
 async function untilStill(ctx: UiContext): Promise<void> {

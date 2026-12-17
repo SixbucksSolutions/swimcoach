@@ -253,6 +253,9 @@ two example lines. Not written:
 Searched `New on the board`, `redact`, `trailing slash`, `http:`: 0 that apply. Exit codes are the interface; the words matter to
 an agent only where it reads what to fix.
 
+**Closed on 2026-12-17** by localswim #0098: `contract/cli.md` sections 1, 2, 4 and 5 now say all of it, and what a repeated
+switch, a 4xx that is not the contract's error, `.5`, `5.` and `1e1` do. Cases CLI-014, CLI-029, CLI-050 and CLI-067.
+
 ### A13
 **The rest of the overview's look** (`overview.css`, `base.css`).
 
@@ -275,6 +278,9 @@ Searched `radius|corner`, `letter-spacing`, `line height`, `dashed`, `sticky`: n
 allows only RS256, requires the issuer to be the team's own address, honors `nbf`, and refuses a token that names no email, service-token name or
 subject. A missing or malformed setting refuses every request. Searched `nbf|RS256|issuer`: 0. No black-box case can reach it, because Access answers
 first; V2 needs tests of its own.
+
+**Closed on 2026-12-17** by localswim #0098: `contract/api.md` section 2 lists every check, and says V2 MUST have tests
+of its own for them.
 
 ### A15
 **Two things for a keyboard and a tab** (`public/js/nav.js:264-271`, `:304-320`). The Left and Right arrow keys move one display. The tab's title is
@@ -334,7 +340,8 @@ the audit of 2026-11-14 and is still open. What a black-box CLI suite MUST cover
 One run of the whole API suite on the local service, with every state reply recorded, confirms these: the reasons `over_budget` and `stalled` and the bin `up` never appear.
 
 **Closed on 2026-12-16** by localswim #0094, which was widened to take the cutoffs and the too-early gates too: API-160 to
-API-178 (golden fixtures) and API-180 to API-185 (the order of the causes).
+API-178 (golden fixtures) and API-180 to API-185 (the order of the causes). API-179 (2026-12-17, localswim #0098) adds which
+sample the trend compares with.
 
 ### B3
 **The wake lock** (UX-213, UX-217). No UI case cites either row; the proof is `test/page/wakelock*.test.ts`. A case can stub
@@ -407,6 +414,9 @@ like the one 6.3 has, would settle most of the second half.
 | 688-694 | Reads open on the LAN, a bearer token on writes | Every request passes Access (api.md 2) |
 | 743 | "The API accepts `cards`" | It refuses the field (api.md 4.1) |
 
+**Closed on 2026-12-17** by localswim #0098: every line of the table, with a "Prototype only" line over 6.2 and 6.4 to 6.6. UX-084 and
+UX-109 are superseded by UX-271 and UX-272. The page's heading still reads "RTR today", as V1 shows it.
+
 ### C2
 **The contract.**
 
@@ -415,6 +425,8 @@ like the one 6.3 has, would settle most of the second half.
   on Terry (api.md 4.4 step 5, API-127).
 - `contract/schemas/state.schema.json` line 185 allows 160 points in `spark`; api.md 6.9 says it never exceeds 159, which is what V1 does.
 - `contract/api.md` lines 211 and 513 speak of stored events, while line 422 says events are gone. V1 stores none (`src/board/store.ts:5`), and nothing in the API shows any.
+
+**Closed on 2026-12-17** by localswim #0098: all four.
 
 ### C3
 **Smaller ones.**
@@ -427,6 +439,9 @@ like the one 6.3 has, would settle most of the second half.
 - UX-041 and UX-063 say a too-early card shows its RTR. A milestone with 0 active hours has none (api.md 6.3), and V1 shows the words alone (`overview.js:75-77`).
 - UX-139 calls "Over budget" and "Under budget" Detail blurb words. They show only in the hero; the blurb stays "1 of 2 done · 2.6 of 2.0 hrs" (UX-131).
 - `contract/fixtures/README.md`, "Open for Terry" item 1, still asks about the day boundary that api.md 6.9 settles, and line 6 names "the MVP's metrics module".
+
+**Closed on 2026-12-17** by localswim #0098: all but the hex for `--bad`, which is [A8](#a8)'s (localswim #0096). UX-041, UX-063, UX-139,
+UX-183 and UX-186 are superseded by UX-270 and UX-273 to UX-275. UX-152 had UX-041's fault, and is superseded by UX-276.
 
 ## 5. Defects in V1 (D)
 

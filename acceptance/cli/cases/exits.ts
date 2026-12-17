@@ -53,6 +53,18 @@ const PROBLEMS = [
   { path: "/lanes", message: "the second stand-in problem, which starts small." },
 ];
 
+/** JSON a proxy or another service could send with a 4xx: none is the contract's error shape. */
+const STRANGERS: readonly unknown[] = [
+  {},
+  [],
+  "Bad request",
+  { detail: "Not found" },
+  { error: "not_tracked", message: "It lacks ok." },
+  { ok: false, message: "It lacks an error." },
+  { ok: false, error: 404, message: "Its error is a number." },
+  { ok: true, error: "not_tracked", message: "It says ok." },
+];
+
 const exitCases: CliCase[] = [
   {
     id: "CLI-001",
@@ -193,6 +205,17 @@ const exitCases: CliCase[] = [
       ];
       await eachSeries(broken, async ([answer, args]) => {
         expectFailure(await answered(cli, args, answer), 7);
+      });
+    },
+  },
+  {
+    id: "CLI-014",
+    title: "A 4xx whose JSON is not the contract's error shape exits 7, never 3 or 4",
+    cites: "cli.md 4: an object with ok false and a string error; anything else is not swimcoach's",
+    async run(cli) {
+      await eachSeries(STRANGERS, async (body) => {
+        expectFailure(await answered(cli, SEND, json(400, body)), 7);
+        expectFailure(await answered(cli, STOP, json(404, body)), 7);
       });
     },
   },

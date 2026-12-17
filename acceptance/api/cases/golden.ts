@@ -62,6 +62,7 @@ const FIXTURE_IDS: Record<string, string> = {
   "four-samples": "API-176",
   "history-under-45": "API-177",
   "history-over-45": "API-178",
+  "closest-under-45": "API-179",
 };
 const MIDNIGHT_LOCAL_ID = "API-112";
 const MIDNIGHT = "midnight-rollover";
