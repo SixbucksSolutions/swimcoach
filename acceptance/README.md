@@ -120,7 +120,7 @@ list, or when it cannot tell which name a case uses. When it does:
 | `api/selftest/`    | Proves the harness against a local `node:http` stub. `npm run selftest --prefix acceptance` |
 | `api/cases/`       | The cases themselves (MVP-09 B)                                                             |
 | `live/`            | The live suite: `run.ts`, `live.ts` (the page), `cases.ts`, `selftest/`                     |
-| `ui/selftest/`     | Holds the browser and live suites to the list of page hooks, and proves it sees each way to ask |
+| `ui/selftest/`     | Holds the browser and live suites to the list of page hooks                                 |
 | `selftest/`        | What the command and live suites refuse before their first case, proven on both             |
 
 ## Writing a case
@@ -212,7 +212,6 @@ node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swim
 - **What the contract leaves unsaid**, such as the words of a message beyond the rules in section 4.
 - **The words of a parse error.** Section 1 says they are Commander's own. The suite checks the exit code and the flags
   an error names, not the sentence.
-- **A switch given twice** (`-n -n`). It waits for #0098, which corrects the contract.
 - **The time-out to the second:** 14 to 18 s pass.
 - **That no environment variable is read.** A suite can only try names it guesses.
 - **On Windows:** Git Bash, and PowerShell 7. The suite types into cmd and Windows PowerShell.

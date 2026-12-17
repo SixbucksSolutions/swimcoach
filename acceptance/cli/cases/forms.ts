@@ -213,6 +213,26 @@ const formCases: CliCase[] = [
       assert.equal(stub.contacts(), 0, "Nothing is sent");
     },
   },
+  {
+    id: "CLI-050",
+    title: "A switch given twice means what it means once, in either form or both",
+    cites: "cli.md 1: only a flag that takes a value is refused when given twice",
+    async run(cli) {
+      const stub = await cli.stub();
+      const send = ["report", ...flagsOf(REPORT), "-c", stub.config];
+      const stop = ["stop", "-p", "FGA", "-m", "M12", "-c", stub.config];
+      await eachSeries([["-n", "-n"], ["--dry-run", "-n"], ["-nn"]], async (twice) => {
+        assert.deepEqual(expectJson(await cli.run([...send, ...twice])), REPORT);
+        const body = { project: "FGA", milestone: "M12" };
+        assert.deepEqual(expectJson(await cli.run([...stop, ...twice])), body);
+      });
+      assert.equal(stub.contacts(), 0, "A --dry-run given twice sends nothing");
+      await eachSeries([["-j", "-j"], ["--json", "-j"], ["-jj"]], async (twice) => {
+        assert.equal(expectJson(await cli.run([...send, ...twice])).sample, "stored");
+      });
+      assert.equal(stub.seen.length, 3, "With --json twice each report is sent once");
+    },
+  },
 ];
 
 export { formCases };

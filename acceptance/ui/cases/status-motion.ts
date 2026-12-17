@@ -1,4 +1,4 @@
-// Status line motion (localswim swimcoach #0036; UX-183 to UX-186): a change of Health box state fades
+// Status line motion (localswim swimcoach #0036; UX-185, UX-235, UX-274 and UX-275): a change of Health box state fades
 // the old state out and the new one in, the warning line with it, while the displays ease into or out
 // of their gray. A recorder installed before the page's own scripts wraps Element.prototype.animate (a
 // platform API, not page code) and notes each call on the Health box, the warning line and the
@@ -86,7 +86,7 @@ async function liveToOffline(ctx: UiContext): Promise<void> {
 
 const statusMotionCases: UiCase[] = [
   {
-    ids: ["UX-183", "UX-185"],
+    ids: ["UX-274", "UX-185"],
     title:
       "LIVE to STALE: LIVE fades out over 0.3 s ease-in, then STALE fades in over 0.3 s ease-out as the displays ease into their gray",
     async run(ctx) {
@@ -151,7 +151,7 @@ const statusMotionCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-183", "UX-235"],
+    ids: ["UX-274", "UX-235"],
     title:
       "LIVE to OFFLINE: the box and its warning line fade in together, and a new duration alone moves nothing",
     async run(ctx) {
@@ -180,7 +180,7 @@ const statusMotionCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-186"],
+    ids: ["UX-275"],
     title:
       "Nothing in the Status line moves on the first render, on a steady poll, or under reduced motion",
     async run(ctx) {

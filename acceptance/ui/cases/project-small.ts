@@ -1,9 +1,9 @@
 // Project display checks, part 5: small blocks and the gray silent hero (MVP-11 B; ledger area L and
-// the project display rows of M: UX-139, UX-140, UX-151, UX-152, UX-155). The small-blocks example
+// the project display rows of M: UX-273, UX-140, UX-151, UX-155, UX-276). The small-blocks example
 // has dotfiles M1 (green, under budget) and flickr-sync T01 (yellow, over budget).
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
-import type { UiCase } from "../types.ts";
+import type { UiCase, UiContext } from "../types.ts";
 import { COLOR } from "./overview-kit.ts";
 import {
   boxOf,
@@ -20,6 +20,8 @@ import {
   token,
 } from "./project-support.ts";
 
+/** U+00B7, the separator between the count and the hours. */
+const MIDDLE_DOT = String.fromCharCode(0xb7);
 const GAP_SLACK_PX = 1;
 const BARE_EXTRA_PX = 10;
 const SILENT_SECONDS = 1800;
@@ -47,21 +49,52 @@ async function gapUnderTitle(display: Locator): Promise<number> {
   return (await boxOf(display.locator(".hero"))).y - (title.y + title.height);
 }
 
+/** A silent milestone that has used no active time has no RTR: its Card and its hero are the words alone. */
+async function silentAtZeroHours(ctx: UiContext): Promise<void> {
+  const title = "mobile-onboarding M12";
+  const body = edit(ctx.example("silent"), title, (m) => {
+    m.active_hours = 0;
+    m.active_minutes_since_move = 0;
+    m.spark = [];
+    m.metrics = {
+      work: (m.metrics as Json).work,
+      clock: 0,
+      rtr: null,
+      too_early: true,
+      trend: null,
+      trend_bin: null,
+      projection_hours: null,
+      chance_on_time: null,
+      call: null,
+    };
+  });
+  const display = await showProject(ctx, body, title);
+  const quiet = (body.now as number) - (find(body, title).updated_at as number);
+  const silence = `Agent silent for ${durText(quiet)}`;
+  assert.equal(await plain(display.locator(".hero")), silence, "The hero is the words alone.");
+  assert.equal(
+    await plain(overviewCard(ctx.page, title)),
+    `${title}${silence}`,
+    "The Card is its title and the words alone.",
+  );
+}
+
 export const smallCases: UiCase[] = [
   {
-    ids: ["UX-139"],
-    title: "A small block says Under budget or Over budget in its hero",
+    ids: ["UX-273"],
+    title: "A small block says Under budget or Over budget in its hero, and never on its Card",
     async run(ctx) {
       const body = ctx.example("small-blocks");
       await showProject(ctx, body, "dotfiles M1");
-      assert.equal(
-        await plain(displayOf(ctx.page, "dotfiles M1", body).locator(".hero .lab b")),
-        "Under budget",
-      );
-      assert.equal(
-        await plain(displayOf(ctx.page, "flickr-sync T01", body).locator(".hero .lab b")),
-        "Over budget",
-      );
+      const expected = [
+        ["dotfiles M1", "Under budget", `0 of 1 done ${MIDDLE_DOT} 0.75 of 2.0 hrs`],
+        ["flickr-sync T01", "Over budget", `1 of 2 done ${MIDDLE_DOT} 2.6 of 2.0 hrs`],
+      ] as const;
+      for (const [title, hero, blurb] of expected) {
+        // biome-ignore lint/performance/noAwaitInLoops: two short reads of one page, in order
+        assert.equal(await plain(words(ctx.page, body, title)), hero, title);
+        assert.equal(await plain(overviewCard(ctx.page, title).locator("span")), blurb, title);
+      }
     },
   },
   {
@@ -211,9 +244,9 @@ export const smallCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-152"],
+    ids: ["UX-276"],
     title:
-      "A silent agent's display keeps the RTR, draws no clock hand, and says how long it has been silent",
+      "A silent agent's Card and display keep the RTR if there is one, draw no clock hand, and say how long it has been silent",
     async run(ctx) {
       const body = ctx.example("silent");
       const display = await showProject(ctx, body, "mobile-onboarding M12");
@@ -234,6 +267,7 @@ export const smallCases: UiCase[] = [
       assert.equal(await card.locator("svg").count(), 0, "The gray card draws no arrow.");
       const fresh = overviewCard(ctx.page, "FGA T04");
       assert.equal(await fresh.locator("svg").count(), 1, "A fresh card keeps its hand.");
+      await silentAtZeroHours(ctx);
     },
   },
 ];

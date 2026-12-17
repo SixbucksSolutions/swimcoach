@@ -11,6 +11,7 @@ import blockUnder15 from "../../contract/fixtures/block-under-15.json" with { ty
 import chanceOver30 from "../../contract/fixtures/chance-over-30.json" with { type: "json" };
 import chanceUnder30 from "../../contract/fixtures/chance-under-30.json" with { type: "json" };
 import chanceUnder70 from "../../contract/fixtures/chance-under-70.json" with { type: "json" };
+import closestUnder45 from "../../contract/fixtures/closest-under-45.json" with { type: "json" };
 import fourSamples from "../../contract/fixtures/four-samples.json" with { type: "json" };
 import historyOver45 from "../../contract/fixtures/history-over-45.json" with { type: "json" };
 import historyUnder45 from "../../contract/fixtures/history-under-45.json" with { type: "json" };
@@ -59,6 +60,7 @@ const FIXTURES: readonly Fixture[] = [
   chanceOver30,
   chanceUnder30,
   chanceUnder70,
+  closestUnder45,
   fourSamples,
   historyOver45,
   historyUnder45,
@@ -101,6 +103,7 @@ const README_NAMES = [
   "chance-over-30",
   "chance-under-30",
   "chance-under-70",
+  "closest-under-45",
   "four-samples",
   "history-over-45",
   "history-under-45",
@@ -174,7 +177,7 @@ function problemsOf(fixture: Fixture, base: number): string[] {
 }
 
 describe("golden fixtures, contract/fixtures/", () => {
-  it("covers the thirty-eight fixtures of the README's scenario table", () => {
+  it("covers the thirty-nine fixtures of the README's scenario table", () => {
     expect(FIXTURES.map((f) => f.name).toSorted()).toEqual(README_NAMES);
   });
 
