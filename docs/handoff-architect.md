@@ -172,9 +172,9 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-17, 8:20am Eastern.** Terry has completed release v0.09 and all five stories of v0.10's turns T01 and
+**As of 2026-12-17, 8:22am Eastern.** Terry has completed release v0.09 and all five stories of v0.10's turns T01 and
 T02. T02's dev lead is archived, its lease is released, and the keeper sent `stop` for `v0.10-T02` on 2026-12-16; `v0.10`
-reports over tickets 90 to 99. T03 began at 8:25am: its dev lead,
+reports over tickets 90 to 99. T03 began at 8:22am: its dev lead,
 `swimcoach v0.10 T03 dev lead (EC2)`, works under a size `m` lease that ends at 2:22pm; your own ends at 3:48pm. Pull request
 #111 adds the `v0.10-T03` milestone. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
