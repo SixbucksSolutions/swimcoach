@@ -54,7 +54,9 @@ requirements phase.
 - **A 1.0 defect that the documents call a defect MUST NOT be copied.**
   [`v1-coverage.md`](qualification/v1-coverage.md) section 5 lists those found, and all but one are fixed. The other,
   a phone turned sideways, does not bind 2.0. [`handoff-1.0.md`](handoff-1.0.md) section 7 lists 1.0's known limits:
-  2.0 is not asked to reproduce one, and SHOULD do better where that costs little.
+  2.0 is not asked to reproduce one, and by Terry's test in [section 6](#6-terrys-decisions) it MUST NOT
+  add behavior to cure one. It MAY avoid one by how it is built, where the contract already allows that, as with page
+  files named by their content (UX-268).
 
 ## 3. The clean room
 
@@ -151,11 +153,11 @@ Two requirements read like design choices, and are not open.
 
 ## 6. Terry's decisions
 
-**2.0's architect MUST bring these one at a time, each with a recommendation, before any code.** The recommendations
-here are the 1.0 architect's, as a start.
+**All of them are made** (2026-12-17, localswim #0107), and are below. What else in the requirements was unclear is in
+[`planning/2.0-questions.md`](planning/2.0-questions.md).
 
-**The three decisions first listed here are made** (2026-12-17), and are below. One question is left: whether he wants
-backups and an alarm.
+**His test for anything 2.0 might add: is it in 1.0? "If no then they stay out"** (Terry, 2026-12-17, asked about backups and
+an alarm). It settles every such question, so an architect SHOULD NOT bring him one again.
 
 **Decided: 2.0 lives in a new public repository, `swimcoach-2`** (Terry, 2026-12-17, localswim #0107: "Yes, new repo"). It
 is made only once he has approved the plan. What follows from it:
@@ -193,7 +195,7 @@ follows from it:
   400,000 included for the whole account (read 2026-12-16; `concept.md` section 8, item 14). 2.0's design SHOULD leave
   room for a cheaper way. Sending each report on is also not enough: a card goes stale or silent as time passes, with
   no report arriving.
-- **To ask Terry:** whether he wants backups and an alarm, which 1.0 does not have.
+- **No backups and no alarm**, because 1.0 has neither (Terry, 2026-12-17).
 
 **Also decided: TypeScript's latest version 7, and Preact for the page** (Terry, 2026-12-17: "TS 7.latest yes, Svelte
 or equivalent is up to you"). The 1.0 architect chose Preact, with its markup written as TSX, over Svelte. He asked
