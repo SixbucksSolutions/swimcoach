@@ -34,7 +34,7 @@ phone. There is no swimcoach agent and no monitoring agent. The full concept
   everything V1 did"; "the V1 deployment is our requirements").
 - **V1's requirements** are the UX ledger rows marked `Yes` at MVP acceptance
   and those V1 has added since
-  (`contract/ux-ledger.md`, V1 column): 160 live rows on 2026-12-16. The contract, schemas, ledger and the black-box suites in
+  (`contract/ux-ledger.md`, V1 column): 190 live rows on 2026-12-17. The contract, schemas, ledger and the black-box suites in
   `acceptance/` (API, command, browser and live) are the behavior; they move together, never by drift.
 - **The MVP was for kicking the tires** (Terry, 2026-11-14), not a big splashy release: a preference
   he stated became a contract or ledger requirement with the cheapest implementation, and polish went
