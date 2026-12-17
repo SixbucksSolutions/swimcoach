@@ -3,8 +3,8 @@
 A self-hosted, mobile-first status board for agent-run software work.
 
 Each project's own agent (Codex or Claude Code), the one moving the cards, reports its milestone with the
-swimcoach CLI every few minutes. There is no monitoring agent in between. You keep the page open on a phone or tablet and can see at a
-glance whether everything is still moving and which project needs you.
+swimcoach CLI every few minutes. There is no monitoring agent in between. You keep the page open on a
+phone or tablet and can see at a glance whether everything is still moving and which project needs you.
 
 <img src="docs/img/display-1-all-projects.png" alt="The all-projects display, rendered from the prototype on sample data" width="280">
 
