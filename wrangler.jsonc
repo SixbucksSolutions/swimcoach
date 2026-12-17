@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "swimcoach",
   "main": "src/index.ts",
-  "compatibility_date": "2026-11-13",
+  "compatibility_date": "2026-12-10",
   "workers_dev": true,
   // No routes: the hostname is attached later by MVP-02's deploy step.
   "assets": {
