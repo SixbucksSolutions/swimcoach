@@ -136,6 +136,12 @@ const defectCases: UiCase[] = [
       // Finished again with the ask still on it: the count goes, and nothing else is raised.
       await followToProject(ctx, "alpha T02");
       await finishedIsQuiet(ctx);
+      // Taken up once more: an ask Terry was already alerted to is a new one all the same.
+      const again = (await heard(ctx)).tones.length;
+      ctx.answer({ body: asking(ctx) });
+      await pollOnce(ctx);
+      assert.equal((await heard(ctx)).tones.length, again + 2, "Alerted before, it chimes again.");
+      assert.ok(await viewing(ctx, ""), "The page jumped to the overview again.");
     },
   },
   {
