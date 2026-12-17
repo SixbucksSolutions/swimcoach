@@ -38,9 +38,21 @@ count active work only (6.3), which the prototype does not.
 | The swimcoach CLI | An Access service token, sent as `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers ([`cli.md`](cli.md) section 5) |
 
 - Access, in front of the Worker, turns either credential into a signed `Cf-Access-Jwt-Assertion` header.
-- **The Worker MUST verify that header on every request** (signature against the team's published
-  keys, `aud` equal to the application's AUD tag, `exp` in the future), and MUST answer `401
-  unauthenticated` when it is missing or fails any check. So a misconfigured Access policy fails closed.
+- **The Worker MUST verify that header on every request,** and MUST answer `401 unauthenticated` when it is
+  missing or fails any check. So a misconfigured Access policy fails closed. Every one of these MUST hold:
+  - The signature verifies against the team's published keys
+    (`https://<team domain>/cdn-cgi/access/certs`), and the algorithm is RS256. Any other is refused, `none`
+    and the HMAC ones included.
+  - `iss` is `https://<team domain>`, the team's own address.
+  - `aud` contains the application's AUD tag.
+  - `exp` is present and in the future, and `nbf`, when present, is not in the future.
+  - The token names its caller: a non-empty `email` (a login), `common_name` (a service token, whose `sub` is
+    empty) or `sub`.
+- **A check that cannot be made is a failed check.** When the team domain or the AUD tag is missing, empty or
+  malformed, or the keys cannot be fetched, every request MUST get `401`. The team domain is a bare lowercase
+  host name, with no scheme, port, path or final dot.
+- **V2 MUST cover each of these checks with tests of its own.** The acceptance suites cannot reach them:
+  Access stands in front of the Worker and answers a bad credential before the Worker sees it.
 - **Senders are trusted.** Any identity Access admits MAY read, report and stop. There is no
   per-sender or per-project authorization: Terry, 2026-11-13, an agent reports only because he told it
   to, and Access proves every sender is his.
@@ -208,7 +220,7 @@ to Completed, he tells the project's agent it is complete, and the agent stops t
 - **Body:** [`stopRequest`](schemas/report.schema.json), `{"project": ..., "milestone": ...}`, with the
   same name rules and the same ASCII case-insensitive matching as a report. Example:
   [`stop.request.json`](schemas/examples/stop.request.json). A malformed body gets `400 invalid_stop`.
-- **Effect:** the server MUST delete the milestone, its samples and its events in one atomic step. It
+- **Effect:** the server MUST delete the milestone and its samples in one atomic step. It
   disappears from `GET /api/2026-12-15/state` at once.
 - **Response:** `200` [`stopResponse`](schemas/report.schema.json), echoing the stored spelling.
 - **Not tracked:** `404 not_tracked`, and nothing changes. The CLI reports this distinctly, so a mistyped
@@ -316,7 +328,8 @@ equally close to the look-back the first received is the comparison sample.
 
 The newest report's `needs_me` when it sent one. Otherwise, when `lanes.needs_terry > 0`, the server's
 sentence `1 ticket in Needs Terry` or `N tickets in Needs Terry`. Otherwise `null`. Any non-null value
-makes the card red.
+makes the card red, unless the milestone is done: done is the first row of 6.6, so a done milestone that still
+carries an ask is `done`.
 
 ### 6.5 `mode`: decision D1
 
@@ -510,7 +523,7 @@ setting differs. And V2 implements one header, so the black-box suite runs again
 
 ## 10. Retention
 
-- Samples and events older than 14 days, measured on the same clock as section 9, MAY be deleted. Trend
+- Samples older than 14 days, measured on the same clock as section 9, MAY be deleted. Trend
   and `spark` then use what remains.
 - **Samples stored before API 2026-12-15 MUST stay readable.** They hold `work` and `clock` but neither the
   cap nor the cards waiting on Terry. Their active hours are `clock` times the cap now in force, which

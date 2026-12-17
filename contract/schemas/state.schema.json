@@ -180,9 +180,9 @@
         },
         "metrics": { "$ref": "#/$defs/metrics" },
         "spark": {
-          "description": "The RTR timeline: one point per stored sample, thinned as contract/api.md says. Newest last.",
+          "description": "The RTR timeline: one point per stored sample, thinned as contract/api.md 6.9 says, which never leaves more than 159. Newest last.",
           "type": "array",
-          "maxItems": 160,
+          "maxItems": 159,
           "items": { "$ref": "#/$defs/sparkPoint" }
         }
       },

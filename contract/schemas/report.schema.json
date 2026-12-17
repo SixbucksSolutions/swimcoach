@@ -103,7 +103,7 @@
           "type": "boolean"
         },
         "sample": {
-          "description": "stored: a new sample was written. duplicate: identical to the newest sample within 60 s, so none was written. none: no sample is defined (total is 0 or active_hours is 0).",
+          "description": "stored: a new sample was written. duplicate: identical to the newest sample within 60 s, so none was written. none: there is no RTR to sample (active_hours is 0, every card is in needs_terry, or total is 0), so none was written.",
           "enum": ["stored", "duplicate", "none"]
         }
       }
