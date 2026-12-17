@@ -17,12 +17,12 @@ phone. There is no swimcoach agent and no monitoring agent. The full concept
 (displays, card rules, RTR math, localswim lane mapping, architecture, decisions, open questions) is in
 `docs/concept.md`.
 
-## Current phase: version 1.0 is released, 2.0 has not started
+## Current phase: version 1.0 is released, 2.0 has started
 
 - **V1 is version 1.0, and V2 is version 2.0** (Terry, 2026-12-17, localswim #0105: "let's call this version 1.0"). 1.0 is the
   tag `v1.0.0`. [`docs/handoff-1.0.md`](docs/handoff-1.0.md) says what it is, how it runs and how to change it.
   [`docs/vision-2.0.md`](docs/vision-2.0.md) says what 2.0 is, its clean room rules, Terry's open decisions and the prompt
-  that starts it. 2.0 MUST NOT start before Terry says so.
+  that starts it. **2.0 started on 2026-12-17**, when Terry approved [`docs/planning/2.0-plan.md`](docs/planning/2.0-plan.md) (localswim #0107). It is built in its own repository, `swimcoach-2`.
 - **The MVP is built, deployed, qualified and accepted** (turns T1 to T6, shipped 2026-11-14; Terry
   accepted it the same evening, keeping every live ledger row): a Cloudflare Worker with one
   SQLite-backed Durable Object, in TypeScript, behind Cloudflare Access, at

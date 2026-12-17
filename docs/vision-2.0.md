@@ -4,8 +4,8 @@ RFC 2119 keywords; the capitals are load-bearing.
 
 > **Written 2026-12-17 by the architect of 1.0 (localswim #0105), for Terry and for the architect who builds 2.0.**
 > Terry: "a doc for 2.0 vision (complete clean room rewrite with 1.0 UI, API, and docs as requirements)". Rules that
-> are Terry's own words say so. The rest is the architect's reading of them, and Terry MAY change any of it. **2.0 has
-> not started**: it has no epic, no repository and no code, and it MUST NOT start before Terry says so. The prompt
+> are Terry's own words say so. The rest is the architect's reading of them, and Terry MAY change any of it. **2.0 started
+> on 2026-12-17**, when Terry approved its plan, [`planning/2.0-plan.md`](planning/2.0-plan.md). The prompt
 > that starts it is in [section 9](#9-the-start-prompt).
 
 ## 1. What 2.0 is
@@ -234,8 +234,9 @@ keeps its identity and its running breath from poll to poll, and moves are made 
 4. **The look is compared** with the reference renders, screen by screen, on both devices.
 5. **Terry accepts it on his own devices.** This is a gate of its own, beside the suites: localswim's rebuild passed
    its technical checks and still failed his review.
-6. **The code comparison is done**, it says that 2.0 is much cleaner, and Terry has seen its page ([section
-   4](#4-proving-that-tech-debt-came-down)).
+6. **The code comparison is done, and Terry has seen its page** ([section 4](#4-proving-that-tech-debt-came-down)). It
+   informs his decision and does not block the swap by itself (Terry approved this with the plan, 2026-12-17). Serious and
+   moderate debts it finds in 2.0 MUST be fixed first, or accepted by Terry by name.
 
 **The swap, as far as 1.0 can tell:**
 
