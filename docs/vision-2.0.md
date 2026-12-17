@@ -73,7 +73,7 @@ suite does.
   `scripts/` and `tools/`.
 - **The same source by another way**: git history, the diff of a 1.0 pull request, a 1.0 deploy's bundle, or the live
   page's scripts and styles in a browser's developer tools. The page MAY be looked at, measured and used.
-- **The list of 1.0's tech debts**, `docs/qualification/tech-debt-1.0.md`, once it exists ([section
+- **The review of 1.0's code**, `docs/qualification/code-review-1.0.md`, once it exists ([section
   4](#4-proving-that-tech-debt-came-down)).
 - **1.0's ancestors**: the code in `mocks/` (it MAY be opened in a browser) and in `reference/prototype/`. One
   exception: `api.md` sends the reader to three functions of `reference/prototype/server.py`, `trend_of()`,
@@ -107,37 +107,28 @@ for a format: the interface notes `docs/planning/t1-interfaces.md` to `t6-interf
 
 ## 4. Proving that tech debt came down
 
-**Terry decided that 2.0's code is compared with 1.0's, and that the debt MUST have come down sharply.** How is the
-1.0 architect's proposal, and the pass mark is Terry's (decision 2 in [section 6](#6-terrys-decisions)).
+**Each version gets the same independent code review, and then agents who wrote neither compare the two.** Terry,
+2026-12-17: "independent code review 1.0, do the same for 2.0, and have agents say 'yeah 2.0 is a much cleaner
+codebase as nothing got bolted on, the specs were clear and unchanging from the starting line.'" That sentence is what
+the comparison has to confirm or refute. It MUST NOT be assumed.
 
-**Tech debt here means** something in the code that makes the next change slower or riskier, and that no requirement
-asks for: two ways of doing one thing, a leftover from a replaced decision, a rule kept in two places, a part that
-cannot be changed without changing another, a workaround, a test that breaks when nothing is wrong. Each one is rated:
+1. **1.0 is reviewed first**, at the tag `v1.0.0`, by two agents working apart, with [one
+   brief](qualification/code-review-brief.md). The result goes to `docs/qualification/code-review-1.0.md`, with its
+   debts counted.
+2. **2.0's builders MUST NOT read that review**, because it describes 1.0's code. They MAY read the brief.
+3. **2.0 gets the same review, with the same brief**, when it passes the suites and before the swap.
+4. **Two fresh agents then read both code bases and both reviews** and answer: is 2.0 much cleaner, was anything
+   bolted on, and what did 2.0 do worse? They MUST show the evidence, and MUST say no if the answer is no.
+5. **What they find wrong in 2.0 goes to its builders in terms of 2.0's code alone.** An agent that has read 1.0 MUST
+   NOT write 2.0's code.
+6. **Terry gets one page**: the verdict, the two reviews side by side, and the counts.
 
-| Rating | Means |
-| --- | --- |
-| Serious | It has caused a defect, or a likely change cannot be made safely without fixing it first |
-| Moderate | It slows a likely change, or has to be explained to each new reader |
-| Minor | Untidy, with no real cost |
+**Keeping the specs unchanged is part of the bet.** A change to the contract or the ledger while 2.0 is built SHOULD
+wait for 2.1. One that cannot wait MUST be recorded on 2.0's epic, so that the comparison can weigh it.
 
-**The steps, in order:**
-
-1. **Before any 2.0 code is written, a 1.0 session lists 1.0's debts** at the tag `v1.0.0`: `src/`, `public/`, `cli/`,
-   `test/`, and the build and deploy files. Each entry says where it is, what it costs, its rating and the evidence.
-   The list goes to `docs/qualification/tech-debt-1.0.md`, and a second agent checks it. It comes first so that nobody
-   can fit it to what 2.0 turned out to be.
-2. **2.0's builders MUST NOT read that list**, because it describes 1.0's code. They MAY know the definition, the
-   ratings, the pass mark and the numbers below.
-3. **When 2.0 passes the suites and before the swap, an auditor reads both code bases.** It is a fresh session that
-   wrote neither. It lists 2.0's debts with the same definition, the same ratings and the same care, and says for each
-   of 1.0's whether it is gone, still there, or replaced by another. A second agent checks that too.
-4. **A debt found in 2.0 goes to its builders in terms of 2.0's code alone.** They fix it, and the auditor looks
-   again. The auditor has read 1.0, so it MUST NOT write 2.0's code.
-5. **Terry gets one page**: both lists side by side, the numbers, and the auditor's verdict.
-
-**The numbers are a guard, not the proof.** 1.0's code is already tidy by the usual measures, so they cannot show a
-sharp drop, and a count of lines means little between two languages. They are here so that 2.0 does not get worse.
-Measured at `ef8ecf7`, whose code is 1.0's, with `lizard` 1.26.1, which reads Go too, and without generated types:
+**The numbers are more data, not the proof.** 1.0's code is already tidy by the usual measures, so they cannot show a
+sharp drop, and a count of lines means little between two languages. Measured at `ef8ecf7`, whose code is 1.0's, with
+`lizard` 1.26.1, which reads Go too, and without generated types:
 
 | Measure | Server (`src/`) | Page scripts (`public/js/`) | Command (`cli/`) |
 | --- | --- | --- | --- |
@@ -147,7 +138,7 @@ Measured at `ef8ecf7`, whose code is 1.0's, with `lizard` 1.26.1, which reads Go
 
 Over all three: the most complex function scores 14, four are over 10, the longest is 48 lines, none takes more than 4
 parameters, 9 places switch off a lint or type rule, and there are 2 runtime dependencies (`jose` and `commander`).
-The page also has 882 lines of CSS. Repeated code was not measured, and the list in step 1 SHOULD cover it.
+The page also has 882 lines of CSS. Repeated code was not measured; the reviews look for it.
 
 ## 5. Where the requirements pull against each other
 
@@ -168,11 +159,10 @@ here are the 1.0 architect's, as a start.
 | # | Decision | Recommendation |
 | --- | --- | --- |
 | 1 | What to build it on, and where it runs | Go, as one static program with SQLite, which is Terry's own design (`concept.md` section 14). The host needs facts first, below |
-| 2 | What "came down sharply" means, as a pass mark for [section 4](#4-proving-that-tech-debt-came-down) | 2.0 has no serious debt and at most a quarter as many moderate ones as 1.0, and none of the numbers is worse without a reason he accepts |
-| 3 | Which repository it lives in | A new one that holds the contract, the suites, the documents and the design, and none of 1.0's source. Then the clean room holds by construction, and 1.0 stays deployable while 2.0 is built. Two things have to be settled in the copy: `api.md` defines the math by three functions of the prototype, which belong in the contract as formulas, and `contract/tools/` runs the prototype |
-| 4 | Whether a small difference in two agents' hours is forgiven (`concept.md` section 8, item 17) | Leave it out of 2.0, so that it matches 1.0, and take it up in 2.1 |
-| 5 | Whether a done milestone becomes a GO TO KEYBOARD call (`concept.md` section 8, item 15) | Do as 1.0 does: the quiet GO CODE REVIEW line. Change it later if he wants, as its own change |
-| 6 | Which command-line parser, if decision 1 is not TypeScript | The architect proposes one that passes the command suite, with help text built by the library |
+| 2 | Which repository it lives in | A new one that holds the contract, the suites, the documents and the design, and none of 1.0's source. Then the clean room holds by construction, and 1.0 stays deployable while 2.0 is built. Two things have to be settled in the copy: `api.md` defines the math by three functions of the prototype, which belong in the contract as formulas, and `contract/tools/` runs the prototype |
+| 3 | Whether a small difference in two agents' hours is forgiven (`concept.md` section 8, item 17) | Leave it out of 2.0, so that it matches 1.0, and take it up in 2.1 |
+| 4 | Whether a done milestone becomes a GO TO KEYBOARD call (`concept.md` section 8, item 15) | Do as 1.0 does: the quiet GO CODE REVIEW line. Change it later if he wants, as its own change |
+| 5 | Which command-line parser, if decision 1 is not TypeScript | The architect proposes one that passes the command suite, with help text built by the library |
 
 **On decision 1, what is known:**
 
@@ -209,7 +199,7 @@ NOT spend money or create anything in an account without Terry's yes.
 4. **The look is compared** with the reference renders, screen by screen, on both devices.
 5. **Terry accepts it on his own devices.** This is a gate of its own, beside the suites: localswim's rebuild passed
    its technical checks and still failed his review.
-6. **The tech debt audit passes**, by the pass mark Terry set, and he has seen its page ([section
+6. **The code comparison is done**, it says that 2.0 is much cleaner, and Terry has seen its page ([section
    4](#4-proving-that-tech-debt-came-down)).
 
 **The swap, as far as 1.0 can tell:**
@@ -232,7 +222,7 @@ NOT spend money or create anything in an account without Terry's yes.
 - **Not more features.** 2.0 adds nothing. An idea that comes up during the build goes on the list in
   [`planning/post-mvp.md`](planning/post-mvp.md), or to Terry. 1.0's "Out of scope" list still holds (`concept.md`
   section 10).
-- **Not a port.** Reading 1.0's code "just to check" ends the clean room. The audit does that, with other eyes.
+- **Not a port.** Reading 1.0's code "just to check" ends the clean room. The comparison does that, with other eyes.
 
 **2.1 is the first feature release: push instead of polling, over HTTPS** (Terry, 2026-12-17). The server tells the
 open page of a change, so the page no longer asks every 5 seconds. It is not a notification to a sleeping phone, which
@@ -253,9 +243,9 @@ stays out of scope. 2.1 is planned after 2.0 is accepted. What is known so far:
 start a new one. Then paste this. It plans 2.0 and stops for his decisions; it builds nothing.
 
 ```text
-You are swimcoach's 2.0 architect, swimcoach Architect (EC2), on swimcoach's agentspace host. This is a fresh start. swimcoach 1.0 is live and is tagged v1.0.0. You will plan swimcoach 2.0: a complete clean room rewrite whose requirements are 1.0's UI, API, command and docs. It adds nothing and it polls, as 1.0 does: push over HTTPS is release 2.1. Its code will be audited against 1.0's, and tech debt has to have come down sharply.
+You are swimcoach's 2.0 architect, swimcoach Architect (EC2), on swimcoach's agentspace host. This is a fresh start. swimcoach 1.0 is live and is tagged v1.0.0. You will plan swimcoach 2.0: a complete clean room rewrite whose requirements are 1.0's UI, API, command and docs. It adds nothing and it polls, as 1.0 does: push over HTTPS is release 2.1. Independent agents will review its code and 1.0's with one brief and compare them, and 2.0 has to come out much cleaner: nothing bolted on, one design from the start.
 
-CLEAN ROOM, from your first tool call. You MUST NOT read 1.0's source: src/, public/, cli/, test/, or the code in bin/, scripts/, tools/, mocks/ and reference/prototype/, or docs/qualification/tech-debt-1.0.md, which describes that code. You MUST NOT read it through git history, pull request diffs, or the live page's scripts and styles either. You MAY run what is in scripts/ and tools/. A document that names one of these files does not give you leave to open it. The only exception is the one section 3 of the vision names. Do not search the whole repository: name the folders you search. Give every subagent you start this same paragraph. If you read any of it by accident, tell me.
+CLEAN ROOM, from your first tool call. You MUST NOT read 1.0's source: src/, public/, cli/, test/, or the code in bin/, scripts/, tools/, mocks/ and reference/prototype/, or docs/qualification/code-review-1.0.md, which describes that code. You MUST NOT read it through git history, pull request diffs, or the live page's scripts and styles either. You MAY run what is in scripts/ and tools/. A document that names one of these files does not give you leave to open it. The only exception is the one section 3 of the vision names. Do not search the whole repository: name the folders you search. Give every subagent you start this same paragraph. If you read any of it by accident, tell me.
 
 Read these first, in this order:
 1. AGENTS.md
@@ -274,7 +264,7 @@ Then, in this order:
 1. Tell me in a few lines what 2.0 is, in your own words, and anything in the requirements that you find unclear or contradictory.
 2. Bring me the decisions in section 6 of the vision one at a time, each with your recommendation and the facts behind it. Check the facts yourself first, prices included, and ask me for the ones only I know. Wait for my answer before the next one.
 3. Write each answer into the vision as I give it.
-4. When all are answered, bring me a plan: the releases, the turns and stories of the first one, how each story is proven with the 1.0 suites, where the steps of the tech debt audit in section 4 fall, and what it costs in money each month and in hours of work.
+4. When all are answered, bring me a plan: the releases, the turns and stories of the first one, how each story is proven with the 1.0 suites, where the code review and comparison of section 4 fall, and what it costs in money each month and in hours of work.
 
 Do NOT create an epic, a repository or a cloud resource, spend money, or write 2.0 code until I approve that plan. Do not change 1.0's code.
 ```
