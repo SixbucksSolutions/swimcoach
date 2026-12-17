@@ -17,12 +17,14 @@ import {
   displayOf,
   edit,
   find,
+  milestones,
   plain,
   scrollLeft,
   settleOn,
   showProject,
   tapDot,
   textOf,
+  titleOf as titleOfMilestone,
   until,
 } from "./project-support.ts";
 
@@ -38,14 +40,17 @@ const RECORD_STOPS = `(() => {
   strip.addEventListener("scroll", () => window.__stops.push(strip.scrollLeft));
 })()`;
 
-/** The calm board with its fourth milestone finished while it still carries the ask. */
+/** The board of asking(), its fourth milestone finished while it still carries the same ask. */
 function finishedAsking(ctx: UiContext): Json {
-  return board(ctx, [
-    pick("flat", "alpha"),
-    pick("green", "bravo"),
-    pick("green", "charlie"),
-    pick("done", "delta", { needs_me: ASK }),
-  ]);
+  const body = asking(ctx);
+  const open = milestones(body).at(-1) as Json;
+  const { milestone, needs_me } = open;
+  const [finished] = milestones(board(ctx, [pick("done", "delta", { milestone, needs_me })])) as [
+    Json,
+  ];
+  assert.equal(titleOfMilestone(finished), titleOfMilestone(open), "The same milestone.");
+  body.milestones = [...milestones(body).slice(0, -1), finished];
+  return body;
 }
 
 /** The GO CODE REVIEW line's text, which shows that a finished milestone's poll has been drawn. */
