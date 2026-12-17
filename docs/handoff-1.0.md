@@ -131,8 +131,6 @@ None of these stops 1.0 from being used.
 
 - **Is a done milestone a GO TO KEYBOARD call?** Not decided ([`concept.md`](concept.md) section 8, item 15). Today it
   is the quiet GO CODE REVIEW line.
-- **Two agents that report one milestone with slightly different hours** keep its card at "Too early to call"
-  (`concept.md` section 8, item 17). One reporter sends each milestone today, so it does not happen.
 - **The dimmed bell:** a tap that asked for sound never expires while sound stays off, so a tap hours later on a
   still-dimmed bell turns alerts off. A reviewer suggested an expiry.
 
