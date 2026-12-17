@@ -158,6 +158,8 @@ verified", and the ledger gives only the outcome (UX-117 to UX-121). The swipe c
 scripted scroll, because WebKit cannot inject a touch drag, so no browser case can prove the one-display rule. It needs
 a device step.
 
+**Closed on 2026-12-17** by localswim #0096: UX-255 and UX-256 in the ledger. Their device check is written there as steps and **has not been done yet**.
+
 ### A6
 **Words no document states.** The cases named here already assert the first eight groups, so for those V2 only
 needs them listed in the ledger.
@@ -186,6 +188,11 @@ needs them listed in the ledger.
 Searched each phrase. `Can.t reach the board`, `projected landing|if the recent pace`, `Every ticket in this block`,
 `at the recent pace`, `nearest minute`, `reported [0-9<]`, `RTR · `, `U\+2212|minus sign`: 0 in the spec.
 
+**Closed on 2026-12-17** by localswim #0096: UX-257 to UX-261, with browser cases in `look.ts` for the words no case asserted. One of them cannot occur: the state schema allows a missing
+chance only when there is no trend, and then there are no tiles, so only the missing RTR at end of block has its en dash checked.
+The silent flag's words quoted above, "The monitoring agent may have stopped.", are no longer V1's: UX-283 (localswim #0099) replaced them
+with "No report for 30m. Its agent may have stopped."
+
 ### A7
 **The project display's measurements** (`public/css/project.css`). The spec gives the order of the parts and the
 hero's rules (UX-077 to UX-102), but almost no sizes. CSS px on the phone; the iPad shows the same at 1.09.
@@ -209,6 +216,8 @@ Lane colors: Ready For Work `--stack-2`, In progress `--dim`; done lanes as UX-0
 them; 150 px of chart is the only size asserted. If V2 misses it, the page is correct and looks like a different product. One
 approved set of V1 renders, compared by eye, covers this more cheaply than 40 assertions.
 
+**Closed on 2026-12-17** by localswim #0096: UX-262, `docs/brand.md` section 8, and the reference renders in `design/v1-reference/`.
+
 ### A8
 **Colors that live only in the code.** brand.md section 5 says the tinted flags "stay as literal values beside their
 rules", which a V2 builder cannot open.
@@ -224,6 +233,8 @@ rules", which a V2 builder cannot open.
 Searched all eight hex values: 0 in the spec; only the gray card's text is in `acceptance/` (UX-041's case). The cases read
 `--bad` from the page itself, so any red would pass.
 
+**Closed on 2026-12-17** by localswim #0096: UX-264 and UX-265, `docs/brand.md` section 5, and cases in `look.ts` that hold the values themselves.
+
 ### A9
 **The chime** (`public/js/alerts.js:35-64`): two sine tones, 740 Hz at once and 990 Hz 0.22 s later. Each rises from near silence
 to a gain of 0.25 in 20 ms, then fades exponentially to near silence by 0.2 s, and stops at 0.22 s. The whole chime is
@@ -231,11 +242,15 @@ to a gain of 0.25 in 20 ms, then fades exponentially to near silence by 0.2 s, a
 `sine|oscillat|pitch|volume|gain`, `0\.22|20 ms`: 0 in the spec, which says "two-tone". "Alerts on: a new needs-you
 item asks for two tones, with no script error" passes on any two pitches.
 
+**Closed on 2026-12-17** by localswim #0096: UX-266, `docs/brand.md` section 9, and a case in `chime.ts` for the pitches, the timing, the loudness and the vibration.
+
 ### A10
 **How deep the breaths are.** The LIVE dot goes between opacity 0.3 at scale 0.8 and opacity 1 at scale 1.2
 (`base.css:250`). GO TO KEYBOARD brightens by 18% at mid-cycle, text included (`brightness(1.18)`, `base.css:403`). Under
 reduced motion the dot is solid. Searched `brightness`, `scale\(`, `opacity 0\.3`: 0 in the spec. The cases check the cycle, the count and the phase,
 not the depth. A deeper breath on a full-width red card would be a flashing light at the edge of Terry's sight.
+
+**Closed on 2026-12-17** by localswim #0096: UX-267, `docs/brand.md` section 6, and a case in `look.ts`.
 
 ### A11
 **A body the page cannot read is a failed poll** (`public/js/state.js`, `toView`). A missing field, a wrong type, or an unknown
@@ -282,6 +297,8 @@ switch, a 4xx that is not the contract's error, `.5`, `5.` and `1e1` do. Cases C
 
 Searched `radius|corner`, `letter-spacing`, `line height`, `dashed`, `sticky`: nothing that applies.
 
+**Closed on 2026-12-17** by localswim #0096: UX-263, `docs/brand.md` section 8, and the reference renders.
+
 ### A14
 **The Worker's own Access check** (`src/access.ts:139-176`). `contract/api.md` section 2 asks for signature, `aud` and `exp`. V1 also
 allows only RS256, requires the issuer to be the team's own address, honors `nbf`, and refuses a token that names no email, service-token name or
@@ -305,6 +322,9 @@ files carry `Cache-Control: public, max-age=0, must-revalidate` and an `ETag`, t
 (`test/page-files.test.ts` holds them). Searched
 `manifest`, `orientation`, `theme.color`, `max-age|etag`, `maskable`: only the manifest's `short_name`. V2 may name its files as it
 likes; what matters is that an open page never mixes files of two releases.
+
+**Closed on 2026-12-17** by localswim #0096: UX-268, which also says how a V2 builder can check it. No browser case: the suite's local file server sends no
+caching headers.
 
 ### A17
 **A slow or failed first poll does not leave a blank page** (`public/js/main.js:35`, `:152-172`). The page is revealed when the first poll has settled, good or
