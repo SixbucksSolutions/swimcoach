@@ -262,5 +262,9 @@ the page script in them included, and collects every `.class`, `#id`, `--propert
 
 A case that uses one of these and is missed costs V2 one failed case and one added row here.
 
-Until the open branches are in, a fuller reader in `acceptance/ui/selftest/hooks/` also runs. It follows names
-through the code, and reads the `// Page hooks:` notes beside the lines it cannot follow.
+**How far the list goes.** An analyzer that followed names through the code of both suites read every case on
+2026-12-17, at commit `8d166618a2d6aa3aeaa1fdafc41e1592e1153276` of pull request 116, and found no name, event or
+replaced call missing and no row unused. It was then taken out, and is in that commit. What each hook needs was
+found by reading the cases, and by a reviewer's tries at a page that follows this list and still fails. So the
+list holds what the cases of that day need, and does not prove that nothing else exists: a V2 builder who meets
+one more need MUST add it here.

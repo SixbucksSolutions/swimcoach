@@ -34,16 +34,6 @@ own license, and the full text travels with the component.
 - **Version and changes:** 8.20.0 from npm, unmodified. The version is pinned in
   `acceptance/package.json`.
 
-## Acorn
-
-- **Used for:** reading the code of the browser and live acceptance suites, to check the page hooks they use
-  (`acceptance/ui/selftest/hooks/`). Not bundled into the Worker or the page.
-- **Copyright:** Copyright (C) 2012-2022 by various contributors (https://github.com/acornjs/acorn)
-- **License:** MIT. Full text: [`third_party/acorn/LICENSE`](third_party/acorn/LICENSE), copied unchanged
-  from the npm package.
-- **Version and changes:** 8.19.2 from npm, unmodified. The version is pinned in
-  `acceptance/package.json`.
-
 ## Playwright
 
 - **Used for:** driving a browser (WebKit, or the installed Chrome) in the UI acceptance suite

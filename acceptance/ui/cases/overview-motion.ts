@@ -19,9 +19,7 @@ const RECORDER = `
   window.__moves = [];
   const real = Element.prototype.animate;
   Element.prototype.animate = function (frames, options) {
-    // Page hooks: .gone-note (the one class a case looks for in who moved)
     let who = this.className;
-    // Page hooks: .nm > b (a Title line's own glide)
     if (this.matches('b')) { who = 'title:' + this.textContent; }
     else if (this.classList.contains('donebar')) { who = 'GO CODE REVIEW'; }
     else if (this.querySelector('.nm b')) { who = this.querySelector('.nm b').textContent; }

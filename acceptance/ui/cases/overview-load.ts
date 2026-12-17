@@ -38,7 +38,6 @@ const RECORDER = `
       cards: document.querySelectorAll('#pages .pc').length,
       fonts: document.fonts.status,
       health: document.querySelector('#health b')?.textContent ?? '',
-      // Page hooks: .cards.half (the slot mode, held against its own later value)
       cardsClass: cards ? cards.className : null,
       slot: cards ? cards.style.getPropertyValue('--slot') : null,
       rects: window.__rects(),
@@ -54,7 +53,6 @@ const RECORDER = `
   window.__watch = () => {
     new MutationObserver((records) => {
       for (const r of records) {
-        // Page hooks: none (what changed is named only for the message: the case wants no change)
         window.__muts.push(r.type + ':' + (r.target.id || r.target.className || r.target.nodeName));
       }
     }).observe(document.documentElement, { subtree: true, attributes: true, childList: true, characterData: true });
@@ -187,7 +185,6 @@ const loadCases: UiCase[] = [
       near(rev.t - rev.started, 3000, 300, "The reveal comes 3 s after the page's script starts");
       assert.notEqual(rev.fonts, "loaded", "The font really was stuck.");
       assert.equal(rev.cards, 5, "The page is complete, in the fallback font.");
-      // Page hooks: html.loading (no class at all may be left; on the phone this was the only one)
       assert.equal(await probe<string>(ctx.page, "document.documentElement.className"), "");
     },
   },

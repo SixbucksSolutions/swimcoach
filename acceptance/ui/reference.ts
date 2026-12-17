@@ -68,7 +68,7 @@ async function serviceFrom(local?: string, config?: string): Promise<Service> {
 
 /** Holds the page still and writes what it shows; returns the bytes written. */
 async function shoot(ctx: CaseContext, state: State, file: string): Promise<number> {
-  await holdStill(ctx, Number(state.breathAt ?? 0));
+  await holdStill(ctx, state.breathAt ?? 0);
   const png = stamp300Dpi(await ctx.page.screenshot());
   await writeFile(file, png);
   return png.length;

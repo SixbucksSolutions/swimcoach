@@ -62,7 +62,6 @@ const WATCH = `
   Element.prototype.animate = function (frames, options) {
     const a = real.call(this, frames, options);
     const fades = frames[0].opacity !== undefined;
-    // Page hooks: none (what moved is named only for the message: every case wants no move at all)
     if (!fades) { g.moves.push(this.id || this.className || this.tagName); }
     if (g.armed && this.id === 'health' && frames[0].opacity === 1) {
       // Registered before the page's own listener, so this looks just before the new state is written.
