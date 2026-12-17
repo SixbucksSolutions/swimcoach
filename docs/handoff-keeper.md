@@ -38,7 +38,8 @@ calls.
 4. **Pull `main`** in `C:\Projects\swimcoach` and check it is clean (`git status -sb`).
 5. **Check the milestone reporter is running** under the Monitor tool, and start it if it is not
    ([What you own](#what-you-own), swimcoach's own release and turn milestones), with the
-   30-minute timeout. Re-arm it each time it expires.
+   30-minute timeout. Re-arm it each time it expires. While `scripts/milestones.json` lists no
+   milestone, it MUST NOT be started.
 6. **Check [Where it stands](#where-it-stands).** If any setup step is not done, carry on from
    [Setting up](#setting-up), one step at a time. If all are done, run `ListAgents`: if
    `swimcoach Architect (EC2)` is listed, send it one line with `SendMessage` saying the keeper is
@@ -86,6 +87,11 @@ calls.
   - **Pull `C:\Projects\swimcoach` after every change to `scripts/milestones.json`**, which the
     architect tells you about. The running reporter re-reads the file each minute, so a pull is all
     a change needs.
+  - **To end milestones**, on the architect's word that they are out of the file on `main`: when
+    the file will be empty, stop the reporter first; then pull, and run
+    `bin\swimcoach.cmd stop --project swimcoach --milestone <name>` for each. When others remain,
+    leave the reporter running and give it one pass (about 100 s) to read the new file before the
+    `stop`.
 - **Terry's board changes**: the watcher's `Board swimcoach: Terry, ...` lines are his own actions,
   confirmed against the board's log. **Pass each one the architect needs to the architect** with
   `SendMessage`, such as a card he moved to Ready For Work or a comment he left. A line MUST NOT be
@@ -186,15 +192,15 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-12-16, after release v0.08 closed out (epic #0077).** If a line here is stale,
+**As of 2026-12-17, after Terry completed release v0.11 (epic #0079).** If a line here is stale,
 `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | Only the architect's lease is held (size `m`, made 2026-12-16); it ends 8:44pm Eastern that day and no turn lease is held. A new one is made when Terry asks for the architect or a turn |
-| The architect | Its session is alive and idle. Release v0.08 is closed: epic #0077 is in Ready For Review and both v0.08 milestones were stopped (Terry, 2026-12-16: "Yes, close it out"). No next release is picked; v0.09 to v0.11 are in Backlog |
-| The board | Nothing is in flight. #0072 (WebKit host-timing failures) is in Backlog |
+| swimcoach's host | Only the architect's lease is held (size `m`, made 2026-12-17; Terry, that day, on releasing it: "Keep it"); it ends 3:48pm Eastern that day and no turn lease is held. A new one is made when Terry asks |
+| The architect | Its session is idle. Releases v0.09, v0.10 and v0.11 are completed. Nothing is in work: V2 starts when Terry says so |
+| The board | No open cards, by the architect's report on 2026-12-17. The swipe test on the iPhone and iPad (UX-255, UX-256) has no recorded result |
 | Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
 | The board watcher | Re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
