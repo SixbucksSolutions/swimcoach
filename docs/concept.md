@@ -873,6 +873,11 @@ Access's token again (`contract/api.md` section 2).
     a pause changes none of them (RFC 2119 keywords). Before, they used wall-clock time, and a paused project
     read "Running late" (`docs/planning/v0.08-metrics-data.md`, finding 1). The pace looks back 60 active
     minutes; every threshold kept its value (item 2).
+17. **Two agents reporting one milestone with slightly different hours: decide when V2 is planned (Terry,
+    2026-12-17, localswim #0079).** Each small step down in `active_hours` restarts the milestone's trend
+    (`contract/api.md` 4.4 step 4), so its card stays Too early to call and a real stall may never show. A small
+    tolerance would fix it and is a contract change. One reporter sends each milestone today, so it does not
+    happen. Terry took the architect's recommendation to leave it out of V1: "whatever you recommend".
 
 ## 9. Design history (superseded; source not kept)
 

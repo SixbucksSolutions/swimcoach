@@ -463,7 +463,9 @@ that replays them skips them as one `Warning:` line.
   stored a card (gray, too early, RTR 1.0667 = 0.40 / 0.375); `GET /api/2026-11-13/state` returned it;
   `swimcoach stop` removed it; state went back to `no_data`; unversioned `/api/state` answered 404.
 - The CLI is its own npm package (`cli/package.json`) so `@types/node` never enters the Worker's type
-  program; a root `postinstall` installs it. `src/**` also denies Node-only globals in Biome.
+  program; a root `postinstall` installs it. `src/**` also denies Node-only globals in Biome. (No longer true
+  of the types: development tools have brought them into the root since 2026-11-13, and Biome is the only guard;
+  localswim #0104.)
 - The page still shows the mock's data. **Next: T4** (MVP-08 page on live data, MVP-09 API acceptance
   suite). Gate after T4: Terry's phone check of MVP-08 before T5.
 
