@@ -183,6 +183,8 @@ Searched each phrase. `Can.t reach the board`, `projected landing|if the recent 
 
 **Closed on 2026-12-17** by localswim #0096: UX-257 to UX-261, with browser cases in `look.ts` for the words no case asserted. One of them cannot occur: the state schema allows a missing
 chance only when there is no trend, and then there are no tiles, so only the missing RTR at end of block has its en dash checked.
+The silent flag's words quoted above, "The monitoring agent may have stopped.", are no longer V1's: UX-283 (localswim #0099) replaced them
+with "No report for 30m. Its agent may have stopped."
 
 ### A7
 **The project display's measurements** (`public/css/project.css`). The spec gives the order of the parts and the
