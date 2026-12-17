@@ -121,8 +121,8 @@ completed #0096 without saying whether he tried it. When he tells you, record th
 
 ### Just closed: release v0.11, Reporting and deploy hygiene
 
-**Built and live on 2026-12-17, in one turn, T01, which the architect worked alone on Terry's yes.** Epic #0079 and its five
-stories are in Ready For Review for him.
+**Built and live on 2026-12-17, in one turn, T01, which the architect worked alone on Terry's yes.** Terry completed
+epic #0079 and its five stories the same day.
 
 | Story | What | Pull request |
 | --- | --- | --- |
@@ -226,16 +226,16 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-17, 12:41pm Eastern.** Releases v0.07 to v0.11 are live. Terry has completed all but v0.11, whose epic and
-five stories are in Ready For Review for him. No dev lead is running, no turn lease is open, and no story is in work.
-`scripts/milestones.json` is empty, and the keeper was told at 12:41pm to stop the reporter and end both v0.11 milestones. Your own lease
-ends at 3:48pm today; after that, ask the keeper. If a line here is stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
+**As of 2026-12-17, 2:00pm Eastern.** Releases v0.07 to v0.11 are live and completed by Terry, and all their milestones are
+ended. No dev lead is running, no turn lease is open, and no story is in work. `scripts/milestones.json` is empty and the
+reporter is stopped, until the next release. Your own lease ends at 3:48pm today; after that, ask the keeper. If a line here
+is stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 were completed by Terry by 2026-12-17. Epic #0080 (v0.10) and its stories #0090 to #0099 were completed by Terry by 2026-12-17. Epic #0079 (v0.11) and its stories #0100 to #0104 are in Ready For Review. Backlog is empty. Terry has completed every other card |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) was completed by Terry by 2026-12-17. v0.10 (#0080, ready for V2) was completed by Terry on 2026-12-17. v0.11 (#0079, reporting and deploy hygiene) went live on 2026-12-17 and waits for his review (above). Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 were completed by Terry by 2026-12-17. Epic #0080 (v0.10) and its stories #0090 to #0099 were completed by Terry by 2026-12-17. Epic #0079 (v0.11) and its stories #0100 to #0104 were completed by Terry on 2026-12-17. Backlog is empty, and Terry has completed every card |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) was completed by Terry by 2026-12-17. v0.10 (#0080, ready for V2) was completed by Terry on 2026-12-17. v0.11 (#0079, reporting and deploy hygiene) was completed by Terry on 2026-12-17 (above). Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 225 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes 6 to 8 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 225 of 225 on pull request #116, 2026-12-17. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
