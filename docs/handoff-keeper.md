@@ -195,19 +195,20 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-12-17, after Terry completed release v0.11 (epic #0079).** If a line here is stale,
-`git log` and the board are right.
+**As of the evening of 2026-12-17, during 2.0's turn 1** (epic #0115,
+[docs/planning/2.0-plan.md](planning/2.0-plan.md), which Terry approved that day). If a line here is
+stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | Only the architect's lease is held (size `m`, made 2026-12-17; Terry, that day, on releasing it: "Keep it"); it ends 3:48pm Eastern that day and no turn lease is held. A new one is made when Terry asks |
-| The architect | Its session is idle. Releases v0.09, v0.10 and v0.11 are completed. Nothing is in work: V2 starts when Terry says so |
-| The board | No open cards, by the architect's report on 2026-12-17. The swipe test on the iPhone and iPad (UX-255, UX-256) has no recorded result |
-| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
+| swimcoach's host | Three leases, all size `m`: the architect's (ends 10:59pm Eastern), turn 1's (9:23pm) and turn 2's (9:58pm). Release a turn's when the architect says its work is merged |
+| The bigger host | Terry, 2026-12-17: "Use the big host". The keeper takes an `xl` lease at the turn 2 to 3 boundary. That restarts the host and ends its sessions, so the architect MUST first say it is ready. Agentspace's keeper has been asked to grow the disk to 40 GB |
+| The architect | 2.0's planning architect, which MUST NOT be sent 1.0's source, its diffs or `docs/qualification/code-review-1.0.md` ([vision-2.0.md](vision-2.0.md), section 3). 2.0 is built in `SixbucksSolutions/swimcoach-2` |
+| Mandatory milestones | `scripts/milestones.json` lists `v2.0` and `v2.0-T01`; the reporter MUST be running ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
 | The board watcher | Re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
-| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`; nothing in flight |
+| The product | Version 1.0 (`v1.0.0`), in production at `https://swimcoach.sixbuckssolutions.workers.dev` |
 
 ## Terry
 
