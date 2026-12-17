@@ -1,7 +1,7 @@
 // @ts-check
 // The words a card shows for a reason (view.js: `why` and `callWhy`; contract/api.md 6.6). Pure: no
 // DOM, no timers. state.js calls these while it builds the View, and owns the errors for a body that
-// cannot be worded.
+// cannot be worded. asksNow() says whether a card has an ask to show at all.
 
 import { dur } from "./format.js";
 
@@ -21,6 +21,18 @@ const WORDS = Object.freeze({
   over_budget: "Over budget",
   under_budget: "Under budget",
 });
+
+/**
+ * Whether a card asks for Terry now: the server's verdict is red. A finished milestone can still carry
+ * an ask, and done outranks red (api.md 6.6), so needsMe alone does not say (UX-280). The one test
+ * behind the chime, the jump, the tab title's count and the display's "Go to keyboard" flag, so they
+ * agree with the GO TO KEYBOARD slot.
+ * @param {CardView} card
+ * @returns {boolean}
+ */
+export function asksNow(card) {
+  return card.level === "red";
+}
 
 /**
  * The words for a reason (frozen in view.js): silent is aged to the body's now, and stalled is active
