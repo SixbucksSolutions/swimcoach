@@ -1,7 +1,6 @@
 {
   // The replay tool is a Node program, so it gets Node's types and not the Worker types the root
-  // tsconfig.json uses. @types/node lives ONLY in cli/node_modules and acceptance/node_modules, so it
-  // never reaches the root tsc program; the tool reads acceptance's copy rather than installing one.
+  // tsconfig.json uses. It reads acceptance's copy of them rather than installing one.
   // The tool imports src/metrics and src/ingest, which are plain TypeScript with no Worker types.
   "extends": "../../tsconfig.json",
   // erasableSyntaxOnly makes tsc refuse what Node's type stripping cannot run: enums, namespaces,
