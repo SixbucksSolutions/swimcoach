@@ -279,6 +279,10 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   which nine fit with at least 4 px to spare (4.5 px measured). The Air now lays the page out at
   752 × 1082 CSS px (about 1082 × 752 turned sideways), and everything is about 8% smaller than at
   1.19. Every other rule of the 1.19 decision that follows holds unchanged.
+- **A phone turned sideways is not designed, and V2 is not held to what V1 does there** (localswim #0099, audit
+  finding D3). V1 takes it for a laptop, because it is more than 760 px wide, and draws the centered
+  402 × 874 column, which has to be scrolled. Terry uses the phone upright. A sideways iPad is different: it MUST
+  still work (UX-221).
 - **On the iPad the grid was 4/8, and the page the phone's design at 1.19** (Terry, 2026-12-01,
   localswim #0069; UX-214 to UX-218; the scale, the half-slot count and the sizes superseded by the
   entry above). Terry's primary display is now his iPad Air 11 inch (M2) in

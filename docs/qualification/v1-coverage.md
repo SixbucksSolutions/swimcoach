@@ -441,7 +441,8 @@ UX-109 are superseded by UX-271 and UX-272. The page's heading still reads "RTR 
 - `contract/fixtures/README.md`, "Open for Terry" item 1, still asks about the day boundary that api.md 6.9 settles, and line 6 names "the MVP's metrics module".
 
 **Closed on 2026-12-17** by localswim #0098: all but the hex for `--bad`, which is [A8](#a8)'s (localswim #0096). UX-041, UX-063, UX-139,
-UX-183 and UX-186 are superseded by UX-270 and UX-273 to UX-275. UX-152 had UX-041's fault, and is superseded by UX-276.
+UX-183 and UX-186 are superseded by UX-270 and UX-273 to UX-275. UX-152 had UX-041's fault, and is superseded by UX-276. UX-050 left
+out gray Cards in row one, and is superseded by UX-277.
 
 ## 5. Defects in V1 (D)
 
@@ -466,7 +467,7 @@ glide was not tested.
 **A phone turned sideways gets the desktop column.** At 874 by 402 the page is wider than 760 px and not a tablet, so it draws a 402 by 874 column, 236 px in from the left,
 that has to be scrolled. The manifest asks for portrait, which may hide this in the home-screen app; not tested on a device. The spec covers a sideways iPad only (UX-221).
 
-**Not fixed** (localswim #0099, 2026-12-17): Terry's phone page is portrait, and V2 is not held to this.
+**Not fixed** (localswim #0099, 2026-12-17): Terry's phone page is portrait, and V2 is not held to this. `docs/concept.md` section 3.2 says so.
 
 ### D4
 **A cap is rounded to one decimal.** 2.25 hours reads "1.83 of 2.3 hrs", and 0.04 reads "of 0.0". The contract allows any cap over 0 (`public/js/format.js`, `hoursOfCap`).
