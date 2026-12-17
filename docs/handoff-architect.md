@@ -111,7 +111,7 @@ auto-merge, and push docs-only changes straight to `main`.
 ## Next: release v0.10, Ready for V2
 
 **Epic #0080 is In Progress, and Terry approved all three turns on 2026-12-16 ("Approve, start T01"; "Yes, start T02";
-"T03 is approved").** T01 and T02 are merged. T03's dev lead MUST NOT start until he says to start it. The plan and its `agentspace-plan` block are in the epic's
+"T03 is approved").** T01 and T02 are merged, and he started T03 on 2026-12-17 ("Yes, start T03"). The plan and its `agentspace-plan` block are in the epic's
 description, and each story's card says what to build and why.
 
 **His decision, 2026-12-16:** V2 rebuilds V1's behavior, as a cleanroom build, and "the V1 deployment is our
@@ -140,8 +140,7 @@ of about 41 runs. Its fix is on #0095. Until then, rerun the failed job.
 
 1. On Terry's yes, archive the finished turn's dev lead.
 2. Take its milestone out of `scripts/milestones.json` by pull request, and tell the keeper to pull and send `stop` for
-   it. `v0.10` stays until the epic leaves In Progress, and counts tickets 90 to 99 with a cap of 10 hours. When Terry
-   starts T03, add `v0.10-T03`, tickets 95 to 99, cap 4 hours, by pull request once its dev lead is confirmed running.
+   it. `v0.10` stays until the epic leaves In Progress, and counts tickets 90 to 99 with a cap of 10 hours.
 3. Ask the keeper for the next turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
    below.
 
@@ -174,9 +173,10 @@ reporter prints nothing, so there is no line to wait for.
 ## Where it stands
 
 **As of 2026-12-17, 8:20am Eastern.** Terry has completed release v0.09 and all five stories of v0.10's turns T01 and
-T02. T02's dev lead is archived, its lease is released, and the keeper sent `stop` for `v0.10-T02` on 2026-12-16; `v0.10` is
-the only milestone reporting, over tickets 90 to 99. No dev lead is running. Asked on 2026-12-16 whether to start T03, Terry chose
-"Archive only", so T03 waits for his word. If a line here is stale, `git log`, the board and
+T02. T02's dev lead is archived, its lease is released, and the keeper sent `stop` for `v0.10-T02` on 2026-12-16; `v0.10`
+reports over tickets 90 to 99. T03 began at 8:25am: its dev lead,
+`swimcoach v0.10 T03 dev lead (EC2)`, works under a size `m` lease that ends at 2:22pm; your own ends at 3:48pm. Pull request
+#111 adds the `v0.10-T03` milestone. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
