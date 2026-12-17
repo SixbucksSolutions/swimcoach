@@ -1,5 +1,5 @@
 // Project display checks, part 5: small blocks and the gray silent hero (MVP-11 B; ledger area L and
-// the project display rows of M: UX-139, UX-140, UX-151, UX-152, UX-155). The small-blocks example
+// the project display rows of M: UX-273, UX-140, UX-151, UX-152, UX-155). The small-blocks example
 // has dotfiles M1 (green, under budget) and flickr-sync T01 (yellow, over budget).
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
@@ -19,6 +19,8 @@ import {
   token,
 } from "./project-support.ts";
 
+/** U+00B7, the separator between the count and the hours. */
+const MIDDLE_DOT = String.fromCharCode(0xb7);
 const GAP_SLACK_PX = 1;
 const BARE_EXTRA_PX = 10;
 const SILENT_SECONDS = 1800;
@@ -43,19 +45,20 @@ async function gapUnderTitle(display: Locator): Promise<number> {
 
 export const smallCases: UiCase[] = [
   {
-    ids: ["UX-139"],
-    title: "A small block says Under budget or Over budget in its hero",
+    ids: ["UX-273"],
+    title: "A small block says Under budget or Over budget in its hero, and never on its Card",
     async run(ctx) {
       const body = ctx.example("small-blocks");
       await showProject(ctx, body, "dotfiles M1");
-      assert.equal(
-        await plain(displayOf(ctx.page, "dotfiles M1", body).locator(".hero .lab b")),
-        "Under budget",
-      );
-      assert.equal(
-        await plain(displayOf(ctx.page, "flickr-sync T01", body).locator(".hero .lab b")),
-        "Over budget",
-      );
+      const expected = [
+        ["dotfiles M1", "Under budget", `0 of 1 done ${MIDDLE_DOT} 0.75 of 2.0 hrs`],
+        ["flickr-sync T01", "Over budget", `1 of 2 done ${MIDDLE_DOT} 2.6 of 2.0 hrs`],
+      ] as const;
+      for (const [title, hero, blurb] of expected) {
+        // biome-ignore lint/performance/noAwaitInLoops: two short reads of one page, in order
+        assert.equal(await plain(words(ctx.page, body, title)), hero, title);
+        assert.equal(await plain(overviewCard(ctx.page, title).locator("span")), blurb, title);
+      }
     },
   },
   {

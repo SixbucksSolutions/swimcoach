@@ -150,15 +150,26 @@ const cardCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-041", "UX-063"],
-    title: "Gray (too early): Too early to call, the RTR, and no arrow",
+    ids: ["UX-270"],
+    title: "Gray (too early): Too early to call, the RTR if there is one, and no arrow",
     async run(ctx) {
-      const card = named(await overviewOf(ctx, [pick("gray")]), "auth-refresh M3");
-      assert.equal(card.bg, COLOR.stack1);
-      assert.equal(card.fg, COLOR.grayText);
-      assert.equal(card.detail, "Too early to call");
-      assert.equal(card.rtr, "2.02");
-      assert.equal(card.handBox, null, "A gray Card draws no clock hand.");
+      const unstarted = {
+        ...pick("gray", "fresh-start", { active_hours: 0, spark: [] }),
+        metrics: { clock: 0, rtr: null },
+      };
+      const cards = await overviewOf(ctx, [pick("gray"), unstarted]);
+      const expected: [string, string | null][] = [
+        ["auth-refresh M3", "2.02"],
+        ["fresh-start M3", null],
+      ];
+      for (const [name, rtr] of expected) {
+        const card = named(cards, name);
+        assert.equal(card.bg, COLOR.stack1, name);
+        assert.equal(card.fg, COLOR.grayText, name);
+        assert.equal(card.detail, "Too early to call", name);
+        assert.equal(card.rtr, rtr, `${name}: the RTR, and none at 0 active hours`);
+        assert.equal(card.handBox, null, `${name}: a gray Card draws no clock hand`);
+      }
     },
   },
   {

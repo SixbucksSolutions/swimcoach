@@ -3,8 +3,8 @@
 RFC 2119 keywords; the capitals are load-bearing.
 
 Each file here is one (project, milestone) as a series of timed reports, plus the metrics the
-prototype computes after the newest report. The MVP's metrics module (MVP-04), the API acceptance
-suite (MVP-09) and V2 MUST all reproduce every `expected` value. The values were not typed by hand:
+prototype computes after the newest report. V1's metrics module (`src/metrics/`), the API acceptance
+suite (`acceptance/api/`) and V2 MUST all reproduce every `expected` value. The values were not typed by hand:
 `contract/tools/make-fixtures.py` replays each series through the prototype's own code in
 `reference/prototype/server.py` and writes what it returns.
 
@@ -207,16 +207,17 @@ floating-point noise alone.
 Where the prototype and `docs/concept.md` disagree and Terry has not decided, the fixture keeps the
 prototype's value. D1 is decided, so it is not here: see "Expected keys".
 
-1. **Midnight rollover (concept.md section 11).** The prototype's page fetches samples since local
+1. **Midnight rollover (concept.md section 11): decided.** There is no day boundary (`contract/api.md` 6.9),
+   so this fixture keeps its value. What was open: the prototype's page fetches samples since local
    midnight, so it would show `midnight-rollover` as too early to call (3 samples, 20 minutes of
    history). The concept lists that as a defect. `trend_of()` itself has no day boundary, so the
-   fixture expects the full-series value: `on_time`. If Terry wants the day boundary kept, this fixture
-   flips to `too_early`.
+   fixture expects the full-series value: `on_time`.
 2. **Needs Terry against RTR: decided.** Terry, 2026-12-15: "Leave them out". `keyboard` and `offline`
    changed with it (API 2026-12-15).
-3. **"At least 4 samples lie in that span" (concept.md section 4.6).** The prototype counts the samples
+3. **"At least 4 samples lie in that span" (concept.md section 4.6): settled by V1.** The concept now says
+   what the prototype and V1 do. The prototype counts the samples
    from the comparison sample (the one closest to 60 minutes back) through the newest, both included,
-   not the samples in the 45-minute history span. The concept's wording allows either reading.
+   not the samples in the 45-minute history span. The concept's old wording allowed either reading.
    `four-samples` holds the prototype's: it has only 3 samples in the 45 minutes.
 4. **No time span gives no chance (concept.md section 4.4).** The concept says only that no time left
    gives 0. `chance_to_finish()` also returns 0 when the clock did not move over the look-back. No

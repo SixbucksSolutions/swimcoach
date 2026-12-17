@@ -199,7 +199,6 @@ node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swim
 - **What the contract leaves unsaid**, such as the words of a message beyond the rules in section 4.
 - **The words of a parse error.** Section 1 says they are Commander's own. The suite checks the exit code and the flags
   an error names, not the sentence.
-- **A switch given twice** (`-n -n`). It waits for #0098, which corrects the contract.
 - **The time-out to the second:** 14 to 18 s pass.
 - **That no environment variable is read.** A suite can only try names it guesses.
 - **On Windows:** Git Bash, and PowerShell 7. The suite types into cmd and Windows PowerShell.
