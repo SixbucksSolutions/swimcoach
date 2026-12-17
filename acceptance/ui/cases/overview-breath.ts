@@ -16,8 +16,6 @@ const BREATH_MS = 80_000;
 const ASK_AT_MS = 700;
 /** A poll that lands this far from either end of the cycle would snap a breath set back to its start. */
 const MID_BREATH_MS = 300;
-/** The dot's opacity never moves faster than this, in opacity per ms (0.3 to 1 in 1 s, eased). */
-const LIGHT_PER_MS = 0.002;
 /** Longer than main.js waits before it tries a held-back paint again. */
 const PAINT_RETRY_MS = 400;
 
@@ -26,8 +24,19 @@ interface Moment {
   readonly clock: number;
   readonly dot: number;
   readonly slot: number;
-  /** The dot's opacity, as painted. */
-  readonly light: number;
+  /** What paints the dot, and GO TO KEYBOARD, besides the breath's time. */
+  readonly dotPaint: Paint;
+  readonly slotPaint: Paint;
+}
+
+/**
+ * Every animation on an element, and the breath's keyframes and cycle. With the breath's time, this is
+ * the whole of how bright the element is.
+ */
+interface Paint {
+  readonly animations: number;
+  readonly frames: readonly unknown[];
+  readonly cycle: unknown;
 }
 
 /** The breaths just before the page acts on a poll's answer, and just after. */
@@ -41,15 +50,22 @@ interface Landing {
  * step before the page has the answer: it looks, hands the answer over, and looks again in the next
  * task, once the page has acted on it. MessageChannel starts that task, because the page clock is
  * paused and holds every timer.
+ *
+ * It MUST NOT compare opacities. While the browser's compositor runs an animation, WebKit's
+ * getComputedStyle gives the opacity of the instant it is asked, but currentTime is the last frame's. So
+ * two reads in one frame differ though nothing jumped: 0.581 and then 0.608 at one currentTime, in one
+ * page task (localswim #0095; docs/qualification/webkit-host-failures.md, E9). The breath's time and its
+ * keyframes are exact, and they decide the opacity.
  */
 const RECORDER = `
 (() => {
   window.__landings = [];
-  const breath = (e) => e?.getAnimations().find((a) => a instanceof CSSAnimation)?.currentTime ?? null;
+  const breath = (e) => e?.getAnimations().find((a) => a instanceof CSSAnimation);
+  const paint = (e) => ({ animations: e?.getAnimations().length ?? 0, frames: breath(e)?.effect.getKeyframes() ?? [], cycle: breath(e)?.effect.getTiming() ?? null });
   window.__moment = () => {
     const dot = document.querySelector('#health i');
     const slot = [...document.querySelectorAll('#pages .cards .pc')].find((c) => c.textContent.includes('GO TO KEYBOARD'));
-    return { clock: document.timeline.currentTime, dot: breath(dot), slot: breath(slot), light: Number(getComputedStyle(dot).opacity) };
+    return { clock: document.timeline.currentTime, dot: breath(dot)?.currentTime ?? null, slot: breath(slot)?.currentTime ?? null, dotPaint: paint(dot), slotPaint: paint(slot) };
   };
   const real = Response.prototype.json;
   Response.prototype.json = async function () {
@@ -87,7 +103,10 @@ async function untilRising(ctx: UiContext): Promise<void> {
   await pause(CYCLE_MS + ((ASK_AT_MS - (dot % CYCLE_MS) + CYCLE_MS) % CYCLE_MS));
 }
 
-/** Asserts a poll set both breaths back by whole cycles, so neither moved on screen. */
+/**
+ * Asserts a poll set both breaths back by whole cycles and changed nothing else that paints them, so
+ * neither moved on screen.
+ */
 function noJump(landing: Landing): void {
   const { before, after } = landing;
   for (const who of ["dot", "slot"] as const) {
@@ -98,8 +117,10 @@ function noJump(landing: Landing): void {
     assert.ok(after[who] < CYCLE_MS + after.clock - before.clock + 1, "To its first cycle.");
   }
   near(after.slot, after.dot, 1, "GO TO KEYBOARD is on the dot's clock as the poll lands");
-  const drift = LIGHT_PER_MS * (after.clock - before.clock) + 0.01;
-  near(after.light, before.light, drift, "The dot is as bright after the poll as before it");
+  for (const who of ["dotPaint", "slotPaint"] as const) {
+    assert.equal(before[who].animations, 1, "The breath alone paints it.");
+    assert.deepEqual(after[who], before[who], "The poll leaves the breath itself as it was.");
+  }
 }
 
 /** Whether a poll landed where a breath set back to its first frame would visibly snap. */
