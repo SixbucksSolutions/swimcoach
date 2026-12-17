@@ -73,7 +73,7 @@ suite does.
   `scripts/` and `tools/`.
 - **The same source by another way**: git history, the diff of a 1.0 pull request, a 1.0 deploy's bundle, or the live
   page's scripts and styles in a browser's developer tools. The page MAY be looked at, measured and used.
-- **The review of 1.0's code**, `docs/qualification/code-review-1.0.md`, once it exists ([section
+- **The review of 1.0's code**, `docs/qualification/code-review-1.0.md` ([section
   4](#4-proving-that-tech-debt-came-down)).
 - **1.0's ancestors**: the code in `mocks/` (it MAY be opened in a browser) and in `reference/prototype/`. One
   exception: `api.md` sends the reader to three functions of `reference/prototype/server.py`, `trend_of()`,
@@ -112,11 +112,12 @@ for a format: the interface notes `docs/planning/t1-interfaces.md` to `t6-interf
 codebase as nothing got bolted on, the specs were clear and unchanging from the starting line.'" That sentence is what
 the comparison has to confirm or refute. It MUST NOT be assumed.
 
-1. **1.0 is reviewed first**, at the tag `v1.0.0`, by two agents working apart, with [one
-   brief](qualification/code-review-brief.md). The result goes to `docs/qualification/code-review-1.0.md`, with its
-   debts counted.
+1. **1.0 has had its first review** (2026-12-17), at the tag `v1.0.0`, by an `Opus/high` and a `Fable/medium` agent
+   working apart, with [one brief](qualification/code-review-brief.md). Both call it mostly clean, with no serious
+   debt. The result is `docs/qualification/code-review-1.0.md`.
 2. **2.0's builders MUST NOT read that review**, because it describes 1.0's code. They MAY read the brief.
-3. **2.0 gets the same review, with the same brief**, when it passes the suites and before the swap.
+3. **2.0 gets the same review, with the same brief**, when it passes the suites and before the swap. 1.0 is reviewed
+   again beside it, because its first reviewers had been shown that a cleaner 2.0 was hoped for.
 4. **Two fresh agents then read both code bases and both reviews** and answer: is 2.0 much cleaner, was anything
    bolted on, and what did 2.0 do worse? They MUST show the evidence, and MUST say no if the answer is no.
 5. **What they find wrong in 2.0 goes to its builders in terms of 2.0's code alone.** An agent that has read 1.0 MUST
@@ -164,11 +165,13 @@ follows from it:
 
 - **The server, the page and the command are in TypeScript**, and the command keeps Commander. Go with SQLite in a
   container, the earlier candidate (`concept.md` section 14), is dropped.
-- **Two Workers are needed, not one**: the timed cases need a test deployment with the test clock on (`api.md` section
-  9).
+- **One Worker is enough.** The timed cases need the test clock (`api.md` section 9), and CI gives it to them by
+  running the Worker on the runner itself (localswim #0090). 1.0's second Worker, `swimcoach-test`, is from before
+  that.
 - **2.1's push has a cost to plan for.** One page that streams all day would use about 332,000 GB-s a month of the
   400,000 included for the whole account (read 2026-12-16; `concept.md` section 8, item 14). 2.0's design SHOULD leave
-  room for a cheaper way.
+  room for a cheaper way. Sending each report on is also not enough: a card goes stale or silent as time passes, with
+  no report arriving.
 - **To ask Terry:** whether he wants backups and an alarm, which 1.0 does not have.
 
 **Also decided: TypeScript's latest version 7, and Preact for the page** (Terry, 2026-12-17: "TS 7.latest yes, Svelte

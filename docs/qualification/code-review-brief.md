@@ -3,15 +3,25 @@
 RFC 2119 keywords; the capitals are load-bearing.
 
 > **Written 2026-12-17 by the architect of 1.0 (localswim #0105), before any review.** Both versions of swimcoach are
-> reviewed with this same brief, so that the two reviews can be compared (`docs/vision-2.0.md` section 4). It MUST NOT be changed
-> between them. If it has to be, both versions MUST be reviewed again.
+> reviewed with this same brief, so that the two reviews can be compared (`docs/vision-2.0.md` section 4). "What to
+> read" and "What to answer" MUST NOT be changed between them.
+>
+> **"Who reviews" was changed the same day, after 1.0's first review**: the reviewers had been shown hints, and Terry
+> chose one reviewer of each model ("Fire up one Opus/high and one Fable/medium reviewer").
 
 ## Who reviews
 
-- **Two reviewers for each version, working apart.** Each is a fresh `Opus/high` agent that wrote none of the code, and neither sees
-  the other's report.
-- **A reviewer MUST NOT be told what result anyone hopes for.** It gets the two sections below, word for word, and MUST NOT read
-  this section or `docs/vision-2.0.md`.
+- **Two reviewers for each version, working apart:** one `Opus/high` and one `Fable/medium`. Each is a fresh agent that
+  wrote none of the code, and neither sees the other's report.
+- **A reviewer MUST NOT be told what result anyone hopes for.** It gets the two sections below, word for word, and MUST
+  NOT read this section or `docs/vision-2.0.md`.
+- **So a reviewer MUST run in a session of its own, in a plain copy of the code outside any git repository**, without
+  `AGENTS.md`, `CLAUDE.md`, the planning documents or the git history. A subagent is not enough: Claude Code hands it
+  the project's `AGENTS.md` and the latest commit subjects by itself. That happened in 1.0's first review ([the
+  result](code-review-1.0.md), "Limits of this review").
+- **When 2.0 is reviewed, 1.0 MUST be reviewed again the same way**, at the tag `v1.0.0` and by the same model versions,
+  so that neither the hints nor a newer model can explain a difference. The first review took each agent about 6 minutes
+  or less.
 
 ## What to read
 
