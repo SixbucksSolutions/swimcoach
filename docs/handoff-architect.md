@@ -228,41 +228,38 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-17, 3:05pm Eastern.** Version 1.0 is released: tag `v1.0.0` and a GitHub release (card #0105), with
-[docs/handoff-1.0.md](handoff-1.0.md), [docs/vision-2.0.md](vision-2.0.md) (its section 9 is 2.0's start prompt) and [the
-first code review](qualification/code-review-1.0.md). Releases v0.07 to v0.11 are completed by Terry, and all their
-milestones are ended. The flaky UX-188 browser
-case is fixed (card #0106). Cards #0105 and #0106 wait in Ready For Review for Terry. No dev lead is running, no turn lease is open, and no story is in work. `scripts/milestones.json` is
-empty and the reporter is stopped, until the next release. Your own lease ends at 10:59pm today; after that, ask the keeper.
-If a line here is stale, `git log` and the board are right. **An architect that has read 1.0's source MUST NOT build 2.0.**
+**As of 2026-12-17, 6:30pm EST. Version 2.0 is being built, in turn 1 of 8.** RFC 2119 keywords; the capitals are
+load-bearing. If a line here is stale, `git log`, the board and `swimcoach-2`'s pull requests are right.
+
+**Read these before anything else:** [vision-2.0.md](vision-2.0.md) (what 2.0 is, the clean room),
+[planning/2.0-plan.md](planning/2.0-plan.md) (approved by Terry 2026-12-17: the eight turns, the swap, the sizing) and
+[planning/2.0-dev-lead.md](planning/2.0-dev-lead.md) (what every dev lead is told). **An architect that has read 1.0's
+source MUST NOT build 2.0**, and MUST give every subagent and session the clean room paragraph of the vision's section 9.
+The architect of 2.0 has read none of it.
 
 | What | State |
 | --- | --- |
-| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 were completed by Terry by 2026-12-17. Epic #0080 (v0.10) and its stories #0090 to #0099 were completed by Terry by 2026-12-17. Epic #0079 (v0.11) and its stories #0100 to #0104 were completed by Terry on 2026-12-17. Backlog is empty, and Terry has completed every card |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) was completed by Terry by 2026-12-17. v0.10 (#0080, ready for V2) was completed by Terry on 2026-12-17. v0.11 (#0079, reporting and deploy hygiene) was completed by Terry on 2026-12-17 (above). Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
-| CI | The browser suite, 225 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes 6 to 8 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
-| The browser suite on the host | Passed 225 of 225 on pull request #116, 2026-12-17. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
-| Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
-| Messages during a turn | The keeper's reply to this session arrives only after the architect's turn ends, so a dev lead is started on HOLD inside Terry's turn and released by message once the keeper confirms the lease |
-| Session tool calls | `stop_session`, `set_session_model` and `archive_session` usually fail once with "a hook changed this call's input". Send the call again with exactly the input the error quotes |
-| The host | The keeper holds the leases and knows when yours ends; ask before starting a turn, since yours MUST outlast it. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
-| The architect's model | AGENTS.md says Fable (Terry, 2026-12-14). Terry switched the session to Opus 5.5 with `/model` on 2026-12-15 and gave no reason. The model is his to set in the app |
-| The board from the host | `scripts/localswim.sh` answers while Terry is connected. Use `board get --view lanes <board>`, which returns every card with its lane; `card list` returns only its first 50. Bot moved epic #0076 out of Backlog on Terry's word, so Backlog does not block Bot, but leaving it is Terry's call |
-| The keeper | Not listed by `ListAgents` from the host; reachable by its session id, which is the `from` on its messages |
+| 2.0's rule | A strict drop-in for 1.0: zero externally visible changes, zero scope creep (Terry, 2026-12-17). Every extra goes on a card in Backlog (#0108 to #0113 so far) |
+| The board | Epic #0115, `v2.0: The clean room rewrite`, In Progress. Its cards #0116 to #0142 were created in Backlog and moved to Ready For Work on Terry's word ("Yes, move them"); the board refuses `card create` straight into In Progress. Turn 6's fix cards are made when 2.0's reviews are in, and each MUST be added to `v2.0`'s tickets |
+| Turn 1 | #0116 the repository, #0118 the Preact proof, #0119 the swap proof and #0120 1.0's second code review are merged or done and in Ready For Review. #0117, the design, is open as `swimcoach-2` PR 3, fixing ten findings of its independent review, then merging. Turn 2 starts when it merges |
+| The repository | `SixbucksSolutions/swimcoach-2`, public. `main` requires CI's `check`; auto-merge and branch deletion on merge match 1.0's settings. Its CI fails on any difference from 1.0's copied contract, suites and documents that is not a listed patch in `BASELINE.md`, and on any of 1.0's source anywhere in its history |
+| The checkouts | One clone per card under `/home/ubuntu/sc2/<card>`, each a dev lead's starting folder (`start_session` with `cwd`). `/home/ubuntu/sc2/main` is the architect's |
+| Reviews | Two votes on every pull request: the architect's, and an independent `Opus/high` subagent given the clean room paragraph and the card's brief. After changes, send the fixes back to the same subagent with `SendMessage`. Post the approval comment naming both votes, then `gh pr merge --auto --squash`. Move the card to Ready For Review with the squash commit; 2.0 has no deployment until turn 8 |
+| 1.0's code reviews | Reports in `/home/ubuntu/review/out/` (`opus.md`, `fable.md`), outside git, made from the plain copy that `/home/ubuntu/review/PREPARATION.md` describes. 2.0's builders MUST NOT read them; turn 5 (#0138) MUST prepare 2.0's and 1.0's copies the same way, and turn 7 (#0141) compares |
+| Milestones | `scripts/milestones.json` holds `v2.0` (#0116 to #0142, cap 14 h) and `v2.0-T01` (#0116 to #0120, cap 2 h). The keeper's reporter runs. At each turn's end: by pull request, take the turn's milestone out and put the next one in, then tell the keeper, who sends `stop`. All of the board's work is also tracked in swimcoach (AGENTS.md) |
+| The host | `m9g.xlarge`, 4 vCPU, 15 GB, disk about 66%. **Terry approved the big host** (16 vCPU) on 2026-12-17: the keeper moves it at the turn 2 to turn 3 boundary, which restarts the host and ends every session on it, this one included. Before that: turn 2 merged, everything pushed, this file current, then tell the keeper you are ready. On the new host, prove the browser slot count (plan section 6) before turn 3 relies on it, and set it in `~/.config/swimcoach/webkit-slots` |
+| Browser runs | One at a time on today's host: two at once fail the status line's fade cases (plan section 6). Every WebKit run goes through `dev/webkit-slot.sh` in `swimcoach-2` |
+| Leases | Turn 1's ends 9:23pm EST, turn 2's 9:58pm; the architect's own 10:59pm. Tell the keeper when a turn's sessions are done, so it releases that lease |
+| Starting sessions | Only on Terry's own words in this session; the app refuses a start on a turn another session began. It runs at most 5 sessions at once for one of his messages. A model above the architect's is not applied at start: stop the session at once, `set_session_model`, confirm with `get_session`, then message it to start over (done for reviewer B, which ran its first 20 seconds on Opus) |
+| The keeper | `swimcoach Agentspace keeper (laptop)`, by that name with `SendMessage`. It deploys, holds the Cloudflare and AWS credentials, and reads 1.0's files this session MUST NOT read, sending values only |
+| The architect's model | Opus 5.5 at high, set by Terry in the app. AGENTS.md says Fable for swimcoach's architect; the model is his call |
 
-**Small things left open:**
+**Open, for later turns:**
 
-- **Nine slots at once (UX-219)** is not yet seen on Terry's iPad.
-- **The dimmed bell, Terry's call:** a tap that asked for sound never expires while sound stays off, so a
-  tap hours later on a still-dimmed bell turns alerts off. The reviewer of #0075 suggested an expiry.
-- **The WebKit crash in CI:** one run crashed the page in nearly every case after reusing another CPU's Mesa
-  cache; the cause is not established, and the cache is now kept per CPU (the record, E8). If "Page
-  crashed" recurs, make a card: stop the suite after a few crashes in a row, and retry once with that
-  cache cleared.
-- **Finished worktrees:** five from before v0.08 are under `.claude/worktrees/`. The branch
-  `localswim/0077-metrics-replay` is superseded by #94.
-- **The fake-data motion test** (RESUME, "Next") is still not done.
+- **The chance's two edge cases**, `n <= 0` before `left <= 0`: no fixture pins the order. Card #0121 MUST settle it
+  against the running 1.0, never its code.
+- **The real swap (turn 8)** follows `swimcoach-2`'s `docs/proofs/swap.md`, "What turn 8's swap MUST carry from this".
+- **1.0's open items** are in [handoff-1.0.md](handoff-1.0.md) section 7 and in Backlog; 2.0 does not take them up.
 
 ## Terry
 
