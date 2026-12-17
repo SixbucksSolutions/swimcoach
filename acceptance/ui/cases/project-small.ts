@@ -1,9 +1,9 @@
 // Project display checks, part 5: small blocks and the gray silent hero (MVP-11 B; ledger area L and
-// the project display rows of M: UX-273, UX-140, UX-151, UX-152, UX-155). The small-blocks example
+// the project display rows of M: UX-273, UX-140, UX-151, UX-155, UX-276). The small-blocks example
 // has dotfiles M1 (green, under budget) and flickr-sync T01 (yellow, over budget).
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
-import type { UiCase } from "../types.ts";
+import type { UiCase, UiContext } from "../types.ts";
 import {
   boxOf,
   displayOf,
@@ -41,6 +41,36 @@ function overviewCard(page: Page, title: string): Locator {
 async function gapUnderTitle(display: Locator): Promise<number> {
   const title = await boxOf(display.locator("h2"));
   return (await boxOf(display.locator(".hero"))).y - (title.y + title.height);
+}
+
+/** A silent milestone that has used no active time has no RTR: its Card and its hero are the words alone. */
+async function silentAtZeroHours(ctx: UiContext): Promise<void> {
+  const title = "mobile-onboarding M12";
+  const body = edit(ctx.example("silent"), title, (m) => {
+    m.active_hours = 0;
+    m.active_minutes_since_move = 0;
+    m.spark = [];
+    m.metrics = {
+      work: (m.metrics as Json).work,
+      clock: 0,
+      rtr: null,
+      too_early: true,
+      trend: null,
+      trend_bin: null,
+      projection_hours: null,
+      chance_on_time: null,
+      call: null,
+    };
+  });
+  const display = await showProject(ctx, body, title);
+  const quiet = (body.now as number) - (find(body, title).updated_at as number);
+  const silence = `Agent silent for ${durText(quiet)}`;
+  assert.equal(await plain(display.locator(".hero")), silence, "The hero is the words alone.");
+  assert.equal(
+    await plain(overviewCard(ctx.page, title)),
+    `${title}${silence}`,
+    "The Card is its title and the words alone.",
+  );
 }
 
 export const smallCases: UiCase[] = [
@@ -215,9 +245,9 @@ export const smallCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-152"],
+    ids: ["UX-276"],
     title:
-      "A silent agent's display keeps the RTR, draws no clock hand, and says how long it has been silent",
+      "A silent agent's Card and display keep the RTR if there is one, draw no clock hand, and say how long it has been silent",
     async run(ctx) {
       const body = ctx.example("silent");
       const display = await showProject(ctx, body, "mobile-onboarding M12");
@@ -238,6 +268,7 @@ export const smallCases: UiCase[] = [
       assert.equal(await card.locator("svg").count(), 0, "The gray card draws no arrow.");
       const fresh = overviewCard(ctx.page, "FGA T04");
       assert.equal(await fresh.locator("svg").count(), 1, "A fresh card keeps its hand.");
+      await silentAtZeroHours(ctx);
     },
   },
 ];

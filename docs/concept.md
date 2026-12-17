@@ -407,7 +407,8 @@ Card states, first match wins:
 | 6 | **Green** | Everything else: the call is "On time", or a small block is within its hours | Name, RTR, arrow, nothing else |
 
 - **`contract/api.md` 6.6 is the exact table,** and the server sends each state's `color` and `reason`.
-- **A milestone with 0 active hours has no RTR** (api.md 6.3), so its gray card shows the words alone (UX-270).
+- **A milestone with 0 active hours has no RTR** (api.md 6.3), so its gray card shows the words alone
+  (UX-270, UX-276).
 - **A small block, fewer than 3 tickets** (section 8, item 10), shows no RTR and no arrow in any state. Its line
   is "0 of 1 done · 0.75 of 2.0 hrs", green or yellow (UX-131), and "Agent silent for ..." when its agent is
   silent. Running late, stalled, toss-up and too early do not apply to it.
@@ -416,7 +417,7 @@ Card states, first match wins:
   check: "let's change agent silent to the 'too early to call' gray. We can describe that color as 'not
   enough FRESH data to signal green/yellow'." Until then a silent agent's card was yellow and listed in
   row 3. A silent card still outranks every yellow rule (api.md 6.6 row 3), and like a too-early card
-  it draws no arrow (UX-152, the Lead's call: an arrow is a signal). The change moved the API date to
+  it draws no arrow (UX-276, the Lead's call: an arrow is a signal). The change moved the API date to
   2026-11-14 (api.md, Versioning).
 
 - **Red is reserved for "Terry must act".** Terry: "RFW -> In Progress -> RFR are green/yellow. Needs

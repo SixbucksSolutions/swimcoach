@@ -440,7 +440,7 @@ UX-109 are superseded by UX-271 and UX-272. The page's heading still reads "RTR 
 - `contract/fixtures/README.md`, "Open for Terry" item 1, still asks about the day boundary that api.md 6.9 settles, and line 6 names "the MVP's metrics module".
 
 **Closed on 2026-12-17** by localswim #0098: all but the hex for `--bad`, which is [A8](#a8)'s (localswim #0096). UX-041, UX-063, UX-139,
-UX-183 and UX-186 are superseded by UX-270 and UX-273 to UX-275.
+UX-183 and UX-186 are superseded by UX-270 and UX-273 to UX-275. UX-152 had UX-041's fault, and is superseded by UX-276.
 
 ## 5. Defects in V1 (D)
 

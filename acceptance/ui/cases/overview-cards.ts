@@ -237,7 +237,7 @@ const cardCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-148", "UX-152"],
+    ids: ["UX-148", "UX-276"],
     title:
       "A silent agent alone keeps the box LIVE and makes its Card gray with Agent silent for, the RTR, and no arrow",
     async run(ctx) {
