@@ -252,7 +252,7 @@ is 16 px at line height 1.35, and weight 400, where a row does not say.
 | Warning line | 17, weight 600, radius 12, padding 11 and 14, 1 px border; 2 above it, 14 at the sides, 8 below |
 | Display | Padding 13 top, 14 sides, 14 bottom |
 | Cards | Radius 18, padding 12 and 18, 10 apart; 12 between the name and the RTR |
-| Title line | 24 in a full slot, 20 in a half slot, weight 800, line height 1.12, its capitals 18 below the card's edge. GO TO KEYBOARD: weight 900, spacing 0.04em |
+| Title line | 24 in a full slot, 20 in a half slot, weight 800, line height 1.12, its box 15.4 below the card's edge, which puts its capitals about 19 below (UX-170). GO TO KEYBOARD: weight 900, spacing 0.04em |
 | Detail blurb | 14, weight 500, line height 1.3, 5 below the title and indented 12, at opacity 0.85; at full opacity on green |
 | Card RTR | Weight 900, spacing -0.01em, between 18 and 52: the largest that leaves the clock hand 16 from the card's edge |
 | GO CODE REVIEW line | 14, weight 900, spacing 0.04em, line height 1.3, `--text` on `--board`, radius 10, padding 5 and 14, 10 under the slots. It stays at the bottom while a long list scrolls |
