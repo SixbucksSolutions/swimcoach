@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import type { Locator } from "playwright";
 import type { UiCase, UiContext } from "../types.ts";
-import { board, near, openWith, pick, pollOnce } from "./overview-kit.ts";
+import { board, near, openWith, pick, pollOnce, withBin } from "./overview-kit.ts";
 import { probe } from "./overview-probe.ts";
 import {
   displayOf,
@@ -27,6 +27,14 @@ const TINTS = {
 } as const;
 /** --bad, docs/brand.md section 5. */
 const BAD = "#f87171";
+/** Each trend bin and what a screen reader calls its clock hand. */
+const HANDS = [
+  ["sharp_up", "Sharp up"],
+  ["up", "Up"],
+  ["flat", "Flat"],
+  ["down", "Down"],
+  ["sharp_down", "Sharp down"],
+] as const;
 const SILENT_SECONDS = 1800;
 const DOT_PX = 8;
 const EN_DASH = String.fromCharCode(0x20_13);
@@ -196,6 +204,55 @@ const lookCases: UiCase[] = [
       await pollOnce(ctx);
       assert.ok(await displayOf(ctx.page, titleOf(alpha)).isVisible(), "Alpha's display stays.");
       assert.deepEqual(await dotNames(ctx), ["All projects", "Off the board", titleOf(bravo)]);
+    },
+  },
+  {
+    ids: ["UX-260"],
+    title:
+      "The clock hand beside a display's RTR is named for a screen reader: Sharp up, Up, Flat, Down, Sharp down",
+    async run(ctx) {
+      const body = board(
+        ctx,
+        HANDS.map(([bin], i) => withBin(`bin-${i}`, bin)),
+      );
+      await openWith(ctx, body);
+      const names = await mapAll(ctx.page.locator(".hero .big svg.hand"), (hand) =>
+        hand.getAttribute("aria-label"),
+      );
+      assert.deepEqual(
+        names,
+        HANDS.map(([, name]) => name),
+      );
+    },
+  },
+  {
+    ids: ["UX-261"],
+    title:
+      "The look-back and the too-early gate stay plain minutes past an hour: 75m of work, never 1h 15m",
+    async run(ctx) {
+      const body = edit(ctx.example("afternoon"), "FGA T04", (m) => {
+        const metrics = m.metrics as Record<string, unknown>;
+        metrics.trend = { ...(metrics.trend as Record<string, unknown>), minutes: 75 };
+      });
+      body.thresholds = {
+        ...(body.thresholds as Record<string, unknown>),
+        min_history_minutes: 75,
+      };
+      const display = await showProject(ctx, body, "FGA T04");
+      const tiles = display.locator(".tiles .tile span");
+      const early = displayOf(ctx.page, "auth-refresh M3").locator(".tiles .tile span");
+      assert.deepEqual(
+        {
+          chance: await plain(tiles.nth(0)),
+          trend: await plain(tiles.nth(3)),
+          gate: await plain(early),
+        },
+        {
+          chance: "3 landed in last 75m of work, 3 to go",
+          trend: "over the last 75m of work",
+          gate: "Needs 75m of work and 15% of the time block used.",
+        },
+      );
     },
   },
 ];

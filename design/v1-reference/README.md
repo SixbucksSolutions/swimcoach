@@ -45,7 +45,7 @@ how it looks (RFC 2119 keywords).
 
 | Name | What it shows |
 | --- | --- |
-| `overview-full-slots` | Full slots: three on the iPhone, four on the iPad. Gray, yellow and green |
+| `overview-full-slots` | Full slots: three on the iPhone, four on the iPad. Gray, yellow and green. The iPhone's three names are shrunk to fit beside the RTR (UX-068) |
 | `overview-full-slots-keyboard` | The same, with GO TO KEYBOARD in the first slot |
 | `overview-half-slots` | Half slots: six on the iPhone, nine on the iPad. Both grays, the yellows, and the clock hands |
 | `overview-half-slots-keyboard-review` | Half slots with GO TO KEYBOARD and the GO CODE REVIEW line |

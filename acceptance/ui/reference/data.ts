@@ -29,7 +29,6 @@ const CAST = {
   tossUp: { example: "afternoon", project: "docs-site", name: ["birch-canoe", "T02"] },
   green: { example: "afternoon", project: "FGA", name: ["cedar-lantern", "T04"] },
   done: { example: "afternoon", project: "localswim V2", name: ["driftwood-radio", "T06"] },
-  // The longest name: its Title line shrinks to fit (UX-068).
   late: { example: "afternoon", project: "mobile-onboarding", name: ["lighthouse-keeper", "M12"] },
   red: {
     example: "afternoon",

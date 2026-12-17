@@ -252,12 +252,12 @@ is 16 px at line height 1.35, and weight 400, where a row does not say.
 | Warning line | 17, weight 600, radius 12, padding 11 and 14, 1 px border; 2 above it, 14 at the sides, 8 below |
 | Display | Padding 13 top, 14 sides, 14 bottom |
 | Cards | Radius 18, padding 12 and 18, 10 apart; 12 between the name and the RTR |
-| Title line | 24 in a full slot, 20 in a half slot, weight 800, line height 1.12, its box 15.4 below the card's edge, which puts its capitals about 19 below (UX-170). GO TO KEYBOARD: weight 900, spacing 0.04em |
+| Title line | 24 in a full slot, 20 in a half slot, weight 800, line height 1.12, its box 15.4 below the card's edge in a full slot (UX-170) and 16.1 in a half slot. GO TO KEYBOARD: weight 900, spacing 0.04em |
 | Detail blurb | 14, weight 500, line height 1.3, 5 below the title and indented 12, at opacity 0.85; at full opacity on green |
 | Card RTR | Weight 900, spacing -0.01em, between 18 and 52: the largest that leaves the clock hand 16 from the card's edge |
 | GO CODE REVIEW line | 14, weight 900, spacing 0.04em, line height 1.3, `--text` on `--board`, radius 10, padding 5 and 14, 10 under the slots. It stays at the bottom while a long list scrolls |
 | Empty state | 15, `--dim` on `--panel`, 1 px dashed `--line` border, radius 14, padding 18 |
-| Dots | 8 across, 20 from center to center, `--line`; the active one `--text`. The overview's is a square with radius 2. A departed display's is at opacity 0.4 |
+| Dots | A row 32 high, with 10 above the dots and 14 below, or more where the screen's safe area needs it. 8 across, 20 from center to center, `--line`; the active one `--text`. The overview's is a square with radius 2. A departed display's is at opacity 0.4 |
 | Off-the-board notice | 15, weight 600, `--text` on `--board`, radius 12, padding 11 and 14, 10 above the display's content. It stays at the top while the display scrolls |
 | Desktop column | From 760 of width, except on a tablet (UX-216): 402 x 874, centered, 28 from the top, at least 24 at the sides |
 
@@ -269,11 +269,11 @@ is 16 px at line height 1.35, and weight 400, where a row does not say.
 | Name | 26, weight 700, line height 1.15; it wraps rather than shrinks |
 | Hero | RTR 64, weight 900, spacing -0.01em, line height 1, with the clock hand's reach kept free around it: 0.8em above and below, 0.883em to the right. 14 to the label: 13, `--dim`, with the call under it at 20, weight 700, in the state's color |
 | Flags | 15, radius 10, padding 9 and 12, 1 px border, 10 above |
-| Section headings | 12, weight 600, capitals, spacing 0.08em, `--dim`, 20 above and 8 below |
-| RTR today | 150 high, 38 free at the right for its labels, 1 px `--line` at the left and the bottom. The line is 3 wide in the state's color; the line at 1.00 is dashed, 4 on and 4 off, `--dim`. Labels 11: "1.00" `--dim` and the end value in the state's color, both weight 700; the two times `--faint` |
-| Projection tiles | Two columns 8 apart; radius 12, padding 10 and 12, `--panel` with a 1 px `--line` border. Heading 11, capitals, spacing 0.06em, `--dim`; value 22, weight 700, line height 1.2; caption 12, `--dim` |
-| Work against time | Label column 44, 12 text, `--dim`; bars 12 high, radius 6, on `--panel2`: Work in the state's color, Time `--dim`. Captions 13, `--dim`, their figures `--text` at weight 700 |
-| Swimlanes | Rows 15, padding 9 top and 10 bottom, a 1 px `--line` rule under each; swatch 12, radius 3; the count weight 700, the share `--dim`. Bar 8 high, radius 4, on `--panel2`, indented 22 to line up with the lane's name |
+| Section headings | 12, weight 600, capitals, spacing 0.08em, `--dim`, 20 above and 8 below; Swimlanes has 28 above, counting the 8 under the bars, and 16 below |
+| RTR today | 150 high, 38 free at the right for its labels, 1 px `--line` at the left and the bottom. The line is 3 wide in the state's color; the line at 1.00 is dashed, 4 on and 4 off, `--dim`. Labels 11, 6 to the right of the plot: "1.00" `--dim` and the end value in the state's color, both weight 700; the two times `--faint`, 4 under it |
+| Projection tiles | Two columns 8 apart; radius 12, padding 10 and 12, `--panel` with a 1 px `--line` border. Heading 11, capitals, spacing 0.06em, `--dim`; value 22, weight 700, line height 1.2, 2 under the heading; caption 12, `--dim`, 1 under the value |
+| Work against time | Label column 44, 12 text, `--dim`; 10 between the columns, 4 between the rows, 8 under the last; bars 12 high, radius 6, on `--panel2`: Work in the state's color, Time `--dim`. Captions 13, `--dim`, their figures `--text` at weight 700 |
+| Swimlanes | Rows 15, padding 9 top and 10 bottom, a 1 px `--line` rule under each; swatch 12, radius 3; the count weight 700, the share `--dim`. Bar 8 high, 7 under its row, radius 4, on `--panel2`, indented 22 to line up with the lane's name |
 | Lane colors | Ready For Work `--stack-2`, In progress `--dim`, Needs Terry `--bad`; Ready for review as UX-099 to UX-101 |
 | 100% bar | 18 high, radius 6, 2 between segments, 12 above |
 | Footer | 12, `--faint`, 16 above |
