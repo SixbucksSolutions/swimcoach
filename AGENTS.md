@@ -122,6 +122,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 | `third_party/inter/` | The Inter font file (Latin subset), its OFL license, and how it was made |
 | `THIRD-PARTY-NOTICES.md` | Credits and licenses for everything not under swimcoach's MIT license |
 | `design/ui-mock/` | PNG renders of the mock, with an index README |
+| `design/v1-reference/` | V1's reference renders: every screen state on both devices, from made-up data, for comparing V2 by eye. `node acceptance/ui/reference.ts --local public` makes them again; its README says the rest |
 | `reference/prototype/` | The prototype (reference only) |
 | `scripts/wrangler.ps1` | Runs Wrangler with the Cloudflare token and account ID read from files in `%USERPROFILE%\.secrets\swimcoach`. Every local Wrangler command MUST use it; Terry keeps these credentials out of environment variables |
 | `scripts/localswim.ps1` | Runs the shared localswim service's CLI as Bot, for swimcoach's own work cards (board `swimcoach`). Every localswim call on Windows MUST use it; RESUME says where the service and credentials live |

@@ -103,6 +103,16 @@ property or an attribute that is not on the list.
 - So MUST a tag, a parent, an order, an event or a replaced browser call, which the check cannot see. The list
   says what else it cannot see, and a reviewer MUST look for those.
 
+## The reference renders
+
+```
+node acceptance/ui/reference.ts --local public
+```
+
+Draws every screen state on the iPhone and the iPad into `design/v1-reference/`, whose README says what they are and
+how to compare V2 with them. It needs no service and asserts nothing about the look. `--config <file>` draws a
+running service's page instead, and `--out <dir>` puts the files elsewhere, as V2 MUST.
+
 ## Files
 
 | File               | Job                                                                                         |
