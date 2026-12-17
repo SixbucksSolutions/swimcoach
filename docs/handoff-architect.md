@@ -145,11 +145,10 @@ of about 41 runs. Its fix is on #0095. Until then, rerun the failed job.
 3. Ask the keeper for the next turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
    below.
 
-### Just shipped: release v0.09
+### Just closed: release v0.09
 
-**Live since 2026-12-16, 3:30pm Eastern, and in Ready For Review: it waits for Terry to close and reopen the app on
-his iPad and look.** Only he moves epic #0078 and its stories to Completed. The page polls every 5 s (#0087), the
-cards glide around the warning line (#0088), and an open page reloads itself on a retired API date (#0089): pull
+**Terry completed epic #0078 and stories #0087 to #0089 by 2026-12-17.** Live since 2026-12-16, 3:30pm Eastern.
+The page polls every 5 s (#0087), the cards glide around the warning line (#0088), and an open page reloads itself on a retired API date (#0089): pull
 requests #100, #101 and #99. The dev lead is archived, and pull request #102 ended both milestones. His decisions
 are in concept.md section 8, items 3 and 14.
 
@@ -174,23 +173,23 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 7:45pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turns T01 and
-T02 are merged, T02's dev lead is archived and its lease is released. No dev lead is running. Asked whether to start T03 that
-evening, Terry chose "Archive only", so T03 waits for his word. Pull request #110 ended the `v0.10-T02` milestone and
-counts T03's stories in `v0.10`; the keeper was asked at 7:45pm to send `stop` for `v0.10-T02`. If a line here is stale, `git log`, the board and
+**As of 2026-12-17, 8:20am Eastern.** Terry has completed release v0.09 and all five stories of v0.10's turns T01 and
+T02. T02's dev lead is archived, its lease is released, and the keeper sent `stop` for `v0.10-T02` on 2026-12-16; `v0.10` is
+the only milestone reporting, over tickets 90 to 99. No dev lead is running. Asked on 2026-12-16 whether to start T03, Terry chose
+"Archive only", so T03 waits for his word. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 are in Ready For Review. Epic #0080 (v0.10) is In Progress, with #0090 to #0094 in Ready For Review and #0095 to #0099 in Ready For Work. One proposed release epic is in Backlog, #0079. Terry has completed every other card |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is live and in Ready For Review (above). v0.10 (#0080, ready for V2) is planned (above). v0.11 (#0079, reporting and deploy hygiene) is a proposal until Terry pulls it. The two swapped numbers on 2026-12-16 (Terry: "If those are backwards, renumber the versions"), because v0.11 holds nothing up and needs no dev lead. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 were completed by Terry by 2026-12-17. Epic #0080 (v0.10) is In Progress, with #0090 to #0094 completed by Terry and #0095 to #0099 in Ready For Work. One proposed release epic is in Backlog, #0079. Terry has completed every other card |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) was completed by Terry by 2026-12-17. v0.10 (#0080, ready for V2) is planned (above). v0.11 (#0079, reporting and deploy hygiene) is a proposal until Terry pulls it. The two swapped numbers on 2026-12-16 (Terry: "If those are backwards, renumber the versions"), because v0.11 holds nothing up and needs no dev lead. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 177 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes 6 to 8 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 177 of 177 on pull request #101, 2026-12-16. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
 | Messages during a turn | The keeper's reply to this session arrives only after the architect's turn ends, so a dev lead is started on HOLD inside Terry's turn and released by message once the keeper confirms the lease |
 | Session tool calls | `stop_session`, `set_session_model` and `archive_session` usually fail once with "a hook changed this call's input". Send the call again with exactly the input the error quotes |
-| The host | Size `m` lease, made 12:44pm, to 8:44pm Eastern on 2026-12-16. T01's is released. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
+| The host | The keeper holds the leases and knows when yours ends; ask before starting a turn, since yours MUST outlast it. Released after an hour without activity, so a long quiet wait MUST be wrapped in `agentspace-touch -- <command>` (the keeper, 2026-12-14). 2 vCPU, 7.5 GiB. `npm ci`, `npm run check`, `gh`, `uv` and Playwright's Chromium and WebKit all work |
 | The architect's model | AGENTS.md says Fable (Terry, 2026-12-14). Terry switched the session to Opus 5.5 with `/model` on 2026-12-15 and gave no reason. The model is his to set in the app |
 | The board from the host | `scripts/localswim.sh` answers while Terry is connected. Use `board get --view lanes <board>`, which returns every card with its lane; `card list` returns only its first 50. Bot moved epic #0076 out of Backlog on Terry's word, so Backlog does not block Bot, but leaving it is Terry's call |
 | The keeper | Not listed by `ListAgents` from the host; reachable by its session id, which is the `from` on its messages |
