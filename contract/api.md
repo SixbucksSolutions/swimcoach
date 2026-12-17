@@ -81,7 +81,11 @@ web app manifest, the stylesheets, the scripts and the icons. V1 serves them at 
 `/css/*.css`, `/js/*.js` and `/icons/*.png`. They are part of the page, not of the API, so V2 MAY name them as it
 likes, and a client other than the page MUST NOT depend on their names.
 
-Any other path MUST get `404 not_found`, and so MUST a page file that does not exist.
+A path that has the form of a page file's name MUST answer any method but `GET` with `405 method_not_allowed` and
+`Allow: GET`, also when there is no such file: the form of the path picks the route, and only a `GET` looks for
+the file.
+
+Any other path MUST get `404 not_found`, and so MUST a `GET` of a page file that does not exist.
 
 ### Versioning
 

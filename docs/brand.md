@@ -204,11 +204,11 @@ card UX-270).
   none is cut off when the slots fit the area. A glide, an arrival or an exit a poll has already started
   runs on through it without a jump, and a list too long for the area glides from where it is. A new
   duration in the line glides nothing, and turning the iPad refits at once.
-- The page appears once, finished: hidden until the font file and the first render are ready, then a
-  single 0.2 s `ease-in` fade of the whole page. Polls MUST NOT fade or flash, with two exceptions: a
+- The page appears once, finished: hidden until the first poll has ended and the font file is ready, 3 s at
+  most (UX-247), then a single 0.2 s `ease-in` fade of the whole page. Polls MUST NOT fade or flash, with two exceptions: a
   change of the Health box's state and the glide around its warning line (above), and the overview's
-  slots arriving and leaving, which move rather than fade (card #0035, ledger UX-177 to UX-181 and
-  UX-190, superseding UX-135's 0.3 s fade-in). The fade-in came first, from Terry at the MVP-08 phone check, 2026-11-14: "Let's do a gentle 0.3s ease in
+  slots arriving and leaving, which move rather than fade (card #0035, ledger UX-177, UX-179 to
+  UX-181, UX-190, UX-250 and UX-251, superseding UX-135's 0.3 s fade-in). The fade-in came first, from Terry at the MVP-08 phone check, 2026-11-14: "Let's do a gentle 0.3s ease in
   animation as it was startling when they popped on." Full rules: `docs/concept.md` section 3.4.
 - **The breaths are this deep** (UX-267). Both run the same 2 s `ease-in-out` cycle (UX-211). The LIVE dot
   goes from opacity 0.3 at 0.8 of its 8 px to opacity 1 at 1.2 of it, at mid-cycle, and back. GO TO KEYBOARD

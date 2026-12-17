@@ -112,12 +112,17 @@ Searched `new needs-you|needs-you item`, `card key|same ask|changed ask`, `alert
 goes from no ask to one ask, so none would notice. If V2 keys on the card alone, Terry misses a second
 ask on a card that is already red; if it alerts on load, it chimes every time he opens the page.
 
+**Closed on 2026-12-17** by localswim #0095: UX-237 to UX-239, each with a case in `overview-asks.ts`. The rows speak of a
+milestone that asks for Terry now, so they hold with D1's fix.
+
 ### A3
 **Chance on time is shown between 1% and 99%** (`public/js/project.js:150`): the percent is rounded, then held to
 1 to 99. Measured: a chance of 1 shows "99%", and 0.0004 shows "1%". Searched `99%|1%`, `clamp`,
 `certain|never 100`: only values in the fixture table. "A projection tile gives the chance on time, with how
 many landed lately and how many are to go" (project-sections.ts) asserts 88% and 38%, so V2 could show 100% and
 pass. The API does return 1 and 0 (API-107, API-110).
+
+**Closed on 2026-12-17** by localswim #0095: UX-240, with a case in `project-chart.ts`.
 
 ### A4
 **The RTR chart** (`public/js/project.js:69-102`, `public/css/project.css:74-107`).
@@ -136,6 +141,8 @@ pass. The API does return 1 and 0 (API-107, API-110).
 Searched `clamp`, `timeline appears`, `chart.*(scale|axis|range)`, `end label`: nothing. UX-084's case checks the height, one
 point per sample, that the line is dashed, "1.00", the two times and the line's color. It would pass with any
 scale. If V2 fits the scale to the data, a steady project looks as alarming as a failing one.
+
+**Closed on 2026-12-17** by localswim #0095: UX-241 to UX-243, with cases in `project-chart.ts`.
 
 ### A5
 **How moving between displays feels** (`public/css/base.css:280-304`, `public/js/nav.js:187-195`).
@@ -255,6 +262,8 @@ after 75 s the box reads OFFLINE. Searched `wrong type|malformed|unreadable|cann
 the page. No case sends a 200 with a bad body. If V2 skips the bad card instead, a project vanishes while the box says
 LIVE, which is the failure the Health box exists to prevent.
 
+**Closed on 2026-12-17** by localswim #0095: UX-244, with a case in `overview-polls.ts`.
+
 ### A12
 **What the CLI prints** (`cli/response.ts`, `cli/config.ts`, `cli/build.ts`, `cli/http.ts`). `contract/cli.md` section 4 fixes the rules and
 two example lines. Not written:
@@ -306,6 +315,8 @@ of its own for them.
 **Two things for a keyboard and a tab** (`public/js/nav.js:264-271`, `:304-320`). The Left and Right arrow keys move one display. The tab's title is
 "swimcoach", or "(2) swimcoach" while two cards have an ask. Searched `ArrowLeft|arrow key`, `tab title|document title|page title`: nothing. Not checked.
 
+**Closed on 2026-12-17** by localswim #0095: UX-245 and UX-246, with cases in `overview-tab.ts`.
+
 ### A16
 **The page's files** (`src/index.ts:34-56`, `public/manifest.webmanifest`). V1 also serves `/manifest.webmanifest`, `/css/*.css`, `/js/*.js` and
 `/icons/*.png`, all behind Access; `contract/api.md` section 3 says any other path is 404. The manifest asks for portrait and standalone, with
@@ -326,6 +337,9 @@ bad, and the font is ready, or 3 s after the script starts, whichever comes firs
 done". Searched `first poll`, `blank page`, `waiting box`, `before (any|the first)`: the waiting box is only named, in UX-183. No case delays the first poll:
 overview-load.ts holds back only the font. A failed one is only brushed past: the SIGN IN cases (overview-health.ts) need a reveal within 6 s after a 401 or 403, and
 overview-retired.ts reads the waiting box after a 404. A V2 that waits for its first render shows Terry a blank page for as long as the server hangs, and the suite passes.
+
+**Closed on 2026-12-17** by localswim #0095: UX-247, which supersedes UX-103, with cases in `overview-polls.ts`
+that hold the first poll open and that fail it.
 
 ## 3. Written but not checked (B)
 
@@ -371,6 +385,8 @@ sample the trend compares with.
 `navigator.wakeLock` and assert: taken on load while in view, released after 30 minutes without a touch on the phone, never released for idleness on the
 iPad, taken again on a touch and on return to view, and silent when refused. If V2 misses it, the iPad beside Terry goes dark.
 
+**Closed on 2026-12-17** by localswim #0095: cases for UX-213 and UX-217 in `overview-awake.ts`.
+
 ### B4
 **When the page polls** (concept.md 3.1, UX-232). Only the 5 s interval is asserted.
 
@@ -379,6 +395,9 @@ iPad, taken again on a touch and on return to view, and silent when refused. If 
   `polls? at once|immediately|right away`: 0 in the spec. Two cases use it as a tool (project-departed.ts, "A project that comes back during the countdown makes its
   display live again", and overview-motion-edges.ts, "A poll that lands while a card is leaving leaves no ghost and keeps the GO CODE REVIEW line"), so a V2
   without it would fail both. Without it Terry looks at an old board for up to 5 s after every unlock.
+
+**Closed on 2026-12-17** by localswim #0095: UX-248 for the poll on return to view, and cases for it and for
+UX-232's 8 s in `overview-polls.ts`.
 
 ### B5
 **Rows only partly proved.** The mapping in section 7 marks each. Those worth a case:
@@ -393,6 +412,11 @@ iPad, taken again on a touch and on return to view, and silent when refused. If 
 - The call on a red display. `contract/api.md` 6.6 says its hero shows the first rule that matches after the ask. Two cases assert it: "Running late"
   (project-hero.ts, "A red project's display shows the Go to keyboard flag with the ask, under the hero") and, for a small block, "Under budget"
   (project-small.ts, "A small block is red only for an ask, and gray when its agent is silent even over budget"). A V2 that forgot silent or stalled there would pass.
+
+**Closed on 2026-12-17** by localswim #0095: every point has a case. They are in `overview-sound.ts` (UX-222 to
+UX-224), `overview-reloads.ts` (UX-154 with a true redirect, UX-236), `overview-motion-more.ts` (UX-235, UX-250,
+which replaced UX-178, UX-251 for the overview's cards while the page is hidden, and UX-275, which replaced UX-186)
+and `project-edges.ts` (UX-188, and UX-249 for the call on a red display).
 
 ### B6
 **Smaller server gaps.** `GET /` is never asserted for status or type, nor 405 on it. `500 internal` and 14-day retention cannot be provoked from

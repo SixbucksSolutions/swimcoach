@@ -151,7 +151,7 @@ const motionCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-178"],
+    ids: ["UX-250"],
     title:
       "A project card that leaves the grid accelerates off the right edge, then the cards below glide up",
     async run(ctx) {

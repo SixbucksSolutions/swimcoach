@@ -303,4 +303,14 @@ const alertCases: UiCase[] = [
   },
 ];
 
-export { AUDIO_SPY, alertCases, asking, calm, followToProject, heard, tapElsewhere };
+export {
+  AUDIO_SPY,
+  alertCases,
+  asking,
+  bellOf,
+  calm,
+  followToProject,
+  heard,
+  tapBell,
+  tapElsewhere,
+};
