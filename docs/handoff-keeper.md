@@ -203,7 +203,7 @@ stale, `git log` and the board are right.
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
 | swimcoach's host | Three leases, all size `m`: the architect's (ends 10:59pm Eastern), turn 1's (9:23pm) and turn 2's (9:58pm). Release a turn's when the architect says its work is merged |
-| The bigger host | Terry, 2026-12-17: "Use the big host". The keeper takes an `xl` lease at the turn 2 to 3 boundary. That restarts the host and ends its sessions, so the architect MUST first say it is ready. Agentspace's keeper has been asked to grow the disk to 40 GB |
+| The bigger host | Terry, 2026-12-17: "Use the big host". The keeper takes an `xl` lease at the turn 2 to 3 boundary. That restarts the host and ends its sessions, so the architect MUST first say it is ready. The host's disk was grown to 40 GB that evening, with no restart |
 | The architect | 2.0's planning architect, which MUST NOT be sent 1.0's source, its diffs or `docs/qualification/code-review-1.0.md` ([vision-2.0.md](vision-2.0.md), section 3). 2.0 is built in `SixbucksSolutions/swimcoach-2` |
 | Mandatory milestones | `scripts/milestones.json` lists `v2.0` and `v2.0-T01`; the reporter MUST be running ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
 | The board watcher | Re-arm it in "Start here" after every `/clear` |
