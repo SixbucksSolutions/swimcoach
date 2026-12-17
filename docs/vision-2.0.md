@@ -156,9 +156,23 @@ here are the 1.0 architect's, as a start.
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| 1 | Which repository it lives in | A new one that holds the contract, the suites, the documents and the design, and none of 1.0's source. Then the clean room holds by construction, and 1.0 stays deployable while 2.0 is built. Two things have to be settled in the copy: `api.md` defines the math by three functions of the prototype, which belong in the contract as formulas, and `contract/tools/` runs the prototype |
 | 2 | Whether a small difference in two agents' hours is forgiven (`concept.md` section 8, item 17) | Leave it out of 2.0, so that it matches 1.0, and take it up in 2.1 |
 | 3 | Whether a done milestone becomes a GO TO KEYBOARD call (`concept.md` section 8, item 15) | Do as 1.0 does: the quiet GO CODE REVIEW line. Change it later if he wants, as its own change |
+
+**Decided: 2.0 lives in a new public repository, `swimcoach-2`** (Terry, 2026-12-17, localswim #0107: "Yes, new repo"). It
+is made only once he has approved the plan. What follows from it:
+
+- **It holds** the contract, the suites, the design, the third-party parts with their licenses, and the documents 2.0
+  needs. It MUST NOT hold 1.0's source, its git history, the review of 1.0's code, the mock, the prototype or
+  `contract/tools/`.
+- **The contract and the suites are then in two places.** The commit they are copied from MUST be written down, and a
+  change to what 1.0 does MUST be carried into both.
+- **The contract's math is written as formulas in the copy**, because the prototype stays behind. The golden fixtures
+  stay as they are ([`planning/2.0-questions.md`](planning/2.0-questions.md), item 4).
+- **1.0 stays in this repository and stays deployable.** The swap makes `C:\Projects\swimcoach` a checkout of 2.0,
+  because agents run the command by that path.
+- **Its CI runs on GitHub's standard runners, which are free for a public repository** (read 2026-12-17). Terry adds its
+  deploy secrets.
 
 **Already decided: 2.0 runs on Cloudflare Workers, as 1.0 does** (Terry, 2026-12-17: "CF workers is preferable"). What
 follows from it:
