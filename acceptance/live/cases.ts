@@ -154,7 +154,7 @@ const cases: readonly LiveCase[] = [
   },
   {
     cites: "api.md 5; cli.md 3",
-    ids: ["UX-178"],
+    ids: ["UX-250"],
     title: "A stopped milestone leaves the page",
     async run(live) {
       // Back among the cards first, so that a card leaves and a page that never had it fails here:

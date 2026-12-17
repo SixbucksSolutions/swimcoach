@@ -1,4 +1,4 @@
-// Overview motion at its edges (localswim swimcoach #0035; UX-178, UX-190): a project display that
+// Overview motion at its edges (localswim swimcoach #0035; UX-250, UX-190): a project display that
 // goes away while it is on screen, and a poll that lands while a card is still leaving. Both were
 // found by PR #54's independent review. The recorder comes from overview-motion.ts.
 import assert from "node:assert/strict";
@@ -19,7 +19,7 @@ function isStatePoll(url: string): boolean {
 }
 
 /**
- * How long, in real time, the case waits for the ghost: inside the exit's 0.3 s (UX-178), and well past
+ * How long, in real time, the case waits for the ghost: inside the exit's 0.3 s (UX-250), and well past
  * the under 50 ms the page took to draw it in T01's record (E4), so a failing run fails fast.
  */
 const GHOST_DRAWN_MS = 250;
@@ -58,7 +58,7 @@ export const motionEdgeCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-178"],
+    ids: ["UX-250"],
     title:
       "A poll that lands while a card is leaving leaves no ghost and keeps the GO CODE REVIEW line",
     async run(ctx) {

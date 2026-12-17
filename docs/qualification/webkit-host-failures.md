@@ -8,6 +8,8 @@ the repository; the commands that reproduce them are in [How to reproduce](#how-
 same day by `swimcoach v0.07 T02 dev lead (EC2)`, Opus 5.5/high, for story E0.07-T02-S02 (card #0083).
 [E8](#e8-the-suite-in-ci) was added the same day by `swimcoach v0.07 T03 dev lead (EC2)`, Opus 5.5/high,
 for story E0.07-T03-S01 (card #0084), when CI began to run the suite.
+[E9](#e9-ux-233-getcomputedstyle-runs-ahead-of-the-frame) was added on 2026-12-17, with Opus 5.5/high, for
+story E0.10-T03-S01 (card #0095).
 
 **In one line: no failure is a defect in the page.** Five cases race the page: each reads it before
 something it started has finished, whether a real-time fade or move, the page's own handling of a
@@ -506,6 +508,39 @@ build's directory names no Ubuntu release.
 - Whether the Mesa cache by itself, without the suite's order, keeps UX-183 on time on a fresh
   runner, or whether the order by itself is enough in every run: every CI run here ran the full
   order, so neither safeguard was tested alone in CI.
+
+### E9. UX-233: getComputedStyle runs ahead of the frame
+
+Added for #0095. The first UX-233 case in `overview-breath.ts` failed in 2 of about 41 CI runs on
+2026-12-16 (runs 49904925888 and 49924537279), both on the last line of `noJump`: the LIVE dot's opacity
+was 0.0107 and 0.0117 brighter after the poll than before it, where 0.01 was allowed.
+
+**The page does not jump; the two readings are of different instants.** Measured on this host, idle, in
+WebKit 2388, with scratch cases that polled over and over on one page:
+
+- **The breath's time is exact.** Over 60 landings the dot's `currentTime`, taken within its 2 s cycle, differed from
+  the place it would have reached with no poll by 0.000 ms at most.
+- **The opacity is not the opacity of that time.** `getComputedStyle` was up to 0.0175 away from what
+  the keyframes give for the breath's `currentTime`, before the poll (48 of 60 reads off by more than 0.001) as
+  well as after it (41 of 60). Turned into time, it was ahead every time, never behind: by 0 to 17 ms,
+  6 ms at the median before the poll and 8 ms after. So the first guess, that it gave the frame before, was the wrong
+  way round.
+- **It moves while the page's clock stands still.** In one page task, with nothing changed, six reads gave
+  0.581, 0.588, 0.598, 0.602, 0.604 and 0.608 while `currentTime` read 435 each time. A second element with the same
+  keyframes at the same time, made in that task and so not yet drawn by the compositor, read 0.572 each
+  time, which is the keyframes' value.
+- **The old assertion failed once in those 60 landings**, on the idle host: the opacity rose by 0.0111 with
+  the document's timeline and the breath's `currentTime` both unmoved.
+
+So `currentTime` is the last frame's, and for an animation the compositor runs, WebKit works the computed opacity
+out for the moment of the call. The case compared two such moments and allowed only for whole frames between them.
+
+**The fix** compares what is exact: the breath's `currentTime` against the browser's animation clock, to 1 ms as
+before, and, in place of the opacity, everything else that paints the dot and GO TO KEYBOARD: the breath
+MUST be the only animation on each, with the same keyframes and cycle before and after the poll. Both UX-233 cases
+that use it fail on a page whose poll sets the breath back to its start ("The dot goes back by whole
+cycles: expected 2000 within 1, got 2700"), on one that shifts it by 20 ms, and on one that keeps its
+time but fades the dot in again over it.
 
 ## What was not done
 

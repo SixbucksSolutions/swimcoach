@@ -4,6 +4,8 @@
 // pull request, not here.
 import type { UiCase } from "../types.ts";
 import { alertCases } from "./overview-alerts.ts";
+import { askCases } from "./overview-asks.ts";
+import { awakeCases } from "./overview-awake.ts";
 import { breathCases } from "./overview-breath.ts";
 import { cardCases } from "./overview-cards.ts";
 import { doneCases } from "./overview-done.ts";
@@ -13,11 +15,16 @@ import { layoutCases } from "./overview-layout.ts";
 import { loadCases } from "./overview-load.ts";
 import { motionCases } from "./overview-motion.ts";
 import { motionEdgeCases } from "./overview-motion-edges.ts";
+import { motionMoreCases } from "./overview-motion-more.ts";
+import { pollCases } from "./overview-polls.ts";
+import { reloadCases } from "./overview-reloads.ts";
 import { retiredCases } from "./overview-retired.ts";
 import { slotCases } from "./overview-slots.ts";
 import { smallCases } from "./overview-small.ts";
+import { soundCases } from "./overview-sound.ts";
 import { stallCases } from "./overview-stall.ts";
 import { statusCases } from "./overview-status.ts";
+import { tabCases } from "./overview-tab.ts";
 import { tabletCases } from "./overview-tablet.ts";
 import { tabletFitCases } from "./overview-tablet-fit.ts";
 import { warnCases } from "./overview-warn.ts";
@@ -49,6 +56,13 @@ const overviewCases: UiCase[] = [
   ...motionEdgeCases,
   ...tabletCases,
   ...tabletFitCases,
+  ...askCases,
+  ...pollCases,
+  ...reloadCases,
+  ...tabCases,
+  ...awakeCases,
+  ...soundCases,
+  ...motionMoreCases,
 ];
 
 export { overviewCases };
