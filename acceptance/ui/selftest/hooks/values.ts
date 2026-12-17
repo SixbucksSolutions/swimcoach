@@ -7,8 +7,9 @@ import type {
   FunctionDeclaration,
   FunctionExpression,
 } from "acorn";
+import type { Scope } from "./scope.ts";
 import type { Step } from "./selector.ts";
-import type { Place, Text, Unit } from "./text.ts";
+import type { Place, Text } from "./text.ts";
 
 type FunctionNode =
   | AnonymousFunctionDeclaration
@@ -133,62 +134,25 @@ class Cell {
   }
 }
 
-/** The names of one block or function. A function has one for each place that calls it. */
-class Scope {
-  readonly id: string;
-  readonly unit: Unit;
-  readonly #outer: Scope | undefined;
-  readonly #progress: Progress;
-  readonly #names = new Map<string, Cell>();
-  readonly #inner = new Map<string, Scope>();
-  readonly returns: Cell;
-  /** The scope of the function, the script or the module this block is in. */
-  readonly home: Scope;
-
-  constructor(id: string, unit: Unit, progress: Progress, outer?: Scope, home?: Scope) {
-    this.id = id;
-    this.unit = unit;
-    this.#progress = progress;
-    this.#outer = outer;
-    this.returns = new Cell(progress);
-    this.home = home ?? this;
-  }
-
-  /** The scope of a block in this one. */
-  inner(key: string): Scope {
-    return this.#within(key, this.unit, this.home);
-  }
-
-  /** The scope of a function this one holds, or of a page script. */
-  own(key: string, unit = this.unit): Scope {
-    return this.#within(key, unit);
-  }
-
-  #within(key: string, unit: Unit, home?: Scope): Scope {
-    const found = this.#inner.get(key);
-    if (found !== undefined) {
-      return found;
+/** What a loop over these values, or a call for each of them, gets. */
+function itemsOf(values: Values): Values {
+  return values.flatMap((value) => {
+    if (value.kind === "list") {
+      return value.items.values;
     }
-    this.#progress.scopes += 1;
-    const made = new Scope(`#${this.#progress.scopes}`, unit, this.#progress, this, home);
-    this.#inner.set(key, made);
-    return made;
-  }
+    if (value.kind === "element" || value.kind === "unknown") {
+      return [value];
+    }
+    return [];
+  });
+}
 
-  declare(name: string): Cell {
-    const cell = this.#names.get(name) ?? new Cell(this.#progress);
-    this.#names.set(name, cell);
-    return cell;
-  }
+function isElement(value: Value): value is ElementValue {
+  return value.kind === "element";
+}
 
-  /** Gives a name the cell of another module's name. */
-  link(name: string, cell: Cell): void {
-    this.#names.set(name, cell);
-  }
-
-  find(name: string): Cell | undefined {
-    return this.#names.get(name) ?? this.#outer?.find(name);
-  }
+function hasElement(values: Values): boolean {
+  return values.some((value) => isElement(value));
 }
 
 export type {
@@ -202,4 +166,4 @@ export type {
   Value,
   Values,
 };
-export { Cell, idOf, NUMBER, Scope };
+export { Cell, hasElement, idOf, isElement, itemsOf, NUMBER };

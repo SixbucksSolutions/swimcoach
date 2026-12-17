@@ -27,6 +27,7 @@ const PORTRAIT = { width: 820, height: 1180 };
 /** Page source: notes every change to the document from now on. */
 const CHANGES = `(() => {
   window.__changes = [];
+  // Page hooks: none (what changed is named only for the message: the case wants no change)
   new MutationObserver((r) => window.__changes.push(...r.map((m) => m.type + ' ' + m.target.nodeName)))
     .observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
 })()`;

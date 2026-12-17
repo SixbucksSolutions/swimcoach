@@ -230,8 +230,7 @@ const alertCases: UiCase[] = [
     async run(ctx) {
       await ctx.page.addInitScript(AUDIO_SPY);
       await openWith(ctx, calm(ctx));
-      // biome-ignore lint/security/noSecrets: page script text; its punctuation reads as high entropy.
-      await ctx.page.evaluate("document.querySelector('#dots').children[1].click()");
+      await ctx.page.evaluate("document.querySelectorAll('#dots button')[1].click()");
       await pause(800);
       assert.equal((await heard(ctx)).contexts, 0, "A scripted move is not a tap.");
       assert.ok(!(await viewing(ctx, "")), "The viewer left the overview.");

@@ -47,23 +47,21 @@ function placeAt(marks: readonly Mark[], offset: number): Place {
   return mark.place;
 }
 
-/** The marks of a template's own characters: one for its start and one for each line break in it. */
-function marksOf(raw: string, cooked: string, start: Place): Mark[] {
-  const marks: Mark[] = [{ from: 0, place: start }];
-  if (raw === cooked) {
-    for (const { index } of raw.matchAll(/\n/gu)) {
-      marks.push({ from: index + 1, place: { ...start, line: start.line + marks.length } });
-    }
-    return marks;
-  }
-  let at = 0;
-  for (const [character] of raw.matchAll(CHARACTER)) {
-    if (character === "\\\n") {
-      marks.push({ from: at, place: { ...start, line: start.line + marks.length } });
-    } else {
-      at += 1;
-      if (character === "\n") {
-        marks.push({ from: at, place: { ...start, line: start.line + marks.length } });
+/**
+ * The marks of a text written at this offset of a unit: one for its start and one for each character that
+ * comes from another place. A character written as an escape takes more of the unit than of the text.
+ */
+function marksOf(unit: Unit, start: number, raw: string, cooked: string): Mark[] {
+  const written = [...raw.matchAll(CHARACTER)].filter(([character]) => character !== "\\\n");
+  const marks: Mark[] = [{ from: 0, place: unit.placeOf(start) }];
+  let last = marks[0]?.place;
+  for (const [from, { index }] of written.entries()) {
+    // In a module only a new line is another place, so the characters of one need no look.
+    if (from < cooked.length && (unit.page || raw[index - 1] === "\n")) {
+      const place = unit.placeOf(start + index);
+      if (place.file !== last?.file || place.line !== last.line) {
+        marks.push({ from, place });
+        last = place;
       }
     }
   }
@@ -142,5 +140,14 @@ function childrenOf(node: AnyNode): AnyNode[] {
 }
 
 export type { Module, Place, Text, Unit };
-export { childrenOf, DATA_HOLE, joinTexts, modulesIn, NUMBER_HOLE, pageUnit, UNREAD_HOLE };
-export { marksOf, placeAt };
+export {
+  childrenOf,
+  DATA_HOLE,
+  joinTexts,
+  marksOf,
+  modulesIn,
+  NUMBER_HOLE,
+  pageUnit,
+  placeAt,
+  UNREAD_HOLE,
+};

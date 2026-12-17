@@ -1,10 +1,11 @@
 // An element's own name, read by the suite and held against a text: `this.id === "health"`,
 // `["SCRIPT", "STYLE"].includes(e.tagName)`, `assert.equal(await flag.getAttribute("class"), "flag me")`.
 import type { AnyNode } from "acorn";
-import { elementsIn, NAMES, receiverOf, useElement, withFeatures } from "./elements.ts";
-import { evaluate, itemsOf } from "./expressions.ts";
+import { elementsIn, noteElement, receiverOf, withFeatures } from "./elements.ts";
 import type { Reader } from "./reader.ts";
-import type { Scope, Values } from "./values.ts";
+import { placeIn, type Scope } from "./scope.ts";
+import { hasElement, itemsOf, type Values } from "./values.ts";
+import { NAMES } from "./vocabulary.ts";
 
 type Kind = "class" | "id" | "tag";
 
@@ -69,32 +70,33 @@ function featuresOf(kind: Kind, name: string): string[] {
   });
 }
 
-/** Notes each name a read is held against. Returns false when the expression reads no name. */
-function heldAgainst(reader: Reader, scope: Scope, expression: AnyNode, texts: Values): boolean {
+/** Notes each name a read is held against. Does nothing when the expression reads no name. */
+function heldAgainst(reader: Reader, scope: Scope, expression: AnyNode, texts: Values): void {
   const read = nameRead(expression);
   if (read === undefined) {
-    return false;
+    return;
   }
   const on = receiverOf(reader, read.of, scope);
-  if (read.kind === "id" && !on.some(({ kind }) => kind === "element")) {
-    return false;
+  if (read.kind === "id" && !hasElement(on)) {
+    return;
   }
   reader.followed.add(read.node);
   for (const value of texts) {
     if (value.kind === "text") {
-      const place = value.marks[0]?.place ?? scope.unit.placeOf(expression.start);
+      const place = value.marks[0]?.place ?? placeIn(scope, expression);
       const features = featuresOf(read.kind, value.text);
-      if (features.length > 0) {
-        elementsIn(on).forEach((element) =>
-          useElement(reader, withFeatures(element, features), place),
-        );
+      if (features.length === 0) {
+        reader.refuse(place, "the check cannot tell which names MUST NOT be here");
+        return;
+      }
+      for (const element of elementsIn(on)) {
+        noteElement(reader, withFeatures(element, features), place);
       }
     } else if (value.kind !== "number") {
-      const place = scope.unit.placeOf(expression.start);
-      reader.refuse(place, "the check cannot tell what this name is held against");
+      const why = "the check cannot tell what this name is held against";
+      reader.refuse(placeIn(scope, expression), why);
     }
   }
-  return true;
 }
 
 /** A comparison of two sides, either of which MAY read a name. */
@@ -104,7 +106,7 @@ function compared(reader: Reader, scope: Scope, left: AnyNode, right: AnyNode): 
     [right, left],
   ] as const) {
     if (nameRead(read) !== undefined) {
-      heldAgainst(reader, scope, read, evaluate(reader, text, scope));
+      heldAgainst(reader, scope, read, reader.evaluate(text, scope));
     }
   }
 }

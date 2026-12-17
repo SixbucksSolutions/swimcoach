@@ -131,6 +131,7 @@ const layoutCases: UiCase[] = [
       near(card.detailBox.y - card.nameBox.b, 5, 1, "gap between the lines");
       const parts = await probe<string[]>(
         ctx.page,
+        // Page hooks: .nm > b, .nm > span (the two tags the list below MUST be)
         "qa('#pages .pc .nm > *').map((e) => e.tagName)",
       );
       assert.deepEqual(

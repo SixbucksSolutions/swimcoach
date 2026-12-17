@@ -80,16 +80,19 @@ function readPseudo(draft: Draft, pseudo: string, argument: string | undefined):
 
 function readToken(draft: Draft, groups: Record<string, string | undefined>, all: string): void {
   if (groups.space !== undefined) {
+    if (draft.direct && draft.features.length === 0) {
+      throw new Error(`"${all}" has two ">" with nothing between them`);
+    }
     endStep(draft);
     draft.direct = groups.space.includes(">");
   } else if (groups.comma !== undefined) {
     endPath(draft, all);
   } else if (groups.name !== undefined) {
     draft.features.push(groups.name);
-  } else if (groups.attribute !== undefined) {
-    draft.features.push(attributeOf(groups));
-  } else {
+  } else if (groups.attribute === undefined) {
     readPseudo(draft, groups.pseudo ?? "", groups.argument);
+  } else {
+    draft.features.push(attributeOf(groups));
   }
 }
 

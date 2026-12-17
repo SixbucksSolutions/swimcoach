@@ -1,13 +1,13 @@
 // Holds the browser suite to the list of page hooks (contract/page-hooks.md): every name the suite looks
 // for MUST be on it, every row MUST be used, and what the check cannot read MUST be said beside it.
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { AnyNode } from "acorn";
-import { ASKING } from "./elements.ts";
-import { type ElementRow, HookTree, readList } from "./list.ts";
+import { language } from "./expressions.ts";
+import { type HookList, HookTree, readList } from "./list.ts";
 import { Reader, type Use } from "./reader.ts";
 import { parseSelector } from "./selector.ts";
 import { childrenOf, type Module, modulesIn, type Place, type Unit } from "./text.ts";
+import { ASKING } from "./vocabulary.ts";
 
 /** The folders of acceptance/ that open the page. */
 const FOLDERS = ["ui", "live"];
@@ -71,9 +71,13 @@ function usesOf(note: Note, findings: Findings): Use[] {
   });
 }
 
+function nodesIn(node: AnyNode): AnyNode[] {
+  return [node, ...childrenOf(node).flatMap((child) => nodesIn(child))];
+}
+
 /** Every call or property that asks something of the page MUST have been read; none is passed over. */
 function unreached(unit: Unit, reader: Reader, findings: Findings): void {
-  const look = (node: AnyNode): void => {
+  for (const node of nodesIn(unit.program)) {
     if (
       node.type === "MemberExpression" &&
       node.property.type === "Identifier" &&
@@ -83,39 +87,34 @@ function unreached(unit: Unit, reader: Reader, findings: Findings): void {
       const place = unit.placeOf(node.property.start);
       findings.add(`${at(place)}: the check did not reach this \`${node.property.name}\`.`);
     }
-    childrenOf(node).forEach(look);
-  };
-  look(unit.program);
+  }
+}
+
+/** The rows a use needs. One that is not on the list, or does not fit it, is a finding. */
+function rowsOf(use: Use, list: HookList, tree: HookTree, findings: Findings): string[] {
+  if ("name" in use) {
+    if (!list.names.has(use.name)) {
+      findings.add(`${at(use.place)}: \`${use.name}\` is not on the list.`);
+    }
+    return [use.name];
+  }
+  const result = tree.resolve(use.steps);
+  if ("problem" in result) {
+    findings.add(`${at(use.place)}: ${result.problem}.`);
+    return [];
+  }
+  return result.rows.map(({ text }) => text);
 }
 
 function holdToList(uses: readonly Use[], markdown: string, findings: Findings): void {
   const list = readList(markdown);
   const tree = new HookTree(list);
-  const rows = new Set<ElementRow>();
-  const names = new Set<string>();
-  for (const use of uses) {
-    if ("name" in use) {
-      names.add(use.name);
-      if (!list.names.has(use.name)) {
-        findings.add(`${at(use.place)}: \`${use.name}\` is not on the list.`);
-      }
-    } else {
-      const result = tree.resolve(use.steps);
-      if ("problem" in result) {
-        findings.add(`${at(use.place)}: ${result.problem}.`);
-      } else {
-        result.rows.forEach((row) => rows.add(row));
-      }
-    }
-  }
+  const used = new Set(uses.flatMap((use) => rowsOf(use, list, tree, findings)));
   for (const { text } of tree.orphans()) {
     findings.add(`The list: \`${text}\` is inside an element that has no row.`);
   }
-  const unused = [
-    ...tree.unused(rows).map(({ text }) => text),
-    ...[...list.names].filter((name) => !names.has(name)),
-  ];
-  for (const name of unused) {
+  const unusedNames = [...list.names].filter((name) => !used.has(name));
+  for (const name of [...tree.unused(used), ...unusedNames]) {
     findings.add(`The list: nothing in the suite uses \`${name}\`; remove its row.`);
   }
 }
@@ -124,7 +123,7 @@ function holdToList(uses: readonly Use[], markdown: string, findings: Findings):
 function checkHooks(acceptance: string, listPath: string): string[] {
   const findings: Findings = new Set();
   const modules = modulesIn(FOLDERS, acceptance);
-  const reader = new Reader(modules);
+  const reader = new Reader(modules, language);
   reader.read();
   const notes = modules.flatMap((module) => notesIn(module, findings));
   for (const { place, why } of reader.refusals.values()) {
@@ -144,7 +143,7 @@ function checkHooks(acceptance: string, listPath: string): string[] {
     unreached(unit, reader, findings);
   }
   const uses = [...reader.uses.values(), ...notes.flatMap((note) => usesOf(note, findings))];
-  holdToList(uses, readFileSync(join(listPath), "utf8"), findings);
+  holdToList(uses, readFileSync(listPath, "utf8"), findings);
   return [...findings].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 }
 

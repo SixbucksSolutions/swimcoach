@@ -3,233 +3,283 @@ import type { CallExpression, NewExpression } from "acorn";
 import {
   customPropertiesIn,
   elementsIn,
+  noteElement,
   SOME_ELEMENT,
-  useElement,
-  useName,
   withFeatures,
 } from "./elements.ts";
 import type { Reader } from "./reader.ts";
+import { placeIn, type Scope, unknownAt } from "./scope.ts";
 import { parseSelector } from "./selector.ts";
 import type { Place, Text } from "./text.ts";
-import { type ElementValue, idOf, NUMBER, type Scope, type Value, type Values } from "./values.ts";
+import { type ElementValue, hasElement, idOf, isElement, NUMBER, type Values } from "./values.ts";
+import { BROWSER_EVENTS, SHORTCUTS, TAKES_TEXT } from "./vocabulary.ts";
 
-interface Asked {
+/** One call, with what it is made on. */
+interface Call {
   readonly reader: Reader;
   readonly scope: Scope;
   readonly node: CallExpression | NewExpression;
   readonly name: string;
-  /** What the call is made on. */
   readonly on: Values;
 }
 
-type Answer = (asked: Asked, args: readonly Values[]) => Values;
+type Answer = (call: Call, args: readonly Values[]) => Values;
 
-function placeOf({ scope, node }: Asked): Place {
-  return scope.unit.placeOf(node.start);
+interface PlacedText extends Text {
+  readonly place: Place;
 }
 
-function unknownHere(asked: Asked): Value {
-  return { kind: "unknown", at: placeOf(asked) };
+function unknownHere({ scope, node }: Call): Values {
+  return unknownAt(scope, node);
 }
 
-/** Each text an argument can be; anything else it can be is refused, at the place it comes from. */
-function textsOf(asked: Asked, values: Values | undefined): (Text & { place: Place })[] {
-  const { reader } = asked;
-  if (values === undefined || values.length === 0) {
-    reader.refuse(placeOf(asked), `the check cannot tell what \`${asked.name}\` is given here`);
-    return [];
-  }
+/** The texts among these values, with the place each was written. */
+function textsIn({ scope, node }: Call, values: Values): PlacedText[] {
   return values.flatMap((value) => {
     if (value.kind === "text") {
-      return [{ ...value, place: value.marks[0]?.place ?? placeOf(asked) }];
+      return [{ ...value, place: value.marks[0]?.place ?? placeIn(scope, node) }];
     }
-    let place = placeOf(asked);
-    if (value.kind === "unknown") {
-      place = value.at;
-    }
-    reader.refuse(place, `the check cannot tell what \`${asked.name}\` is given here`);
     return [];
   });
 }
 
+/** Each text an argument can be; anything else it can be is refused, at the place it comes from. */
+function textsOf(call: Call, values: Values | undefined): PlacedText[] {
+  const { reader, scope, node, name } = call;
+  const why = `the check cannot tell what \`${name}\` is given here`;
+  if (values === undefined || values.length === 0) {
+    reader.refuse(placeIn(scope, node), why);
+    return [];
+  }
+  for (const value of values) {
+    if (value.kind === "unknown") {
+      reader.refuse(value.at, why);
+    } else if (value.kind !== "text") {
+      reader.refuse(placeIn(scope, node), why);
+    }
+  }
+  return textsIn(call, values);
+}
+
 /** Every element a selector can mean, asked of each of these. */
-function found(asked: Asked, on: readonly ElementValue[], text: Text & { place: Place }): Values {
+function found(call: Call, on: readonly ElementValue[], text: PlacedText): Values {
   try {
     return parseSelector(text.text).flatMap(({ steps }) =>
       on.map((from) => {
         const element = { ...from, steps: [...from.steps, ...steps] };
-        useElement(asked.reader, element, text.place);
+        noteElement(call.reader, element, text.place);
         return element;
       }),
     );
   } catch (error) {
-    asked.reader.refuse(text.place, (error as Error).message);
+    call.reader.refuse(text.place, (error as Error).message);
     return [];
   }
 }
 
-const bySelector: Answer = (asked, args) => {
-  const on = elementsIn(asked.on);
-  return textsOf(asked, args[0]).flatMap((text) => found(asked, on, text));
-};
-
-/** `matches` and `closest` look outward, so what they are called on says nothing about the path. */
-const outward: Answer = (asked, args) =>
-  textsOf(asked, args[0]).flatMap((text) => found(asked, [SOME_ELEMENT], text));
-
-/** A lookup by one name, such as a class or an attribute's value, as the selector it stands for. */
-function byName(selector: (name: string) => string): Answer {
-  return (asked, args) =>
-    textsOf(asked, args[0]).flatMap((text) =>
-      found(asked, elementsIn(asked.on), { ...text, text: selector(text.text) }),
-    );
+function bySelector(call: Call, args: readonly Values[]): Values {
+  const on = elementsIn(call.on);
+  return textsOf(call, args[0]).flatMap((text) => found(call, on, text));
 }
 
-const byAttribute: Answer = (asked, args) => {
-  const { reader, on } = asked;
-  for (const { text, place } of textsOf(asked, args[0])) {
-    if ((text === "class" || text === "id") && !reader.followed.has(asked.node)) {
-      reader.refuse(place, `the check cannot tell which names this \`${text}\` is held against`);
-    } else if (text !== "class" && text !== "id") {
+/** `matches` and `closest` look outward, so what they are called on says nothing about the path. */
+function outward(call: Call, args: readonly Values[]): Values {
+  return textsOf(call, args[0]).flatMap((text) => found(call, [SOME_ELEMENT], text));
+}
+
+/** The selector each lookup by a name stands for. */
+// biome-ignore-start lint/security/noSecrets: names of the DOM's, which read as high entropy.
+const SELECTORS: ReadonlyMap<string, (name: string) => string> = new Map([
+  ["getByLabel", (label) => `[aria-label="${label}"]`],
+  ["getByRole", (role) => `[role="${role}"]`],
+  ["getByTestId", (id) => `[data-testid="${id}"]`],
+  ["getByTitle", (title) => `[title="${title}"]`],
+  ["getElementById", (id) => `#${id}`],
+  ["getElementsByClassName", (names) => `.${names.trim().split(/\s+/u).join(".")}`],
+  ["getElementsByTagName", (tag) => tag],
+]);
+// biome-ignore-end lint/security/noSecrets: the names end here.
+
+function byName(call: Call, args: readonly Values[]): Values {
+  const on = elementsIn(call.on);
+  const selector = SELECTORS.get(call.name) ?? String;
+  return textsOf(call, args[0]).flatMap((text) =>
+    found(call, on, { ...text, text: selector(text.text) }),
+  );
+}
+
+function byAttribute(call: Call, args: readonly Values[]): Values {
+  const { reader, on, node } = call;
+  for (const { text, place } of textsOf(call, args[0])) {
+    if (text !== "class" && text !== "id") {
       for (const element of elementsIn(on)) {
-        useElement(reader, withFeatures(element, [`[${text}]`]), place);
+        noteElement(reader, withFeatures(element, [`[${text}]`]), place);
       }
+    } else if (!reader.followed.has(node)) {
+      reader.refuse(place, `the check cannot tell which names this \`${text}\` is held against`);
     }
   }
-  return [unknownHere(asked)];
-};
+  return unknownHere(call);
+}
 
-const ofClassList: Answer = (asked, args) => {
-  for (const { text, place } of args.flatMap((values) => textsOf(asked, values))) {
-    for (const element of elementsIn(asked.on)) {
-      useElement(asked.reader, withFeatures(element, [`.${text}`]), place);
+function ofClassList(call: Call, args: readonly Values[]): Values {
+  for (const { text, place } of args.flatMap((values) => textsOf(call, values))) {
+    for (const element of elementsIn(call.on)) {
+      noteElement(call.reader, withFeatures(element, [`.${text}`]), place);
     }
   }
   return NUMBER;
-};
+}
 
 /** getComputedStyle: its first argument is the element, its second a pseudo-element of it. */
-const ofStyle: Answer = (asked, args) => {
-  if (args.length > 1) {
-    for (const { text, place } of textsOf(asked, args[1])) {
-      for (const element of elementsIn(asked.on)) {
-        useElement(asked.reader, withFeatures(element, [text]), place);
-      }
+function ofStyle(call: Call, args: readonly Values[]): Values {
+  const [on = [], ...pseudo] = args;
+  for (const { text, place } of pseudo.flatMap((values) => textsOf(call, values))) {
+    for (const element of elementsIn(on)) {
+      noteElement(call.reader, withFeatures(element, [text]), place);
     }
   }
   return [{ kind: "style" }];
-};
+}
 
 /** Script for the page: a text of it, or a function, which gets the element it is run on first. */
-const runs: Answer = (asked, args) => {
-  const { reader, scope, node, on } = asked;
+function runs(call: Call, args: readonly Values[]): Values {
+  const { reader, scope, node, on } = call;
   const [script = [], ...rest] = args;
   const functions = script.filter((value) => value.kind === "function");
   if (functions.length === 0 || functions.length < script.length) {
     const texts = script.filter(({ kind }) => kind !== "function");
-    textsOf(asked, texts).forEach((text) => reader.script(text));
-  }
-  for (const { text, place } of rest.flatMap((values) =>
-    values.flatMap((value) => {
-      if (value.kind === "text") {
-        return [{ text: value.text, place: value.marks[0]?.place ?? placeOf(asked) }];
-      }
-      return [];
-    }),
-  )) {
-    customPropertiesIn(reader, text, place);
-  }
-  const elements = elementsIn(on).filter((element) => element.steps.length > 0 || !element.known);
-  for (const fn of functions) {
-    const site = idOf(scope.unit.id, node);
-    if (elements.length > 0) {
-      reader.call(fn, [elements, ...rest], site);
-    } else {
-      reader.call(fn, rest, site);
+    for (const text of textsOf(call, texts)) {
+      reader.script(text);
     }
   }
-  return [unknownHere(asked)];
-};
-
-const ofCustomProperty: Answer = (asked, args) => {
-  for (const { text, place } of textsOf(asked, args[0])) {
-    customPropertiesIn(asked.reader, text, place);
+  for (const text of rest.flatMap((values) => textsIn(call, values))) {
+    customPropertiesIn(reader, text);
   }
-  return [unknownHere(asked)];
-};
-
-const sends: Answer = (asked, args) => {
-  const [event] = args;
-  // An event made with `new` was read where it was made.
-  if (event?.some(({ kind }) => kind === "text")) {
-    textsOf(asked, event).forEach(({ text, place }) => useName(asked.reader, text, place));
-  } else if (asked.node.type === "NewExpression") {
-    textsOf(asked, event);
+  for (const fn of functions) {
+    reader.call(fn, handedTo(on, rest), idOf(scope.unit.id, node));
   }
-  return [unknownHere(asked)];
-};
+  return unknownHere(call);
+}
 
-const refused: Answer = (asked) => {
-  asked.reader.refuse(placeOf(asked), `the check cannot read \`${asked.name}\`; use a locator`);
-  return [unknownHere(asked)];
-};
+/** What a function run in the page is given: the element it is run on, if it is run on one, and the argument. */
+function handedTo(on: Values, rest: readonly Values[]): readonly Values[] {
+  const elements = elementsIn(on).filter((element) => !isPage(element));
+  if (elements.length === 0) {
+    return rest;
+  }
+  if (hasElement(on)) {
+    return [elements, ...rest];
+  }
+  return [[...elements, ...(rest[0] ?? [])], ...rest]; // It MAY be the page or an element.
+}
+
+function isPage({ known, steps }: ElementValue): boolean {
+  return known && steps.length === 0;
+}
+
+function ofCustomProperty(call: Call, args: readonly Values[]): Values {
+  for (const text of textsOf(call, args[0])) {
+    customPropertiesIn(call.reader, text);
+  }
+  return unknownHere(call);
+}
+
+/** An event sent by its name. One made with `new` was read where it was made. */
+function sends(call: Call, args: readonly Values[]): Values {
+  const [event = []] = args;
+  if (call.node.type === "NewExpression" || textsIn(call, event).length > 0) {
+    for (const { text, place } of textsOf(call, event)) {
+      call.reader.note({ place, name: text });
+    }
+  }
+  return unknownHere(call);
+}
+
+/** An event waited for, which is a page hook only when the browser does not send it itself. */
+function waits(call: Call, args: readonly Values[]): void {
+  for (const { text, place } of textsOf(call, args[0])) {
+    if (!BROWSER_EVENTS.has(text)) {
+      call.reader.note({ place, name: text });
+    }
+  }
+}
+
+function refused(call: Call): Values {
+  const place = placeIn(call.scope, call.node);
+  call.reader.refuse(place, `the check cannot read \`${call.name}\`; look with a selector`);
+  return unknownHere(call);
+}
 
 const ANSWERS: ReadonlyMap<string, Answer> = new Map([
-  ["querySelector", bySelector],
-  ["querySelectorAll", bySelector],
-  ["locator", bySelector],
-  ["waitForSelector", bySelector],
   ["$", bySelector],
   ["$$", bySelector],
-  ["matches", outward],
-  ["closest", outward],
-  ["getElementById", byName((id) => `#${id}`)],
-  ["getElementsByClassName", byName((names) => `.${names.trim().split(/\s+/u).join(".")}`)],
-  ["getElementsByTagName", byName((tag) => tag)],
-  ["getByRole", byName((role) => `[role="${role}"]`)],
-  ["getByLabel", byName((label) => `[aria-label="${label}"]`)],
-  ["getByTestId", byName((id) => `[data-testid="${id}"]`)],
-  ["getByTitle", byName((title) => `[title="${title}"]`)],
-  ["getAttribute", byAttribute],
-  ["hasAttribute", byAttribute],
+  ["addInitScript", runs],
   ["classList", ofClassList],
-  ["getComputedStyle", ofStyle],
-  ["getPropertyValue", ofCustomProperty],
+  ["closest", outward],
+  ["dispatchEvent", sends],
   ["evaluate", runs],
   ["evaluateAll", runs],
   ["evaluateHandle", runs],
-  ["addInitScript", runs],
+  ["getAttribute", byAttribute],
+  ["getComputedStyle", ofStyle],
+  ["getPropertyValue", ofCustomProperty],
+  ["hasAttribute", byAttribute],
+  ["locator", bySelector],
+  ["matches", outward],
+  ["querySelector", bySelector],
+  ["querySelectorAll", bySelector],
+  ["setProperty", ofCustomProperty],
   ["waitForFunction", runs],
-  ["dispatchEvent", sends],
+  ["waitForSelector", bySelector],
+  ...[...SELECTORS.keys()].map((name): [string, Answer] => [name, byName]),
 ]);
 
-/** Playwright's shortcuts: asked of the page itself, each takes a selector first. */
-const SHORTCUTS = new Set([
-  ..."click dblclick tap hover focus check uncheck press type fill selectOption setChecked".split(" "),
-  ..."dispatchEvent innerText innerHTML textContent inputValue isVisible isHidden isEnabled".split(" "),
-  ..."isDisabled isChecked isEditable getAttribute setInputFiles".split(" "),
-]);
-
-/** Reads a shortcut asked of the page itself. Returns false when the call is something else. */
-function askedOfPage(asked: Asked, args: readonly Values[]): boolean {
-  const { on, name, scope } = asked;
-  const isPage = on.some((value) => value.kind === "element" && value.known && !value.steps.length);
-  if (scope.unit.page || !isPage || !SHORTCUTS.has(name)) {
+/** Whether a shortcut is asked of the page: for sure, or going by what it is given. */
+function isShortcut({ on, name, scope, ...call }: Call, args: readonly Values[]): boolean {
+  if (scope.unit.page || !SHORTCUTS.has(name)) {
     return false;
   }
-  const elements = bySelector(asked, args);
+  if (hasElement(on)) {
+    return on.some((value) => isElement(value) && isPage(value));
+  }
+  const texts = args.filter((values) => textsIn({ on, name, scope, ...call }, values).length > 0);
+  return texts.length > 1 || (texts.length > 0 && !TAKES_TEXT.has(name));
+}
+
+/** Reads a shortcut asked of the page itself. Returns false when the call is something else. */
+function askedOfPage(call: Call, args: readonly Values[]): boolean {
+  const { name } = call;
+  if (!isShortcut(call, args)) {
+    return false;
+  }
+  const elements = bySelector(call, args);
   if (name === "getAttribute") {
-    byAttribute({ ...asked, on: elements }, args.slice(1));
+    byAttribute({ ...call, on: elements }, args.slice(1));
   } else if (name === "dispatchEvent") {
-    sends(asked, args.slice(1));
+    sends(call, args.slice(1));
   }
   return true;
 }
 
 /** Reads a call that asks something of the page, and gives the elements it finds. */
-function ask(asked: Asked, args: readonly Values[]): Values {
-  return (ANSWERS.get(asked.name) ?? refused)(asked, args);
+function ask(call: Call, args: readonly Values[]): Values {
+  // In the page itself, `document.evaluate` takes an XPath and not a script.
+  const isPath = call.name === "evaluate" && (call.scope.unit.page || onDocument(call));
+  if (isPath) {
+    return refused(call);
+  }
+  return (ANSWERS.get(call.name) ?? refused)(call, args);
 }
 
-export type { Asked };
-export { ask, askedOfPage };
+function onDocument({ node }: Call): boolean {
+  const { callee } = node;
+  return (
+    callee.type === "MemberExpression" &&
+    callee.object.type === "Identifier" &&
+    callee.object.name === "document"
+  );
+}
+
+export type { Call };
+export { ask, askedOfPage, sends, waits };

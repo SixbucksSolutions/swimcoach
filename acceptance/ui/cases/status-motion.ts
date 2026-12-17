@@ -24,6 +24,7 @@ const RECORDER = `
     // Fades only: the room the warning line takes glides too, which is overview-warn-glide.ts's (UX-235).
     if (['health', 'warn', 'pages'].includes(this.id) && 'opacity' in frames[0]) {
       window.__fades.push({
+        // Page hooks: #health, #warn, #pages (the three the line above lets through)
         id: this.id, frames: JSON.parse(JSON.stringify(frames)), duration: options.duration,
         easing: options.easing, t: document.timeline.currentTime,
         label: document.querySelector('#health b').textContent,

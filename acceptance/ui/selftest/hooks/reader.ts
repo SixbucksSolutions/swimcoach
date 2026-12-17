@@ -1,14 +1,15 @@
 // Reads the suite without running it, until nothing new is learned: which texts reach a call that looks
 // for something on the page, and on which element. expressions.ts knows the language, calls.ts the calls.
-import { evaluateBody } from "./expressions.ts";
+import type { AnyNode, Program } from "acorn";
+import { Scope } from "./scope.ts";
 import type { Step } from "./selector.ts";
 import { type Module, type Place, pageUnit, type Text, type Unit } from "./text.ts";
 import {
   Cell,
+  type FunctionNode,
   type FunctionValue,
   type Progress,
   type RecordValue,
-  Scope,
   type Value,
   type Values,
 } from "./values.ts";
@@ -18,6 +19,24 @@ type Use = { readonly place: Place } & (
   | { readonly steps: readonly Step[] }
   | { readonly name: string }
 );
+
+/** A function called with these values, or a whole program. */
+interface Body {
+  readonly node: FunctionNode | Program;
+  readonly scope: Scope;
+  readonly args: readonly Values[];
+  /** True the first time in a pass: what a body says does not change within one. */
+  readonly first: boolean;
+}
+
+/** What is read for: the values a case gives, then those nothing gives, then the uses to note. */
+type Stage = "given" | "noted" | "settled";
+
+/** What each piece of the language means (expressions.ts). */
+interface Language {
+  readonly evaluate: (reader: Reader, node: AnyNode, scope: Scope) => Values;
+  readonly body: (reader: Reader, body: Body) => void;
+}
 
 interface Refusal {
   readonly place: Place;
@@ -38,6 +57,7 @@ class Reader {
   readonly followed = new WeakSet<object>();
   readonly scripts = new Map<string, Unit>();
   readonly window: RecordValue;
+  readonly #language: Language;
   readonly #progress: Progress = { changed: true, scopes: 0 };
   readonly #pageScope: Scope;
   readonly #modules: readonly { module: Module; scope: Scope }[];
@@ -49,14 +69,14 @@ class Reader {
   /** The functions read in this pass, called or not. */
   #read = new Set<string>();
   #bodies = new Set<string>();
-  #settled = false;
-  #last = false;
+  #stage: Stage = "given";
 
-  constructor(modules: readonly Module[]) {
+  constructor(modules: readonly Module[], language: Language) {
     const [first] = modules;
     if (first === undefined) {
       throw new Error("There is no module to read.");
     }
+    this.#language = language;
     this.window = { kind: "record", id: "window", fields: new Map() };
     this.#pageScope = new Scope("page", first.unit, this.#progress);
     this.#modules = modules.map((module) => ({
@@ -67,7 +87,12 @@ class Reader {
 
   /** True once the first reading is over, when a name with no value at all is one the check cannot read. */
   get settled(): boolean {
-    return this.#settled;
+    return this.#stage !== "given";
+  }
+
+  /** What a node gives in this scope. */
+  evaluate(node: AnyNode, scope: Scope): Values {
+    return this.#language.evaluate(this, node, scope);
   }
 
   cell(id: string): Cell {
@@ -95,20 +120,20 @@ class Reader {
 
   /** The values, or "unknown" for a name that nothing ever gave one. */
   orUnknown(values: Values, at: Place): Values {
-    if (values.length === 0 && this.#settled) {
+    if (values.length === 0 && this.settled) {
       return [{ kind: "unknown", at }];
     }
     return values;
   }
 
-  use(use: Use): void {
-    if (this.#last) {
+  note(use: Use): void {
+    if (this.#stage === "noted") {
       this.uses.set(JSON.stringify(use), use);
     }
   }
 
   refuse(place: Place, why: string): void {
-    if (this.#last) {
+    if (this.#stage === "noted") {
       this.refusals.set(`${place.file}:${place.line}:${why}`, { place, why });
     }
   }
@@ -132,12 +157,11 @@ class Reader {
       this.#called.add(key);
     }
     const own = scope.own(`${site}>${node.start}`);
-    evaluateBody(this, node, own, args, () => this.#once(own));
+    this.#language.body(this, { node, scope: own, args, first: this.#isFirst(own) });
     return own.returns.values;
   }
 
-  /** True the first time in a pass: what a body says does not change within one. */
-  #once(scope: Scope): boolean {
+  #isFirst(scope: Scope): boolean {
     const first = !this.#bodies.has(scope.id);
     this.#bodies.add(scope.id);
     return first;
@@ -162,7 +186,12 @@ class Reader {
   }
 
   #readProgram(unit: Unit, scope: Scope): void {
-    evaluateBody(this, unit.program, scope, [], () => this.#once(scope));
+    this.#language.body(this, {
+      node: unit.program,
+      scope,
+      args: [],
+      first: this.#isFirst(scope),
+    });
   }
 
   #pass(): void {
@@ -187,9 +216,9 @@ class Reader {
    * in the pass before comes last, because its caller MAY only not have been read yet.
    */
   #uncalled(calledBefore: ReadonlySet<string>): FunctionValue | undefined {
-    const left = [...this.#functions.keys()].filter((key) => !this.#read.has(key));
-    const key = left.find((name) => !calledBefore.has(name)) ?? left[0];
-    return this.#functions.get(key ?? "");
+    const left = [...this.#functions].filter(([key]) => !this.#read.has(key));
+    const [, next] = left.find(([key]) => !calledBefore.has(key)) ?? left[0] ?? [];
+    return next;
   }
 
   #untilStill(): void {
@@ -205,12 +234,12 @@ class Reader {
   /** Reads the whole suite: first what has a value, then what has none, then once more to note it all. */
   read(): void {
     this.#untilStill();
-    this.#settled = true;
+    this.#stage = "settled";
     this.#untilStill();
-    this.#last = true;
+    this.#stage = "noted";
     this.#pass();
   }
 }
 
-export type { Refusal, Use };
+export type { Body, Language, Refusal, Use };
 export { Reader };

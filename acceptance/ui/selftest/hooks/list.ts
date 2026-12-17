@@ -1,12 +1,13 @@
 // The list of page hooks as data, read from the tables of contract/page-hooks.md, so the document is the
-// one definition. A row whose header is "Hook" holds a custom property or an element, written as the
-// element it is inside and then itself: `.nm > b`. The rows make a tree, and a selector MUST fit it.
+// one definition. A row whose header is "Hook" holds a custom property or an element, written after the
+// element it is inside: `.nm > b`. The rows make a tree, and a selector MUST fit it.
 import { parseSelector, pathText, type Step } from "./selector.ts";
 
 interface ElementRow {
   readonly text: string;
   readonly step: Step;
-  readonly parent: Step | undefined;
+  /** The path of the element it is inside; empty when the row names none. */
+  readonly outer: readonly Step[];
 }
 
 interface HookList {
@@ -22,14 +23,10 @@ const HEADER = /^\| (?<kind>Hook|Event|Replaced) \|/u;
 function elementRow(text: string): ElementRow {
   const [path, ...more] = parseSelector(text);
   const step = path?.steps.at(-1);
-  if (path === undefined || step === undefined || more.length > 0 || path.steps.length > 2) {
-    throw new Error(`The row \`${text}\` MUST be one element, after at most the one it is inside.`);
+  if (path === undefined || step === undefined || more.length > 0) {
+    throw new Error(`The row \`${text}\` MUST be one element.`);
   }
-  let parent: Step | undefined;
-  if (path.steps.length === 2) {
-    [parent] = path.steps;
-  }
-  return { text, step, parent };
+  return { text, step, outer: path.steps.slice(0, -1) };
 }
 
 /** Reads the document. Throws on a row it cannot use and on a row given twice. */
@@ -80,22 +77,47 @@ function isWider(row: ElementRow, than: ElementRow): boolean {
   );
 }
 
+/** Whether a step names its element by an id, a class or an attribute, and not only by a tag. */
+function isNamed(step: Step): boolean {
+  return step.features.some((feature) => /^[#.[]/u.test(feature));
+}
+
+interface Outer {
+  readonly direct: boolean;
+  readonly rows: readonly ElementRow[];
+}
+
 /** Fits selectors to the list's tree. */
 class HookTree {
   readonly #rows: readonly ElementRow[];
+  readonly #outers = new Map<ElementRow, Outer>();
 
   constructor(list: HookList) {
     this.#rows = list.elements;
   }
 
   /** The rows of the element a row is inside. A row with none of its own takes those of the wider row. */
-  #outer(row: ElementRow): { direct: boolean; rows: readonly ElementRow[] } {
-    const { parent } = row;
-    if (parent !== undefined) {
-      return { direct: row.step.direct, rows: this.#rows.filter((r) => satisfies(r, parent)) };
+  #outer(row: ElementRow): Outer {
+    const known = this.#outers.get(row);
+    if (known !== undefined) {
+      return known;
     }
-    const wider = this.#rows.filter((r) => isWider(r, row) && r.parent !== undefined);
-    const outer = wider.map((r) => this.#outer(r));
+    this.#outers.set(row, { direct: false, rows: [] }); // A row inside itself ends here.
+    const outer = this.#findOuter(row);
+    this.#outers.set(row, outer);
+    return outer;
+  }
+
+  #findOuter(row: ElementRow): Outer {
+    if (row.outer.length > 0) {
+      return {
+        direct: row.step.direct,
+        rows: this.#rows.filter((r) => r !== row && this.#fit(row.outer, r) !== undefined),
+      };
+    }
+    const outer = this.#rows
+      .filter((r) => isWider(r, row) && r.outer.length > 0)
+      .map((r) => this.#outer(r));
     return {
       direct: outer.length > 0 && outer.every(({ direct }) => direct),
       rows: outer.flatMap(({ rows }) => rows),
@@ -146,15 +168,16 @@ class HookTree {
       return [{ row, rows }];
     });
     const widest = fits.filter(({ row }) => !fits.some((other) => isWider(other.row, row)));
-    const [only, ...more] = widest;
-    if (only === undefined) {
+    if (widest.length === 0) {
       return { problem: this.#missing(steps) };
     }
-    if (more.length > 0) {
+    // A bare tag could be an element the list gives for another purpose, so it MUST mean one row only.
+    const last = steps.at(-1);
+    if (widest.length > 1 && last !== undefined && !isNamed(last)) {
       const all = widest.map(({ row }) => `\`${row.text}\``).join(", ");
       return { problem: `\`${pathText(steps)}\` could be any of ${all}; say which` };
     }
-    return { rows: only.rows };
+    return { rows: widest.flatMap(({ rows }) => rows) };
   }
 
   /** The shortest true thing to say about a path that fits nowhere. */
@@ -172,28 +195,21 @@ class HookTree {
     return `\`${pathText(steps)}\` is not on the list`;
   }
 
-  /** The rows no use needs: neither used, nor what a used row is inside. */
-  unused(used: ReadonlySet<ElementRow>): ElementRow[] {
-    const needed = new Set<ElementRow>();
-    const add = (row: ElementRow): void => {
-      if (!needed.has(row)) {
-        needed.add(row);
-        const { parent } = row;
-        if (parent !== undefined) {
-          const outer = this.#rows.filter((r) => satisfies(r, parent));
-          outer.filter((r) => !outer.some((other) => isWider(other, r))).forEach(add);
-        }
+  /** The rows, by their text, that no use needs: neither used, nor what a used row is inside. */
+  unused(used: ReadonlySet<string>): string[] {
+    const needed = new Set(this.#rows.filter(({ text }) => used.has(text)));
+    for (const row of needed) {
+      const { rows } = this.#outer(row); // A Set's loop also takes what is added to it on the way.
+      for (const outer of rows.filter((r) => !rows.some((other) => isWider(other, r)))) {
+        needed.add(outer);
       }
-    };
-    used.forEach(add);
-    return this.#rows.filter((row) => !needed.has(row));
+    }
+    return this.#rows.filter((row) => !needed.has(row)).map(({ text }) => text);
   }
 
   /** The rows whose outer element has no row of its own. */
   orphans(): ElementRow[] {
-    return this.#rows.filter(
-      ({ parent }) => parent !== undefined && !this.#rows.some((r) => satisfies(r, parent)),
-    );
+    return this.#rows.filter((row) => row.outer.length > 0 && this.#outer(row).rows.length === 0);
   }
 }
 
