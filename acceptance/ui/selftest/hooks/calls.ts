@@ -3,7 +3,7 @@
 import type { AnyNode, CallExpression, MemberExpression, NewExpression } from "acorn";
 import { ask, askedOfPage, type Call, sends, waits } from "./asks.ts";
 import { fieldOf, PAGE, propertyOf, receiverOf } from "./elements.ts";
-import { assignFields, functionsIn, languageCall, methodOf } from "./methods.ts";
+import { assignFields, COUNT, functionsIn, languageCall, methodOf } from "./methods.ts";
 import { compared, includedIn } from "./names.ts";
 import type { Reader } from "./reader.ts";
 import { placeIn, type Scope, unknownAt } from "./scope.ts";
@@ -130,7 +130,8 @@ function answerOf(call: Call, args: Values[], written: string): Values {
   if (own !== undefined) {
     return own;
   }
-  if (!OF_LANGUAGE.test(written) && on.some(({ kind }) => kind === "list" || kind === "element")) {
+  const isMethod = on.some(({ kind }) => kind === "list" || kind === "element") || COUNT.has(name);
+  if (isMethod && !OF_LANGUAGE.test(written)) {
     return methodOf(call, args);
   }
   return objectCall({ ...call, name: written }, args);

@@ -173,9 +173,14 @@ class HookTree {
     }
     // A bare tag could be an element the list gives for another purpose, so it MUST mean one row only.
     const last = steps.at(-1);
-    if (widest.length > 1 && last !== undefined && !isNamed(last)) {
+    if (last !== undefined && !isNamed(last)) {
       const all = widest.map(({ row }) => `\`${row.text}\``).join(", ");
-      return { problem: `\`${pathText(steps)}\` could be any of ${all}; say which` };
+      if (widest.length > 1) {
+        return { problem: `\`${pathText(steps)}\` could be any of ${all}; say which` };
+      }
+      if (widest.some(({ row }) => row.step.features.some((feature) => /^[#.]/u.test(feature)))) {
+        return { problem: `\`${pathText(steps)}\` is more than the list gives, which is ${all}` };
+      }
     }
     return { rows: widest.flatMap(({ rows }) => rows) };
   }

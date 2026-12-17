@@ -85,7 +85,8 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
 | `.nm > span` | The Detail blurb | Not there when there are no words. Its lines are cut with `-webkit-line-clamp` |
 | `.pc .rt` | The RTR with its clock hand | Its text is the number alone. Not there when the Card shows no RTR |
 | `.pc .pivot` | The point the clock hand turns on | |
-| `.pc svg.hand[aria-label]` | The clock hand | `Sharp up`, `Up`, `Flat`, `Down` or `Sharp down`. The only `svg` on the Card; not there when no hand is drawn |
+| `.pc svg` | Any drawing on a Card | The clock hand and nothing else |
+| `.pc svg.hand[aria-label]` | The clock hand | `Sharp up`, `Up`, `Flat`, `Down` or `Sharp down`. Not there when no hand is drawn |
 | `.page .donebar` | The GO CODE REVIEW line's bar | Its move is on this element. Not there when nothing is finished |
 | `.donebar .doneline` | The GO CODE REVIEW line | Its text is the whole line; takes a tap |
 | `.ghost` | State: a copy of something that is leaving | On a leaving Card's copy, or on what holds it. Gone when the move ends |

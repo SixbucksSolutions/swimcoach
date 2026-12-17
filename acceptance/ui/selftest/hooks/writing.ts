@@ -83,6 +83,9 @@ function binaryOf(reader: Reader, node: BinaryExpression, scope: Scope): Values 
   if (operator !== "+" || sides.flat().every(({ kind }) => kind === "number")) {
     return NUMBER;
   }
+  if (!sides.flat().some(({ kind }) => kind === "text")) {
+    return unknownAt(scope, node);
+  }
   return combine(
     [left, right].map((side, index) =>
       (sides[index] ?? []).map((value) => partOf(value, scope, side)),

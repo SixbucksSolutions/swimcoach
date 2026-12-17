@@ -40,7 +40,8 @@ const SAME = new Set([
 ]);
 /** Methods that give a list of what a function makes of each item. */
 const MADE = new Set(["flatMap", "map"]);
-const COUNT = new Set([
+/** Methods that give a number or a yes or no, whatever they are called on. */
+const COUNT: ReadonlySet<string> = new Set([
   "count",
   "endsWith",
   "every",
@@ -198,4 +199,4 @@ function assignFields(reader: Reader, args: readonly Values[]): void {
   }
 }
 
-export { assignFields, functionsIn, languageCall, methodOf };
+export { assignFields, COUNT, functionsIn, languageCall, methodOf };
