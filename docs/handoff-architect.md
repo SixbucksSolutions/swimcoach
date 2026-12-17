@@ -40,7 +40,7 @@ auto-merge, and push docs-only changes straight to `main`.
    It answers only while Terry is connected. If it refuses, ask the keeper for what you need from
    the board rather than work without a card.
 6. **Tell Terry in a few lines where things stand** ([Where it stands](#where-it-stands)), then carry on
-   with [the next piece of work](#next-v2-when-terry-asks-for-it) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
+   with [the next piece of work](#next-release-v011-reporting-and-deploy-hygiene) if he has approved one, or ask what he wants next. swimcoach's V1 work comes from his stick time, not a planned list (AGENTS.md).
 
 ## What you own
 
@@ -108,16 +108,92 @@ auto-merge, and push docs-only changes straight to `main`.
   times as `h:mmam`. Its pull requests are yours to review and merge.
 - **Archive a dev lead** once its pull requests are merged and its worktrees removed.
 
-## Next: V2, when Terry asks for it
+## Next: release v0.11, Reporting and deploy hygiene
 
-**Release v0.10, "Ready for V2" (epic #0080), is closed.** Terry completed the epic and all ten stories on 2026-12-17.
-T03's dev lead is archived, its lease is released, and pull request #117 took both milestones out of
-`scripts/milestones.json`. What is open:
+**Epic #0079, in Backlog on 2026-12-17, when Terry asked for this handoff** ("we have 0.11 in backlog. Do a handoff to 0.11
+and then give a post clear prompt to work it"). His start prompt says what he approves; what it does not name still
+needs his word. Nothing here changes his screen. The card's description and its four comments are the source; every line
+below was checked against the code and the docs on 2026-12-17.
 
-1. **Plan V2 as a release of its own, when Terry asks for it.** Its first decision is his: what to build it on, his Go and
-   SQLite design or Cloudflare again (concept.md section 14). It has no epic yet, and MUST NOT start before he says so.
-2. **Terry's swipe test** of UX-255 and UX-256 on the iPhone and the iPad; the steps are in those rows. He completed
-   #0096 without saying whether he tried it. When he tells you, record the result there by pull request.
+**Recommended shape: one turn, T01, with no dev lead and no turn lease.** Two small code stories, which you write yourself,
+each with an independent `Opus/high` review, and one account change that is Terry's. Suggested cap: 2 hours for both milestones.
+A turn normally gets a dev lead (AGENTS.md, "Roles"), so working without one needs Terry's yes; his start prompt gives it.
+With no dev lead, `v0.11-T01` runs from the start of the work until its last story is deployed.
+
+| Story | Who | What |
+| --- | --- | --- |
+| E0.11-T01-S01: Narrow the CI token to the swimcoach Worker (was #0031) | Terry, on your steps | See "The token" below |
+| E0.11-T01-S02: CI's install step uses only the package sources it needs | You | See "The install step" below |
+| E0.11-T01-S03: Wrangler and the Vitest plugin without the `ws` advisory | You | See "The advisory" below |
+
+**The token.** "swimcoach CI Deploy" is an account API token with Workers Editor and Account Settings Read on the entire
+account, so a leaked one could deploy over `fga-api` and `fga-m28-stage` (RESUME, risk 5). Cloudflare now lets an
+account-owned token name **Specified Workers** with the **Editor** role
+(<https://developers.cloudflare.com/workers/authorization/workers/>), and Editor on one Worker is enough to deploy it.
+
+- Terry does it in the Cloudflare dashboard: Manage Account, Account API Tokens, "swimcoach CI Deploy", edit. Walk him through it
+  one step per message. Account Settings Read SHOULD stay. The docs read on 2026-12-17 did not say whether editing keeps the
+  token's value; if the dashboard shows a new value, he sets it himself with
+  `gh secret set CLOUDFLARE_API_TOKEN --repo SixbucksSolutions/swimcoach`. The value MUST NOT reach you or this host.
+- **Do it before S02 and S03 merge**, so their deploys prove it. If a deploy is refused, production keeps the version it
+  has, and he widens the token again.
+- The new scope MUST be recorded in RESUME, risk 5 and step 3 of the credentials list.
+
+**The install step** (`.github/workflows/ci.yml`, "Install WebKit and its system libraries"). It runs `apt-get update`
+over every source on GitHub's image, Microsoft's included. `packages.microsoft.com` answered 403 three times on
+2026-12-16 (run 49916058936, first attempt), and the required check failed before any test ran.
+
+- Leave out the sources we install nothing from, for this job only.
+- The final errors blame an Ubuntu mirror and say "not this change" whatever went wrong. They SHOULD say only what is
+  known. Pull request #91's approval comment lists that and two smaller notes on the same step.
+- The pull request's own `check` runs the step, so it is its own proof. The worst case MUST still fit the job's 45 minutes.
+
+**The advisory.** `npm audit` in the root reports `ws` below 8.22.3 (GHSA-37g9-w4hg-h9qr, high, counted 4 times) through
+Wrangler 4.162.0, Miniflare and `@cloudflare/vitest-plugin` 1.8.2. They are development tools and not in the deployed
+Worker, so nobody using the page is exposed. On 2026-12-17 npm's fix was plugin 1.12.1, and the latest Wrangler was
+4.175.0; the two SHOULD come from matching releases, because each brings its own Miniflare.
+
+- Versions are pinned exactly. `happy-dom` brings `ws` too, so check `npm ls ws` as well as `npm audit` afterward.
+- A new Wrangler can change the generated `src/worker-configuration.d.ts`, which `npm run check` compares: run
+  `npm run types` and read the difference.
+- All four acceptance suites MUST pass, because `tools/local-service` runs on these packages. Find out which Wrangler
+  CI's deploy step uses, and say so in the pull request.
+- Any other package update is out of scope.
+
+**Two decisions for Terry, one at a time:**
+
+1. **The Codex cadence (was #0026). Recommendation: close it as OBE.** The worry was that a report depending on an idle agent
+   thread gets missed, as at 3:00pm and 3:10pm on 2026-11-14. What overtook it: agentspace projects now report from a script the
+   keeper runs, not from an agent's thread ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)), and any silent
+   agent's card turns gray after 25 minutes. Nobody has checked whether the localswim V2 UI agent kept its schedule since; ask him whether he
+   has seen a wrong gray card. No card is needed if he agrees; say so on the epic.
+2. **Two agents reporting one milestone with slightly different hours** (epic comment, 2026-12-15). Each small step down restarts
+   its trend, so the card stays Too early to call. **Recommendation: leave it out, and decide it when V2 is planned.** One reporter
+   sends each milestone today, so it does not happen, and a tolerance changes the contract (api.md 4.4 step 4).
+
+**Order of work:**
+
+1. Move #0079 to In Progress, if his prompt approves it. Write the plan into its description, keeping the words
+   that are there, and create the three story cards in Ready For Work.
+2. Add the milestones `v0.11` and `v0.11-T01` to `scripts/milestones.json` by pull request, with the start read from the
+   clock, and tell the keeper to pull and start the reporter, which is stopped.
+3. Walk Terry through the token. Start S02 while you wait for him.
+4. Bring him the two decisions.
+5. Close: the stories and then the epic to Ready For Review, the milestones out of the file by pull request, then the keeper stops
+   the reporter and sends `stop`. Update this file.
+
+### After v0.11: V2, when Terry asks for it
+
+V2 is a release of its own and has no epic yet. It MUST NOT start before he says so. Its first decision is his: what to build
+it on, his Go and SQLite design or Cloudflare again (concept.md section 14).
+
+**Terry's swipe test** of UX-255 and UX-256 on the iPhone and the iPad is still open; the steps are in those rows. He
+completed #0096 without saying whether he tried it. When he tells you, record the result there by pull request.
+
+### Just closed: release v0.10, Ready for V2
+
+**Terry completed epic #0080 and all ten stories on 2026-12-17.** T03's dev lead is archived, its lease is released, and both
+milestones are stopped.
 
 **His decision, 2026-12-16:** V2 rebuilds V1's behavior, as a cleanroom build, and "the V1 deployment is our
 requirements" (concept.md section 14). So v0.10 writes V1 down and proves it from outside its code:
@@ -191,16 +267,16 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-17, 11:14am Eastern.** Releases v0.07 to v0.10 are live and completed by Terry. No dev lead is running, no
-turn lease is open, and no story is in work. The keeper was asked at 11:14am to send `stop` for `v0.10-T03` and `v0.10`; the
-list is empty, so the reporter stays off until the next milestone. Your own lease ends at 3:48pm. If a line here is
-stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
+**As of 2026-12-17, 11:29am Eastern.** Releases v0.07 to v0.10 are live and completed by Terry, and all their milestones
+are stopped. No dev lead is running, no turn lease is open, and no story is in work. `scripts/milestones.json` is empty
+and the reporter is stopped, until v0.11's milestones are added. Your own lease ends at 3:48pm today; after that, ask the keeper. If a
+line here is stale, `git log`, the board and [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
 | The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 were completed by Terry by 2026-12-17. Epic #0080 (v0.10) and its stories #0090 to #0099 were completed by Terry by 2026-12-17. One proposed release epic is in Backlog, #0079. Terry has completed every other card |
-| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) was completed by Terry by 2026-12-17. v0.10 (#0080, ready for V2) was completed by Terry on 2026-12-17. v0.11 (#0079, reporting and deploy hygiene) is a proposal until Terry pulls it. The two swapped numbers on 2026-12-16 (Terry: "If those are backwards, renumber the versions"), because v0.11 holds nothing up and needs no dev lead. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
+| Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) was completed by Terry by 2026-12-17. v0.10 (#0080, ready for V2) was completed by Terry on 2026-12-17. v0.11 (#0079, reporting and deploy hygiene) is next (above). The two swapped numbers on 2026-12-16 (Terry: "If those are backwards, renumber the versions"), because v0.11 holds nothing up and needs no dev lead. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
 | CI | The browser suite, 225 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes 6 to 8 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 225 of 225 on pull request #116, 2026-12-17. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
