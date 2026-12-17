@@ -11,6 +11,8 @@ import { displayOf, find, scrollLeft, showProject, tapDot, textOf } from "./proj
 const RED = ["afternoon", "search-index T03"] as const;
 const RETURN_MS = 5000;
 const REMOVED_MS = 700;
+/** How often a return is tried before it counts as a jump. */
+const GLIDE_TRIES = 3;
 
 /** One red project: its name, the call its hero gives, and what makes that the call. */
 interface RedCall {
@@ -107,6 +109,25 @@ async function returnedFromGone(ctx: UiContext): Promise<number[]> {
   return scrolls;
 }
 
+/**
+ * The returns tried, up to and with the first that is seen on its way. A machine that stalls for as long
+ * as the glide takes shows only its end, so one look can miss a glide that was there (localswim #0106).
+ * A page that jumps is never seen on its way, however often it is tried.
+ */
+async function returnsUntilSeen(ctx: UiContext): Promise<number[][]> {
+  const tries: number[][] = [];
+  while (tries.length < GLIDE_TRIES && !tries.some(onItsWay)) {
+    // biome-ignore lint/performance/noAwaitInLoops: each try needs the page to itself
+    tries.push(await returnedFromGone(ctx));
+  }
+  return tries;
+}
+
+/** Whether the strip was seen anywhere but on the overview. */
+function onItsWay(scrolls: readonly number[]): boolean {
+  return scrolls.some((x) => x > 0);
+}
+
 export const projectEdgeCases: UiCase[] = [
   {
     ids: ["UX-249"],
@@ -133,10 +154,10 @@ export const projectEdgeCases: UiCase[] = [
     ids: ["UX-188"],
     title: "The return from a departed display glides, and under reduced motion it is a jump",
     async run(ctx) {
-      const glide = await returnedFromGone(ctx);
+      const tries = await returnsUntilSeen(ctx);
       assert.ok(
-        glide.some((x) => x > 0),
-        `Without reduced motion the strip is seen on its way (${glide.join(", ")}).`,
+        tries.some(onItsWay),
+        `Without reduced motion the strip is seen on its way (${tries.map((x) => x.join(", ")).join("; ")}).`,
       );
       await ctx.page.emulateMedia({ reducedMotion: "reduce" });
       const jump = await returnedFromGone(ctx);

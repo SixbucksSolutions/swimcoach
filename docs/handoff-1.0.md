@@ -156,9 +156,6 @@ None of these stops 1.0 from being used.
 - One CI run crashed the browser in nearly every case, and the cause is not established
   ([`webkit-host-failures.md`](qualification/webkit-host-failures.md), E8).
 
-- The browser case for UX-188 can fail when nothing is wrong: it has to catch the glide part way, and once it saw only the
-  end (run 50136597503, 2026-12-17). It SHOULD be fixed before 2.0 is held to it.
-
 The first code review, with 23 debts and none serious, is [`code-review-1.0.md`](qualification/code-review-1.0.md).
 
 Small items put off on purpose are in [`planning/post-mvp.md`](planning/post-mvp.md).
