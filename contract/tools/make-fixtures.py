@@ -753,6 +753,16 @@ SPECS: tuple[Spec, ...] = (
         (0, 1, 1, 2, 2, 3),
         hours=(0.5, 0.7, 0.9, 1.0, 1.1, 1.27),
     ),
+    # The closest sample to 60 minutes is under 45 here, so the order of the two rules shows (localswim #0098).
+    Spec(
+        "closest-under-45",
+        "No sample from 44 to 79 active minutes back: the one 43.8 minutes back is closest to 60, but it is under "
+        "45, so the trend compares with the one 79.8 minutes back.",
+        4.0,
+        8,
+        (0, 1, 4, 4, 4, 5),
+        hours=(0.5, 0.67, 1.27, 1.5, 1.75, 2.0),
+    ),
 )
 
 

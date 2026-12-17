@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { eachSeries } from "../../api/cases/helpers.ts";
 import { PROJECT_PREFIX } from "../../api/guard.ts";
 import { BYTE_ORDER_MARK } from "../../api/json.ts";
-import { REPORT_PATH } from "../../api/transport.ts";
+import { REPORT_PATH, STOP_PATH } from "../../api/transport.ts";
 import { expectFailure, expectJson, expectRequests, expectSuccess } from "../expect.ts";
 import { flagsOf, REPORT, type Report } from "../flags.ts";
 import type { CaseContext, CliCase } from "../types.ts";
@@ -138,6 +138,29 @@ const inputCases: CliCase[] = [
       expectFailure(await cli.run([...STOP, "--config", cli.folder]), 6);
       assert.equal(stub.contacts(), 0, "Nothing is sent to its own address");
       assert.equal(usual.contacts(), 0, "Nothing is sent to the default file's address");
+    },
+  },
+  {
+    id: "CLI-067",
+    title:
+      "The address may be http:, loses the slashes at its end, and exits 6 with any other scheme",
+    cites: "cli.md 5: url",
+    async run(cli) {
+      const stub = await cli.stub();
+      const { host } = new URL(stub.url);
+      await eachSeries([`http://${host}`, `http://${host}/`, `http://${host}///`], async (url) => {
+        const config = await cli.write("address.json", cli.keys(url));
+        expectSuccess(await cli.run([...STOP, "--config", config]), "M13");
+      });
+      assert.equal(expectRequests(stub, STOP_PATH, cli.secret).length, 3, "One stop for each");
+      const before = stub.contacts();
+      const others = [`ftp://${host}`, `ws://${host}`, `file://${cli.folder}`, host, "swimcoach"];
+      await eachSeries(others, async (url) => {
+        const config = await cli.write("address.json", cli.keys(url));
+        expectFailure(await cli.run([...STOP, "--config", config]), 6);
+        expectFailure(await cli.run(["report", ...flagsOf(REPORT), "--config", config]), 6);
+      });
+      assert.equal(stub.contacts(), before, "Nothing is sent for any of them");
     },
   },
 ];

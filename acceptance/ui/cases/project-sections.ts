@@ -1,5 +1,6 @@
 // Project display checks, part 2: the sections between the hero and the swimlanes (MVP-11 B; ledger
-// area G, UX-084 to UX-091): the RTR chart, the Projection tiles, Work against time, the footer.
+// area G, UX-085 to UX-091): the Projection tiles, Work against time, the footer. The RTR chart above
+// them is project-timeline.ts.
 import assert from "node:assert/strict";
 import type { Locator } from "playwright";
 import type { UiCase } from "../types.ts";
@@ -17,7 +18,6 @@ import {
   token,
 } from "./project-support.ts";
 
-const CHART_HEIGHT_PX = 150;
 const BAR_SLACK = 0.015;
 
 /** What one Projection tile shows: its label, its big value and its caption. */
@@ -66,32 +66,6 @@ const STRANDED_SCRIPT = `(() => {
 })()`;
 
 export const sectionCases: UiCase[] = [
-  {
-    ids: ["UX-084"],
-    title:
-      "RTR today is a line chart across the day with a dashed line at 1.00 and its start and end times",
-    async run(ctx) {
-      const body = ctx.example("afternoon");
-      const display = await showProject(ctx, body, "FGA T04");
-      const heading = display.locator("h4", { hasText: "RTR today" });
-      assert.equal(await heading.count(), 1);
-      const chart = display.locator(".chart");
-      assert.ok(await chart.isVisible());
-      assert.ok(Math.abs((await boxOf(chart)).height - CHART_HEIGHT_PX) <= 1);
-      const spark = find(body, "FGA T04").spark as [number, number][];
-      const points = (await display.locator(".chart polyline").getAttribute("points")) ?? "";
-      assert.equal(points.trim().split(/\s+/u).length, spark.length, "One point per sample.");
-      const dashes = (await display.locator(".chart line").getAttribute("stroke-dasharray")) ?? "";
-      assert.ok(dashes.length > 0, "The 1.00 line is dashed.");
-      assert.equal(await plain(display.locator(".chart span.one")), "1.00");
-      const times = await display.locator(".xax span").allTextContents();
-      assert.deepEqual(times, [clockText(spark[0]?.[0] ?? 0), clockText(spark.at(-1)?.[0] ?? 0)]);
-      assert.equal(
-        await style(display.locator(".chart polyline"), "stroke"),
-        await token(ctx.page, "--ok"),
-      );
-    },
-  },
   {
     ids: ["UX-226"],
     title:

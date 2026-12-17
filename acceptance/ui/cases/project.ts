@@ -10,9 +10,11 @@ import { laneCases } from "./project-lanes.ts";
 import { navCases } from "./project-nav.ts";
 import { sectionCases } from "./project-sections.ts";
 import { smallCases } from "./project-small.ts";
+import { timelineCases } from "./project-timeline.ts";
 
 export const projectCases: UiCase[] = [
   ...heroCases,
+  ...timelineCases,
   ...sectionCases,
   ...laneCases,
   ...navCases,

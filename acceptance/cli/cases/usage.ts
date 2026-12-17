@@ -22,6 +22,8 @@ function names(line: string, flag: string): boolean {
   return new RegExp(`${flag}(?![\\w-])`, "u").test(line);
 }
 
+/** Numbers to JavaScript and to most languages, and not to the contract: digits, or digits.digits. */
+const ODD_HOURS = [".5", "5.", "1e1"];
 const NOT_HOURS = ["1.5h", "+1", "-1", "1,5", "1,000.5", "two", "", "NaN", "168.01", "169"];
 const NOT_COUNTS = ["2.0", "1.5", "+1", "-1", "1,000", "two", "", "1000"];
 const COUNT_FLAGS = [
@@ -181,11 +183,17 @@ const usageCases: CliCase[] = [
   {
     id: "CLI-029",
     title: "Hours and counts that are not plain numbers in range are refused",
-    cites: "cli.md 2: no unit, no thousands separator, no sign; a lane is 2, not 2.0",
+    cites: "cli.md 2: no unit, separator or sign; .5, 5. and 1e1 are refused; a lane is 2, not 2.0",
     run: (cli) =>
       refuseAll(cli, [
-        ...NOT_HOURS.map((value) => ["report", ...flagsWith("--active-hours", value)]),
-        ...["0", "1h", "240"].map((value) => ["report", ...flagsWith("--cap-hours", value)]),
+        ...[...NOT_HOURS, ...ODD_HOURS].map((value) => [
+          "report",
+          ...flagsWith("--active-hours", value),
+        ]),
+        ...["0", "1h", "240", ...ODD_HOURS].map((value) => [
+          "report",
+          ...flagsWith("--cap-hours", value),
+        ]),
         ...NOT_COUNTS.map((value) => ["report", ...flagsWith("--ready-for-work", value)]),
         ...COUNT_FLAGS.slice(1).map((flag) => ["report", ...flagsWith(flag, "2.0")]),
       ]),

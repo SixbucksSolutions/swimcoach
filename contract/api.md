@@ -38,9 +38,21 @@ count active work only (6.3), which the prototype does not.
 | The swimcoach CLI | An Access service token, sent as `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers ([`cli.md`](cli.md) section 5) |
 
 - Access, in front of the Worker, turns either credential into a signed `Cf-Access-Jwt-Assertion` header.
-- **The Worker MUST verify that header on every request** (signature against the team's published
-  keys, `aud` equal to the application's AUD tag, `exp` in the future), and MUST answer `401
-  unauthenticated` when it is missing or fails any check. So a misconfigured Access policy fails closed.
+- **The Worker MUST verify that header on every request,** and MUST answer `401 unauthenticated` when it is
+  missing or fails any check. So a misconfigured Access policy fails closed. Every one of these MUST hold:
+  - The signature verifies against the team's published keys
+    (`https://<team domain>/cdn-cgi/access/certs`), and the algorithm is RS256. Any other is refused, `none`
+    and the HMAC ones included.
+  - `iss` is `https://<team domain>`, the team's own address.
+  - `aud` contains the application's AUD tag.
+  - `exp` is present and in the future, and `nbf`, when present, is not in the future.
+  - The token names its caller: a non-empty `email` (a login), `common_name` (a service token, whose `sub` is
+    empty) or `sub`.
+- **A check that cannot be made is a failed check.** When the team domain or the AUD tag is missing, empty or
+  malformed, or the keys cannot be fetched, every request MUST get `401`. The team domain is a bare lowercase
+  host name, with no scheme, port, path or final dot.
+- **V2 MUST cover each of these checks with tests of its own.** The acceptance suites cannot reach them:
+  Access stands in front of the Worker and answers a bad credential before the Worker sees it.
 - **Senders are trusted.** Any identity Access admits MAY read, report and stop. There is no
   per-sender or per-project authorization: Terry, 2026-11-13, an agent reports only because he told it
   to, and Access proves every sender is his.
@@ -62,8 +74,14 @@ count active work only (6.3), which the prototype does not.
 | `GET` | `/` | The page (MVP-08) | 7 |
 
 There is **no create route.** The first report adds a (project, milestone); `POST /api/2026-12-15/stop` removes it.
-Any other method on these paths MUST get `405 method_not_allowed` with an `Allow` header; any other path
-MUST get `404 not_found`.
+Any other method on these paths MUST get `405 method_not_allowed` with an `Allow` header.
+
+**The page's own files are served too,** by `GET` only and behind Access like every other path (section 2): the
+web app manifest, the stylesheets, the scripts and the icons. V1 serves them at `/manifest.webmanifest`,
+`/css/*.css`, `/js/*.js` and `/icons/*.png`. They are part of the page, not of the API, so V2 MAY name them as it
+likes, and a client other than the page MUST NOT depend on their names.
+
+Any other path MUST get `404 not_found`, and so MUST a page file that does not exist.
 
 ### Versioning
 
@@ -208,7 +226,7 @@ to Completed, he tells the project's agent it is complete, and the agent stops t
 - **Body:** [`stopRequest`](schemas/report.schema.json), `{"project": ..., "milestone": ...}`, with the
   same name rules and the same ASCII case-insensitive matching as a report. Example:
   [`stop.request.json`](schemas/examples/stop.request.json). A malformed body gets `400 invalid_stop`.
-- **Effect:** the server MUST delete the milestone, its samples and its events in one atomic step. It
+- **Effect:** the server MUST delete the milestone and its samples in one atomic step. It
   disappears from `GET /api/2026-12-15/state` at once.
 - **Response:** `200` [`stopResponse`](schemas/report.schema.json), echoing the stored spelling.
 - **Not tracked:** `404 not_tracked`, and nothing changes. The CLI reports this distinctly, so a mistyped
@@ -282,8 +300,11 @@ Every value below, and every stored sample it reads, is read in these three ways
 - **The clock is read against the cap now in force.** Every sample's clock is its `active_hours` divided by
   the newest report's `cap_hours`, so a raised cap does not turn the clock back.
 
-Reports sent in one pause share one moment in active time. Each of their samples counts, and when several are
-equally close to the look-back the first received is the comparison sample.
+Reports sent in one pause share one moment in active time. Each of their samples counts.
+
+**The comparison sample,** which `trend` sets the newest against: of the samples at least `min_history_minutes`
+older than the newest, the one closest to `trend_minutes` older; on a tie, the first received. A sample less than
+`min_history_minutes` older MUST NOT be taken, even when it is closer to `trend_minutes`.
 
 | Field | Rule |
 | --- | --- |
@@ -316,7 +337,8 @@ equally close to the look-back the first received is the comparison sample.
 
 The newest report's `needs_me` when it sent one. Otherwise, when `lanes.needs_terry > 0`, the server's
 sentence `1 ticket in Needs Terry` or `N tickets in Needs Terry`. Otherwise `null`. Any non-null value
-makes the card red.
+makes the card red, unless the milestone is done: done is the first row of 6.6, so a done milestone that still
+carries an ask is `done`.
 
 ### 6.5 `mode`: decision D1
 
@@ -353,8 +375,8 @@ makes the card red.
 
 The page's words for each reason: `done` "Done"; `silent` "Agent silent for 35m";
 `running_late` "Running late"; `stalled` "No move in 52m of work", from
-`active_minutes_since_move`; `toss_up` "Toss-up"; `too_early` "Too early to call"; `on_time` "On time". The words for `over_budget` and `under_budget` are MVP-08's
-and the UX ledger's call. A `needs_terry` card is always `red`, and the overview's GO TO KEYBOARD
+`active_minutes_since_move`; `toss_up` "Toss-up"; `too_early` "Too early to call"; `on_time` "On time". The words for `over_budget` and `under_budget` are
+in the UX ledger (UX-273). A `needs_terry` card is always `red`, and the overview's GO TO KEYBOARD
 slot lists red cards by title only, so the `needs_me` text shows only in the project display's "Go to
 keyboard" flag. The display's hero shows the call: the words for the first row after `needs_terry`
 that the milestone matches, as the mock's hero did.
@@ -510,7 +532,7 @@ setting differs. And V2 implements one header, so the black-box suite runs again
 
 ## 10. Retention
 
-- Samples and events older than 14 days, measured on the same clock as section 9, MAY be deleted. Trend
+- Samples older than 14 days, measured on the same clock as section 9, MAY be deleted. Trend
   and `spark` then use what remains.
 - **Samples stored before API 2026-12-15 MUST stay readable.** They hold `work` and `clock` but neither the
   cap nor the cards waiting on Terry. Their active hours are `clock` times the cap now in force, which

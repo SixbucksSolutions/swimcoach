@@ -198,12 +198,12 @@ const loadCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-109", "UX-110"],
+    ids: ["UX-272", "UX-110"],
     title: "Steady polls never fade, blank or flash the page and change nothing",
     async run(ctx) {
       await ctx.page.addInitScript(RECORDER);
       await openWith(ctx, ctx.example("afternoon"));
-      // UX-109: a poll must not fade the page, so the load's own fade-in (UX-105) has to have ended
+      // UX-272: a poll must not fade the page, so the load's own fade-in (UX-105) has to have ended
       // first. openWith settles on the Health box, the warning line and the displays, never on the
       // body's transition, and the first poll's read can otherwise land in the middle of it.
       await untilFadedIn(ctx);

@@ -1,5 +1,5 @@
 // Overview motion the other motion files do not reach (localswim #0095): a card that leaves the grid
-// because it went done or red (UX-178), and a page that changes while it is out of view (UX-186, UX-235).
+// because it went done or red (UX-178), and a page that changes while it is out of view (UX-275, UX-235).
 // The recorder is overview-motion.ts's, so a case reads what the page asked the browser to move.
 import assert from "node:assert/strict";
 import type { UiCase, UiContext } from "../types.ts";
@@ -60,7 +60,7 @@ const motionMoreCases: UiCase[] = [
   leaves("done", "goes done", ["charlie", "delta"]),
   leaves("red", "goes red", ["alpha"]),
   {
-    ids: ["UX-186", "UX-235"],
+    ids: ["UX-275", "UX-235"],
     title:
       "While the page is out of view a change of state and its warning line land at once: no fade, and no card glides",
     async run(ctx) {
