@@ -74,8 +74,14 @@ count active work only (6.3), which the prototype does not.
 | `GET` | `/` | The page (MVP-08) | 7 |
 
 There is **no create route.** The first report adds a (project, milestone); `POST /api/2026-12-15/stop` removes it.
-Any other method on these paths MUST get `405 method_not_allowed` with an `Allow` header; any other path
-MUST get `404 not_found`.
+Any other method on these paths MUST get `405 method_not_allowed` with an `Allow` header.
+
+**The page's own files are served too,** by `GET` only and behind Access like every other path (section 2): the
+web app manifest, the stylesheets, the scripts and the icons. V1 serves them at `/manifest.webmanifest`,
+`/css/*.css`, `/js/*.js` and `/icons/*.png`. They are part of the page, not of the API, so V2 MAY name them as it
+likes, and a client other than the page MUST NOT depend on their names.
+
+Any other path MUST get `404 not_found`, and so MUST a page file that does not exist.
 
 ### Versioning
 
