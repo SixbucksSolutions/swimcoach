@@ -589,6 +589,9 @@ still needs Terry's go-ahead at the time, because it creates the Worker on his a
    is refused, raise the CI token to Admin. **Done 2026-11-13:** "swimcoach CI Deploy", Workers Editor
    and Account Settings Read on the entire account, no expiry, all IP addresses (GitHub's runner
    ranges are too wide and too changeable to allow-list). No copy is kept on this machine.
+   **Narrowed 2026-12-17 (localswim #0100):** Terry edited it to two policies, Individual Workers Editor on
+   the `swimcoach` Worker only, and Account Settings Read on the entire account. The edit kept the token's
+   value, so the GitHub secret did not change.
 4. **Store the CI token as a GitHub secret. Done 2026-11-13:** Terry ran
    `gh secret set CLOUDFLARE_API_TOKEN --repo SixbucksSolutions/swimcoach`, and `gh secret list` shows
    it, set at 2026-11-13T22:49:41Z.
@@ -651,7 +654,9 @@ service tokens, and the Worker's first `workers.dev` deploy. Prepare each step a
 4. **Terry's gates set the pace:** MVP-02's first deploy, the MVP-05 Access steps, the MVP-08 phone
    check, MVP-10 on the phone, and MVP-12 acceptance.
 
-5. **The CI token SHOULD get narrower, not wider.** Workers Editor at Entire Account scope can deploy
+5. **Resolved 2026-12-17 (localswim #0100): the CI token deploys `swimcoach` only.** Terry scoped it to that one
+   Worker (step 3 of the credentials list above), and the next deploy passed with it (run 50106507572,
+   12:01pm Eastern). As first written: **the CI token SHOULD get narrower, not wider.** Workers Editor at Entire Account scope can deploy
    over ANY existing Worker on the account, including FlickrGroupAddr's `fga-api`. Workers Admin would
    add creating and deleting them. After MVP-02's first deploy creates `swimcoach`, Terry SHOULD
    re-scope the CI token's Editor role to that one Worker. Creating any extra Worker (such as a test
