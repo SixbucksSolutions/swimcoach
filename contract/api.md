@@ -366,8 +366,8 @@ carries an ask is `done`.
 
 The page's words for each reason: `done` "Done"; `silent` "Agent silent for 35m";
 `running_late` "Running late"; `stalled` "No move in 52m of work", from
-`active_minutes_since_move`; `toss_up` "Toss-up"; `too_early` "Too early to call"; `on_time` "On time". The words for `over_budget` and `under_budget` are MVP-08's
-and the UX ledger's call. A `needs_terry` card is always `red`, and the overview's GO TO KEYBOARD
+`active_minutes_since_move`; `toss_up` "Toss-up"; `too_early` "Too early to call"; `on_time` "On time". The words for `over_budget` and `under_budget` are
+in the UX ledger (UX-273). A `needs_terry` card is always `red`, and the overview's GO TO KEYBOARD
 slot lists red cards by title only, so the `needs_me` text shows only in the project display's "Go to
 keyboard" flag. The display's hero shows the call: the words for the first row after `needs_terry`
 that the milestone matches, as the mock's hero did.
