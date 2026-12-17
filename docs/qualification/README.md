@@ -183,7 +183,7 @@ shells) is in gap 1.
 **Closed since:** gap V, at the T6 close (section 8). Gap 4 MAY be carried as a black-box check only: V2 MUST still cover each
 Access check with tests of its own (`contract/api.md` section 2). Gap 1, on 2026-12-16, by the command suite in `acceptance/cli/` (localswim #0092), which CI runs on
 every pull request. C27's cmd and PowerShell need Windows, which CI does not have: the keeper ran the suite
-in cmd on Terry's laptop the same day, at `c5bac67` with Node 26.13.0, and all 53 cases passed in 19 seconds. A change
+in cmd on Terry's laptop the same day, at `c5bac67` with Node 26.13.0, and all 53 cases passed in 19 seconds; for version 1.0, on 2026-12-17 at `161f402`, all 56 passed the same way. A change
 to the command or the suite is proven there only by running it there again. Exit 1 (C16) cannot be provoked from
 outside, so no case covers it. Gap 5, the same day, by the live suite in
 `acceptance/live/` (localswim #0093), which sends reports with the real command and reads them off the real page on

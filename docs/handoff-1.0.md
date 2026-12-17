@@ -113,6 +113,10 @@ CI runs all of these on every pull request and every push to `main`. The counts 
 | Browser, in WebKit | `node acceptance/ui/run.ts --local public` | 225 | Yes |
 | Live: the real command, service and page together | `npm run acceptance:live` | 6 | Yes |
 
+**CI runs the command suite on Linux only, and agents run the command on Windows.** All 56 cases passed in cmd on
+Terry's laptop on 2026-12-17, at `161f402`. After a change to the command or its suite, it MUST be run there again
+([`acceptance/README.md`](../acceptance/README.md), "On Windows").
+
 The UX ledger has 190 live rows. Of what no suite can prove, the home-screen app (UX-163, UX-164, UX-166, UX-171 and
 UX-172) was checked on Terry's iPhone. UX-255, UX-256 and UX-268 were not checked ([section 7](#7-what-is-open)). What
 1.0 does not prove, and what 2.0 does about each gap, is in [`qualification/README.md`](qualification/README.md)
