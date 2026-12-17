@@ -27,7 +27,7 @@ Terry's words, 2026-12-16 (localswim #0080):
   adds nothing. 2.1 is in [section 8](#8-what-20-is-not-and-what-21-is).
 
 **What 2.0 buys**, since nothing on the screen changes: code designed for a known target rather than grown toward an
-unknown one, a free choice of language and host, and a sound base for 2.1.
+unknown one, and a sound base for 2.1.
 
 ## 2. The requirements
 
@@ -140,16 +140,13 @@ Over all three: the most complex function scores 14, four are over 10, the longe
 parameters, 9 places switch off a lint or type rule, and there are 2 runtime dependencies (`jose` and `commander`).
 The page also has 882 lines of CSS. Repeated code was not measured; the reviews look for it.
 
-## 5. Where the requirements pull against each other
+## 5. Choices the contract already makes
 
-Found while writing this. Each needs an answer in 2.0's plan, before the part it touches is built.
+Two requirements read like design choices, and are not open.
 
-1. **The command's parser is named.** `cli.md` says the command parses with Commander, a TypeScript library, and that
-   any other parser needs Terry's approval. In another language 2.0 needs that approval, and the contract's wording
-   changed from a library's name to the behavior.
-2. **Cloudflare Access is in the contract**, not only in 1.0's hosting: `api.md` section 2 requires it on every
-   request, and the suites send its headers. Another host is allowed, but Access stays in front of it unless Terry
-   changes the contract.
+- **Cloudflare Access is in the contract**, not only in 1.0's hosting: `api.md` section 2 requires it on every
+  request, and the suites send its headers.
+- **So is Commander**: `cli.md` names it as the command's parser, and any other needs Terry's approval.
 
 ## 6. Terry's decisions
 
@@ -158,32 +155,22 @@ here are the 1.0 architect's, as a start.
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| 1 | What to build it on, and where it runs | Go, as one static program with SQLite, which is Terry's own design (`concept.md` section 14). The host needs facts first, below |
+| 1 | What the page is written with: Svelte and TypeScript, or plain scripts as in 1.0 | Svelte and TypeScript. The architect MUST first show on a small page that it can keep the rules of `page-hooks.md`, above all that a poll which changes nothing touches no element |
 | 2 | Which repository it lives in | A new one that holds the contract, the suites, the documents and the design, and none of 1.0's source. Then the clean room holds by construction, and 1.0 stays deployable while 2.0 is built. Two things have to be settled in the copy: `api.md` defines the math by three functions of the prototype, which belong in the contract as formulas, and `contract/tools/` runs the prototype |
 | 3 | Whether a small difference in two agents' hours is forgiven (`concept.md` section 8, item 17) | Leave it out of 2.0, so that it matches 1.0, and take it up in 2.1 |
 | 4 | Whether a done milestone becomes a GO TO KEYBOARD call (`concept.md` section 8, item 15) | Do as 1.0 does: the quiet GO CODE REVIEW line. Change it later if he wants, as its own change |
-| 5 | Which command-line parser, if decision 1 is not TypeScript | The architect proposes one that passes the command suite, with help text built by the library |
 
-**On decision 1, what is known:**
+**Already decided: 2.0 runs on Cloudflare Workers, as 1.0 does** (Terry, 2026-12-17: "CF workers is preferable"). What
+follows from it:
 
-| Choice | For it | Against it |
-| --- | --- | --- |
-| Go and SQLite, one program | Terry's design. The server and the command are each one file, so the laptop needs no Node.js for the command. It runs on any host | Something has to run it all day, and has to be watched and updated |
-| ... on Terry's QNAP at home | Hardware he owns | A Cloudflare Tunnel is needed to reach it from outside, and a power or network failure at home shows OFFLINE |
-| ... in a cloud container, such as AWS Fargate | Not at home | It costs money every month, and SQLite needs a disk that outlives the container. Not priced |
-| Cloudflare Workers again | It has run swimcoach since 2026-11-14 with no server to look after | One page streaming all day would use about 332,000 GB-s a month of the 400,000 included for the whole account (read 2026-12-16), so 2.1's push needs care there |
-
-**The host is chosen for 2.1 too**, so that push does not force a second move.
-
-**What has to be found out first.** 2.0's architect MUST check and price the hosts before recommending one, and MUST
-NOT spend money or create anything in an account without Terry's yes.
-
-- **Any host but a Cloudflare Worker probably needs a domain of Terry's on Cloudflare.** Cloudflare's general Access
-  pages ask for one in an active zone (`docs/runbooks/access-setup.md`); 1.0 runs on `workers.dev` and uses none.
-- **Two deployments are needed, not one**: the timed cases need a test deployment with the test clock on (`api.md`
-  section 9).
-- **To ask Terry:** what he would pay a month, whether swimcoach MAY use an AWS account, which QNAP he has, and
-  whether he wants backups and an alarm, which 1.0 does not have.
+- **The server and the command are in TypeScript**, and the command keeps Commander. Go with SQLite in a container,
+  the earlier candidate (`concept.md` section 14), is dropped.
+- **Two Workers are needed, not one**: the timed cases need a test deployment with the test clock on (`api.md` section
+  9).
+- **2.1's push has a cost to plan for.** One page that streams all day would use about 332,000 GB-s a month of the
+  400,000 included for the whole account (read 2026-12-16; `concept.md` section 8, item 14). 2.0's design SHOULD leave
+  room for a cheaper way.
+- **To ask Terry:** whether he wants backups and an alarm, which 1.0 does not have.
 
 ## 7. When 2.0 is done
 
@@ -206,7 +193,7 @@ NOT spend money or create anything in an account without Terry's yes.
 
 - **Agents MUST NOT need new instructions.** They run `C:\Projects\swimcoach\bin\swimcoach.cmd` by that path, so 2.0's
   command has to answer there.
-- **The address is read from one file**, `cli.json` on the laptop, so a new host means Terry changes that file. A new
+- **The address is read from one file**, `cli.json` on the laptop, so a new address means Terry changes that file. A new
   address also means a new home-screen icon and a new sign-in on both devices.
 - **2.0 starts with an empty board**, as the 1.0 architect would do it: moving 1.0's stored history is not planned.
   Each agent's next report brings its card back and every trend starts again, so the swap SHOULD happen between
@@ -262,7 +249,7 @@ Make one card for this planning and work under it. You MAY push changes to docum
 
 Then, in this order:
 1. Tell me in a few lines what 2.0 is, in your own words, and anything in the requirements that you find unclear or contradictory.
-2. Bring me the decisions in section 6 of the vision one at a time, each with your recommendation and the facts behind it. Check the facts yourself first, prices included, and ask me for the ones only I know. Wait for my answer before the next one.
+2. Bring me the decisions in section 6 of the vision one at a time, each with your recommendation and the facts behind it. Check the facts yourself first, and ask me for the ones only I know. Wait for my answer before the next one.
 3. Write each answer into the vision as I give it.
 4. When all are answered, bring me a plan: the releases, the turns and stories of the first one, how each story is proven with the 1.0 suites, where the code review and comparison of section 4 fall, and what it costs in money each month and in hours of work.
 

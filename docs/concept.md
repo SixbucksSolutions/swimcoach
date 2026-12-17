@@ -1039,6 +1039,8 @@ the zero-reuse rule below binds V2, not V1.
   at a recorded viewport (402 × 874 CSS px at 3×, already true of `design/ui-mock/`), a written ledger
   of states and transitions, and Terry's visual acceptance as an explicit gate alongside the black-box
   suite.
-- **Leading V2 candidate: Terry's design.** A statically linked Go binary in `scratch` with SQLite,
+- **V2 runs on Cloudflare Workers** (Terry, 2026-12-17, localswim #0105: "CF workers is preferable"). The next bullet is what
+  was considered before.
+- **Leading V2 candidate until then: Terry's design.** A statically linked Go binary in `scratch` with SQLite,
   hosted anywhere (QNAP, Fargate). Open requirement if it ever drops persistence: agents backfill
   today's samples from localswim's persisted lane history after a server restart.
