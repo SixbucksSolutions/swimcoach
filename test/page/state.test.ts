@@ -40,6 +40,14 @@ describe("toView over every state example", () => {
     expect(new Set(view.cards.map((c) => c.key)).size).toBe(view.cards.length);
   });
 
+  it("counts no finished milestone as asking, though it still carries an ask (UX-280)", () => {
+    const { asking } = toView(example("allgreen"));
+    const ask = { needs_me: "Pick one" };
+    const red = changed({ ...ask, color: "red", reason: "needs_terry" });
+    expect(toView(red).asking).toBe(asking + 1);
+    expect(toView(changed({ ...ask, color: "done", reason: "done" })).asking).toBe(asking);
+  });
+
   it.each(NAMES)("state.%s.json: every card, field by field", (name) => {
     const body = example(name);
     // toStrictEqual also proves no field is missing or extra, and the order is the server's.

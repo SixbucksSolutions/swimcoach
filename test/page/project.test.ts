@@ -175,10 +175,16 @@ describe("renderProject flags", () => {
     expect(render(card())).not.toContain("flag me");
   });
 
+  it("shows no needs-you flag on a finished card that still carries an ask (UX-280)", () => {
+    const html = render(card({ level: "done", reason: "done", needsMe: "Approve the plan" }));
+    expect(html).not.toContain("flag me");
+    expect(html).not.toContain("Approve the plan");
+  });
+
   it("shows the silent warning with the age from silentSeconds", () => {
     const html = render(card({ stale: true, silentSeconds: 1800 }));
     expect(html).toContain(
-      '<div class="flag st">No report for 30m. The monitoring agent may have stopped.</div>',
+      '<div class="flag st">No report for 30m. Its agent may have stopped.</div>',
     );
   });
 

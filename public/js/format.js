@@ -15,6 +15,21 @@ const ENTITIES = Object.freeze({
 
 const ARROW_PATH = '<path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor"';
 
+/**
+ * The cap, as "2.0", "2.5" or "2.25": up to two decimals with trailing zeros dropped, except that
+ * whole hours keep their ".0" (UX-282). A cap under 0.01 is shown as "0.01", so a cap never reads as
+ * none.
+ * @param {number} cap   over 0 (api.md 4)
+ * @returns {string}
+ */
+function capText(cap) {
+  const shown = Math.max(Number(cap.toFixed(2)), 0.01);
+  if (Number.isInteger(shown)) {
+    return shown.toFixed(1);
+  }
+  return String(shown);
+}
+
 /** The overview's page key. A card key is a JSON array string, so it can never equal this. */
 export const ALL = "*all*";
 
@@ -142,15 +157,14 @@ export function dur(sec) {
 
 /**
  * Hours used of the cap, as "0.75 of 2.0": the used hours to two decimals with trailing zeros dropped,
- * the cap to one decimal, as the mock's project display wrote them (mocks/index.html 395). The one
- * spelling for both the small-block card and the display, so a swipe never changes how a number reads
- * (visual review MVP-08, item 12). The caller adds the unit.
+ * the cap as capText() writes it. The one spelling for both the small-block card and the display, so a
+ * swipe never changes how a number reads (visual review MVP-08, item 12). The caller adds the unit.
  * @param {number} used
  * @param {number} cap
  * @returns {string}
  */
 export function hoursOfCap(used, cap) {
-  return `${Number(used.toFixed(2))} of ${cap.toFixed(1)}`;
+  return `${Number(used.toFixed(2))} of ${capText(cap)}`;
 }
 
 /**

@@ -5,5 +5,12 @@ import { chimeCases } from "./chime.ts";
 import { lookCases } from "./look.ts";
 import { overviewCases } from "./overview.ts";
 import { projectCases } from "./project.ts";
+import { defectCases } from "./v1-defects.ts";
 
-export const cases: UiCase[] = [...overviewCases, ...projectCases, ...lookCases, ...chimeCases];
+export const cases: UiCase[] = [
+  ...overviewCases,
+  ...projectCases,
+  ...lookCases,
+  ...chimeCases,
+  ...defectCases,
+];
