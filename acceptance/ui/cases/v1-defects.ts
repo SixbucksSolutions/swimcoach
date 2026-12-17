@@ -175,8 +175,8 @@ const defectCases: UiCase[] = [
       await page.emulateMedia({ reducedMotion: "reduce" });
       await openWith(ctx, board(ctx, [red, green, done]));
       await page.evaluate(RECORD_STOPS);
-      const back = displayOf(page, titleOf(ctx, red)).locator("button.back");
-      await jumps(ctx, "GO TO KEYBOARD", 1, () => page.locator(".pc.kbd").tap());
+      const back = displayOf(page, titleOf(ctx, red)).locator(".back");
+      await jumps(ctx, "GO TO KEYBOARD", 1, () => tapCard(ctx, "GO TO KEYBOARD"));
       await jumps(ctx, "All projects", 0, () => back.tap());
       await jumps(ctx, "A card", 2, () => tapCard(ctx, titleOf(ctx, green)));
       await jumps(ctx, "The mark", 0, () => page.locator("#brand").tap());

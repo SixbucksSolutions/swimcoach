@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import type { UiCase, UiContext } from "../types.ts";
+import { COLOR } from "./overview-kit.ts";
 import {
   boxOf,
   displayOf,
@@ -35,6 +36,11 @@ function words(page: Page, body: Json, title: string): Locator {
 /** A card on the overview, found by the title it shows. */
 function overviewCard(page: Page, title: string): Locator {
   return page.locator("#pages > section.page").first().locator(".pc", { hasText: title });
+}
+
+/** The color a milestone's Card is painted, as the browser writes it. */
+async function cardColor(page: Page, title: string): Promise<string> {
+  return await style(overviewCard(page, title), "backgroundColor");
 }
 
 /** The gap between the title and the hero below it, as the viewer sees it. */
@@ -145,12 +151,8 @@ export const smallCases: UiCase[] = [
         await style(words(ctx.page, base, "flickr-sync T01"), "color"),
         await token(ctx.page, "--risk"),
       );
-      const cards = ctx.page.locator("#pages > section.page").first();
-      assert.match((await cards.locator(".pc.green").allTextContents()).join(" "), /dotfiles M1/u);
-      assert.match(
-        (await cards.locator(".pc.yellow").allTextContents()).join(" "),
-        /flickr-sync T01/u,
-      );
+      assert.equal(await cardColor(ctx.page, "dotfiles M1"), COLOR.okFill, "Green.");
+      assert.equal(await cardColor(ctx.page, "flickr-sync T01"), COLOR.risk, "Yellow.");
     },
   },
   {
@@ -196,10 +198,7 @@ export const smallCases: UiCase[] = [
       // On the overview: the ask goes to the GO TO KEYBOARD slot, and the silent block is a gray card.
       const slot = overviewCard(ctx.page, "GO TO KEYBOARD");
       assert.match(await textOf(slot), /dotfiles M1/u);
-      assert.match(
-        (await overviewCard(ctx.page, "flickr-sync T01").getAttribute("class")) ?? "",
-        /\bgray\b/u,
-      );
+      assert.equal(await cardColor(ctx.page, "flickr-sync T01"), COLOR.stack1, "Gray.");
     },
   },
   {
@@ -222,11 +221,11 @@ export const smallCases: UiCase[] = [
         await style(display.locator(".hero .lab b"), "color"),
         await token(ctx.page, "--done"),
       );
-      // On the overview it is done, not over budget: no yellow Card, and it is counted on the GO CODE
+      // On the overview it is done, not over budget: it has no Card, and it is counted on the GO CODE
       // REVIEW line instead of taking a slot (UX-173).
       const cards = ctx.page.locator("#pages > section.page").first();
-      assert.equal(await cards.locator(".pc.done").count(), 0);
-      assert.equal(await cards.locator(".pc.yellow").count(), 0);
+      assert.equal(await overviewCard(ctx.page, "flickr-sync T01").count(), 0);
+      assert.equal(await overviewCard(ctx.page, "dotfiles M1").count(), 1, "The other has one.");
       assert.equal((await cards.locator(".doneline").textContent())?.trim(), "GO CODE REVIEW · 1");
     },
   },

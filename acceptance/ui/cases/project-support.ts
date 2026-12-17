@@ -122,11 +122,6 @@ export async function style(loc: Locator, property: string): Promise<string> {
   );
 }
 
-/** The element's tag name, upper case. */
-export async function tagOf(loc: Locator): Promise<string> {
-  return await loc.evaluate((el: PageElement) => el.tagName);
-}
-
 /** What a palette token paints, as the browser writes it: "rgb(27, 100, 69)". */
 export async function token(page: Page, name: string): Promise<string> {
   return await page.evaluate(

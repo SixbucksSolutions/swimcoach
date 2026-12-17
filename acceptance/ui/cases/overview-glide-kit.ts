@@ -22,10 +22,9 @@ const WATCH = `
   const own = () => document.getAnimations().filter(
     (a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition) && a.effect.target.id !== 'health');
   const endOf = (a) => a.effect.getComputedTiming().endTime;
-  const part = (el, name) => {
+  const part = (el, name, title) => {
     const r = el.getBoundingClientRect();
-    const b = el.querySelector('.nm b');
-    return { name, top: r.top, left: r.left, height: r.height, font: b ? num(getComputedStyle(b).fontSize) : 0 };
+    return { name, top: r.top, left: r.left, height: r.height, font: title ? num(getComputedStyle(title).fontSize) : 0 };
   };
   // What is painted: every Card (GO TO KEYBOARD too), every leaving one, the GO CODE REVIEW line, the
   // card area's edges, and the bottom of the part of the warning line that shows.
@@ -43,13 +42,13 @@ const WATCH = `
     const cards = [];
     const leaving = [];
     for (const el of document.querySelectorAll('#pages .pc')) {
-      const name = el.querySelector('.nm b').textContent;
+      const title = el.querySelector('.nm b');
       const ghost = el.closest('.ghost') !== null;
       const gone = ghost && !el.getAnimations().some((a) => own().includes(a) && a.currentTime < endOf(a));
-      if (!gone) { (ghost ? leaving : cards).push(part(el, name)); }
+      if (!gone) { (ghost ? leaving : cards).push(part(el, title.textContent, title)); }
     }
     const bar = q('.donebar:not(.ghost)');
-    return { areaTop: pages.top, areaBottom: pages.bottom, line, cards, leaving, bar: bar ? part(bar, 'GO CODE REVIEW') : null };
+    return { areaTop: pages.top, areaBottom: pages.bottom, line, cards, leaving, bar: bar ? part(bar, 'GO CODE REVIEW', null) : null };
   };
   const seek = (a, t) => { if (t >= endOf(a)) { a.finish(); } else { a.currentTime = t; } };
   g.step = (ms) => {

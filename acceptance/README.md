@@ -91,6 +91,20 @@ node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <
   display, so other milestones MAY be on the board.
 - `live/` uses the browser suite's own helpers to find things on the page, and adds no V1 element name of its own.
 
+## The names on the page
+
+The browser suite in `ui/` and the live suite find things on the page by ids, classes and structure, and watch
+them through a few browser mechanisms. [`contract/page-hooks.md`](../contract/page-hooks.md) lists what
+today's cases need of them, and V2's page MUST provide it. `ui/selftest/` fails when a string in either suite
+names a class, an id, a custom property or an attribute that is not on the list.
+
+- A case SHOULD look for what Terry sees instead: a text, a color, a position.
+- A name the case does need MUST get a row in the list, in the same pull request.
+- So MUST a tag, a parent, an order, an event or a replaced browser call, which the check cannot see. The list
+  says what else it cannot see, and a reviewer MUST look for those.
+- A string the check takes for a hook and that is not one MUST get an entry in `NOT_HOOK`, in
+  `ui/selftest/hook-names.ts`.
+
 ## The reference renders
 
 ```
@@ -118,6 +132,7 @@ running service's page instead, and `--out <dir>` puts the files elsewhere, as V
 | `api/selftest/`    | Proves the harness against a local `node:http` stub. `npm run selftest --prefix acceptance` |
 | `api/cases/`       | The cases themselves (MVP-09 B)                                                             |
 | `live/`            | The live suite: `run.ts`, `live.ts` (the page), `cases.ts`, `selftest/`                     |
+| `ui/selftest/`     | Holds the browser and live suites to the list of page hooks                                 |
 | `selftest/`        | What the command and live suites refuse before their first case, proven on both             |
 
 ## Writing a case

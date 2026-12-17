@@ -14,7 +14,6 @@ import {
   plain,
   showProject,
   style,
-  tagOf,
   textOf,
   token,
 } from "./project-support.ts";
@@ -44,13 +43,13 @@ export const heroCases: UiCase[] = [
     async run(ctx) {
       const body = ctx.example("afternoon");
       const display = await showProject(ctx, body, "FGA T04");
-      const first = display.locator(":scope > *").nth(0);
-      const second = display.locator(":scope > *").nth(1);
-      assert.equal(await textOf(first), "‹ All projects");
-      assert.equal(await textOf(second), "FGA T04");
-      assert.equal(await tagOf(second), "H2");
-      assert.ok((await boxOf(first)).y < (await boxOf(second)).y);
-      assert.ok(await first.isVisible(), "The back link is on screen.");
+      assert.match(await textOf(display), /^‹ All projects FGA T04 /u);
+      const back = display.locator(".back");
+      const name = display.locator("h2");
+      assert.equal(await textOf(back), "‹ All projects");
+      assert.equal(await textOf(name), "FGA T04");
+      assert.ok((await boxOf(back)).y < (await boxOf(name)).y);
+      assert.ok(await back.isVisible(), "The back link is on screen.");
     },
   },
   {
@@ -193,9 +192,7 @@ export const heroCases: UiCase[] = [
       const flags = display.locator(".flag");
       assert.equal(await flags.count(), 2);
       assert.match(await textOf(flags.nth(0)), /^Go to keyboard: /u);
-      assert.equal(await flags.nth(0).getAttribute("class"), "flag me");
       assert.equal(await textOf(flags.nth(1)), "No report for 30m. Its agent may have stopped.");
-      assert.equal(await flags.nth(1).getAttribute("class"), "flag st");
     },
   },
   {

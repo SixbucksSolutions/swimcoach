@@ -93,6 +93,9 @@ V1: `public/index.html`, `public/js/overview.js`, `nav.js`, `project.js`, `motio
 page Terry would accept. T03 has two ways out: a "page hooks" section in the contract, or a
 suite that looks things up through one adapter file that V2 supplies.
 
+**Closed on 2026-12-17** by localswim #0097: [`contract/page-hooks.md`](../../contract/page-hooks.md) lists the
+names and mechanisms today's cases need, and the selftest in `acceptance/ui/selftest/` fails on a name that is not there.
+
 ### A2
 **What a new ask is** (`public/js/alerts.js:169-187`).
 

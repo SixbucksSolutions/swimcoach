@@ -15,6 +15,7 @@ code is throwaway; this folder is not. The MVP's stories wrote it, so the owners
 | [`schemas/examples/`](schemas/examples/) | Example bodies; every one MUST validate | MVP-01 A |
 | `fixtures/` | Golden metric fixtures | MVP-01 B |
 | `ux-ledger.md` | Every screen state and transition | MVP-01 C |
+| [`page-hooks.md`](page-hooks.md) | The ids, classes, structure and browser mechanisms by which the browser and live suites find things on the page. The selftest in `acceptance/ui/selftest/` holds the suites to it | localswim #0097 |
 
 Both schemas are JSON Schema 2020-12. Their `$id`s are their raw GitHub URLs, so `state.schema.json`
 reaches the shared definitions as `report.schema.json#/$defs/...`.
