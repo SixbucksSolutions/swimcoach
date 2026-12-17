@@ -10,7 +10,7 @@ import {
   departedKey,
   departedSection,
   endDeparture,
-  returnBehavior,
+  glideBehavior,
 } from "./departed.js";
 import { syncBreath, ui } from "./dom.js";
 import { ALL, esc } from "./format.js";
@@ -73,7 +73,7 @@ function finishReturn() {
  */
 function returnHome() {
   if (keys()[current()] === departedKey()) {
-    go(ALL, returnBehavior());
+    go(ALL);
   }
   setTimeout(finishReturn, GLIDE_MS);
 }
@@ -188,11 +188,12 @@ export function current() {
 }
 
 /**
- * Scrolls to a display by key; an unknown key does nothing.
+ * Scrolls to a display by key: a glide, or a jump under reduced motion (UX-281), unless the caller
+ * says. An unknown key does nothing.
  * @param {string|undefined} key
  * @param {ScrollBehavior} [behavior]
  */
-export function go(key, behavior = "smooth") {
+export function go(key, behavior = glideBehavior()) {
   const i = keys().indexOf(key ?? "");
   if (key !== undefined && i >= 0) {
     const pages = ui("#pages");
@@ -308,7 +309,7 @@ export function render(view) {
 }
 
 /**
- * The tab title: "swimcoach", prefixed "(N) " while N cards ask for Terry.
+ * The tab title: "swimcoach", prefixed "(N) " while N cards ask for Terry now (UX-280).
  * @param {number} asking
  * @returns {string}
  */

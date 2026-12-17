@@ -6,6 +6,7 @@
 
 import { ui } from "./dom.js";
 import { BELL } from "./format.js";
+import { asksNow } from "./words.js";
 
 /** @import { View } from "./view.js" */
 
@@ -178,10 +179,11 @@ export function alertOnNewAsk(view) {
 }
 
 /**
- * One key per open ask, the card and its words, so a new ask on the same card alerts again.
+ * One key per open ask, the card and its words, so a new ask on the same card alerts again. A finished
+ * milestone has none (UX-280); one that is taken up again with an ask has a new one.
  * @param {View} view
  * @returns {Set<string>}
  */
 export function needKeys(view) {
-  return new Set(view.cards.filter((c) => c.needsMe !== null).map((c) => `${c.key}|${c.needsMe}`));
+  return new Set(view.cards.filter(asksNow).map((c) => `${c.key}|${c.needsMe}`));
 }

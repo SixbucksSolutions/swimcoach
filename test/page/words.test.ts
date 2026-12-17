@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { reasonPastAsk, wordsFor } from "../../public/js/words.js";
+import type { CardView } from "../../public/js/view.js";
+import { asksNow, reasonPastAsk, wordsFor } from "../../public/js/words.js";
 
 // The card words (public/js/words.js). toView() in state.js runs them over the state examples
 // (state.test.ts); these tests walk each api.md 6.6 row directly.
@@ -16,6 +17,18 @@ const BASE = {
   activeHours: 1,
   capHours: 2,
 } as const;
+
+describe("asksNow", () => {
+  it.each([
+    ["red", true],
+    ["done", false],
+    ["green", false],
+    ["yellow", false],
+    ["gray", false],
+  ] as const)("a %s card that carries an ask asks for Terry now: %s", (level, want) => {
+    expect(asksNow({ level, needsMe: "Pick one" } as CardView)).toBe(want);
+  });
+});
 
 describe("wordsFor", () => {
   it.each([
