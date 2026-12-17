@@ -12,6 +12,7 @@
     "playwright": "1.65.1"
   },
   "devDependencies": {
-    "@types/node": "26.6.6"
+    "@types/node": "26.6.6",
+    "acorn": "8.19.2"
   }
 }
