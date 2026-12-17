@@ -75,17 +75,26 @@ const keyboardCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-050"],
-    title: "With nothing red no slot is reserved: row one is the first green or yellow Card",
+    ids: ["UX-277"],
+    title: "With nothing red no slot is reserved: row one is the first Card, even a gray one",
     async run(ctx) {
-      const cards = await overviewOf(ctx, [pick("flat"), pick("green"), pick("yellow")]);
+      const cards = await overviewOf(ctx, [
+        pick("gray", "alpha"),
+        pick("green", "bravo"),
+        pick("yellow", "charlie"),
+      ]);
       assert.equal(
         cards.some((c) => c.name === GTK),
         false,
       );
       const area = await boxOf(ctx.page, "#pages .cards");
       near(at(cards, 0).box.y, area.y, 0.5, "row one starts at the top of the Card display area");
-      assert.equal(at(cards, 0).name, "docs-site T02");
+      assert.deepEqual(
+        cards.map((c) => c.name.split(" ")[0]),
+        ["alpha", "bravo", "charlie"],
+        "The list keeps its order, the gray Card first.",
+      );
+      assert.equal(at(cards, 0).bg, COLOR.stack1, "Row one is the gray Card.");
     },
   },
   {
