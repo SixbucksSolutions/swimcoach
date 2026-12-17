@@ -180,8 +180,10 @@ rank (A12, A40, S10) MAY be carried on gap 8's reasoning; C27 (the CLI in cmd, P
 shells) is in gap 1.
 
 **Closed since:** gap 1, on 2026-12-16, by the command suite in `acceptance/cli/` (localswim #0092), which CI runs on
-every pull request. Two rows are not in that run: C27's cmd and PowerShell wait for the suite's run on
-Windows, and exit 1 (C16) cannot be provoked from outside. Gap 5, the same day, by the live suite in
+every pull request. C27's cmd and PowerShell need Windows, which CI does not have: the keeper ran the suite
+in cmd on Terry's laptop the same day, at `c5bac67` with Node 26.13.0, and all 53 cases passed in 19 seconds. A change
+to the command or the suite is proven there only by running it there again. Exit 1 (C16) cannot be provoked from
+outside, so no case covers it. Gap 5, the same day, by the live suite in
 `acceptance/live/` (localswim #0093), which sends reports with the real command and reads them off the real page on
 one running service. CI runs it on every pull request too.
 

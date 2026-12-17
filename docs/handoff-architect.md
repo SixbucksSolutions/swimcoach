@@ -111,8 +111,7 @@ auto-merge, and push docs-only changes straight to `main`.
 ## Next: release v0.10, Ready for V2
 
 **Epic #0080 is In Progress, and Terry approved all three turns on 2026-12-16 ("Approve, start T01"; "Yes, start T02";
-"T03 is approved").** T01 is merged and T02 is running. T03's dev lead MUST NOT start until T02 is merged and he says
-to start it. The plan and its `agentspace-plan` block are in the epic's
+"T03 is approved").** T01 and T02 are merged. T03's dev lead MUST NOT start until he says to start it. The plan and its `agentspace-plan` block are in the epic's
 description, and each story's card says what to build and why.
 
 **His decision, 2026-12-16:** V2 rebuilds V1's behavior, as a cleanroom build, and "the V1 deployment is our
@@ -126,6 +125,16 @@ requirements" (concept.md section 14). So v0.10 writes V1 down and proves it fro
 
 **T01 is done (2026-12-16, 4:25pm Eastern):** #0090 (pull request #104) runs the real Worker locally with
 `npm run acceptance:api`, and CI runs the API suite on it; #0091 (pull request #105) is the audit.
+
+**T02 is done (2026-12-16, 7:08pm Eastern):** #0092 (pull request #108) is the command suite, 53 cases, which also
+passed on Terry's laptop in cmd; #0093 (pull request #109) is the live suite, 6 cases, where a report sent by the
+command shows on the real page; #0094 (pull request #107) adds the verdicts and cutoffs to the API suite. CI runs all
+four suites in `check`. How to run the command suite on Windows: from a checkout of its own, never
+`C:\Projects\swimcoach`, because `npm ci` empties `node_modules` under the project agents; `npm ci`, then
+`node tools\local-service\run.ts -- node acceptance\cli\run.ts --command bin\swimcoach.cmd`.
+
+**One browser case still fails now and then:** the first UX-233 case in `acceptance/ui/cases/overview-breath.ts`, in 2
+of about 41 runs. Its fix is on #0095. Until then, rerun the failed job.
 
 ### Between turns
 
@@ -165,18 +174,18 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 4:45pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turn T01 is
-merged and its dev lead archived. T02's dev lead, `swimcoach v0.10 T02 dev lead (EC2)`, is working under
-a size `m` lease that ends at 9:10pm. Pull request #106 swaps the turn milestones; once it merges, the keeper sends `stop` for
-`v0.10-T01`. If a line here is stale, `git log`, the board and
+**As of 2026-12-16, 7:20pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turns T01 and
+T02 are merged. T02's dev lead, `swimcoach v0.10 T02 dev lead (EC2)`, has finished and removed its worktrees; it waits for Terry's
+yes to be archived. Its size `m` lease ends at 9:10pm, and the keeper releases it when told. The
+`v0.10-T02` milestone runs until T03's replaces it. Next: ask Terry to start T03. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
 | --- | --- |
 | The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`, behind Cloudflare Access. On Terry's iPad, a 4/9 slot grid at scale 1.09, laid out at 752 x 1082 (UX-219 to UX-221); alerts start on, with a dimmed bell until the first tap (UX-222 to UX-224) |
-| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 are in Ready For Review. Epic #0080 (v0.10) is In Progress, with #0090 and #0091 in Ready For Review and #0092 to #0099 in Ready For Work. One proposed release epic is in Backlog, #0079. Terry has completed every other card |
+| The board | Epic #0077 (v0.08) and its stories #0085 and #0086 were completed by Terry on 2026-12-16. Epic #0078 (v0.09) and its stories #0087 to #0089 are in Ready For Review. Epic #0080 (v0.10) is In Progress, with #0090 to #0094 in Ready For Review and #0095 to #0099 in Ready For Work. One proposed release epic is in Backlog, #0079. Terry has completed every other card |
 | Releases | v0.07 (#0076, a green browser suite) was completed by Terry on 2026-12-15. v0.08 (#0077, metrics that match real work) was completed by Terry on 2026-12-16. v0.09 (#0078, a page that moves with the news) is live and in Ready For Review (above). v0.10 (#0080, ready for V2) is planned (above). v0.11 (#0079, reporting and deploy hygiene) is a proposal until Terry pulls it. The two swapped numbers on 2026-12-16 (Terry: "If those are backwards, renumber the versions"), because v0.11 holds nothing up and needs no dev lead. Terry, 2026-12-14: "replace all cards in backlog with these epics", so 13 story cards were folded into the epics' descriptions word for word and archived; `card unarchive` brings one back, and a story gets a card of its own again when its release is planned |
-| CI | The browser suite, 177 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes about 5 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
+| CI | The browser suite, 177 cases in WebKit, runs inside the required `check`, so it gates every merge and deploy (Terry, 2026-12-15: "recommendation approved"). `check` takes 6 to 8 minutes. A failed `check` on `main` MUST be re-run only while its commit is still the newest there, or the re-run deploys the older commit. Everything found is in `docs/qualification/webkit-host-failures.md` |
 | The browser suite on the host | Passed 177 of 177 on pull request #101, 2026-12-16. Run it alone: a second browser run or any CPU-heavy job at the same time makes its timed cases fail |
 | Starting a dev lead | Only on Terry's own words in this session (the app refuses a start on a turn a peer's message began), under a turn lease the keeper makes from the epic's plan. A new session inherits the architect's model, so stop its first turn, set Opus and high, confirm with `get_session`, and message it to begin again. Each turn gets one dev lead and its own milestone, `v<release>-T<nn>`, which leaves the file before the keeper sends `stop`. Archive a dev lead only on Terry's yes |
 | Messages during a turn | The keeper's reply to this session arrives only after the architect's turn ends, so a dev lead is started on HOLD inside Terry's turn and released by message once the keeper confirms the lease |
