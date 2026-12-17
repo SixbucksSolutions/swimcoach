@@ -154,9 +154,8 @@ Two requirements read like design choices, and are not open.
 **2.0's architect MUST bring these one at a time, each with a recommendation, before any code.** The recommendations
 here are the 1.0 architect's, as a start.
 
-| # | Decision | Recommendation |
-| --- | --- | --- |
-| 3 | Whether a done milestone becomes a GO TO KEYBOARD call (`concept.md` section 8, item 15) | Do as 1.0 does: the quiet GO CODE REVIEW line. Change it later if he wants, as its own change |
+**The three decisions first listed here are made** (2026-12-17), and are below. One question is left: whether he wants
+backups and an alarm.
 
 **Decided: 2.0 lives in a new public repository, `swimcoach-2`** (Terry, 2026-12-17, localswim #0107: "Yes, new repo"). It
 is made only once he has approved the plan. What follows from it:
@@ -178,6 +177,9 @@ work one agent per project at any time", and "I may switch agent, but agents hav
 down start the trend again, as `api.md` 4.4 step 4 says. His answer also takes the fix off 2.1's list. A switch of agent
 can lower the hours once, which costs up to 45 minutes of work at Too early to call; telling agents to carry on from the
 last hours would avoid it ([`planning/2.0-questions.md`](planning/2.0-questions.md), item 12).
+
+**Decided: a done milestone stays the quiet GO CODE REVIEW line** (Terry, 2026-12-17, localswim #0107: "Keep it quiet"),
+as 1.0 does it. A louder version would be a change of its own, after 2.0.
 
 **Already decided: 2.0 runs on Cloudflare Workers, as 1.0 does** (Terry, 2026-12-17: "CF workers is preferable"). What
 follows from it:

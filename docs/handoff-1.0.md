@@ -77,7 +77,9 @@ IN.
 - **Is it up?** The page says LIVE. `scripts/check-access.ps1` checks the sign-in from the laptop.
 - **There is no backup of the board, and no alarm when the service is down.** If the board were lost, the next report
   from each agent would put its card back with a new trend, and a milestone whose agent no longer reports would not
-  come back.
+  come back. Cloudflare does keep 30 days of
+  history for a SQLite-backed Durable Object, but the pages say only code inside the object can restore from it (read 2026-12-17,
+  localswim #0107). Nobody has tried that on swimcoach.
 
 | On the page | Means | First thing to do |
 | --- | --- | --- |
@@ -129,8 +131,6 @@ None of these stops 1.0 from being used.
 
 **Terry's to decide:**
 
-- **Is a done milestone a GO TO KEYBOARD call?** Not decided ([`concept.md`](concept.md) section 8, item 15). Today it
-  is the quiet GO CODE REVIEW line.
 - **The dimmed bell:** a tap that asked for sound never expires while sound stays off, so a tap hours later on a
   still-dimmed bell turns alerts off. A reviewer suggested an expiry.
 

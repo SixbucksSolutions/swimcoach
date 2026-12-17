@@ -859,7 +859,8 @@ Access's token again (`contract/api.md` section 2).
     app sleeps and wakes; V2 MUST test both (RFC 2119 keywords). **Decided 2026-12-17 (localswim #0105): push is release 2.1, not 2.0.** Terry:
     "2.1 will be a feature release with HTTPS push rather than poll". So where this item says V2, read 2.1, and 2.0 polls
     every 5 seconds as V1 does (`vision-2.0.md` section 8).
-15. **Is a done milestone a GO TO KEYBOARD call? (open, Terry, 2026-11-14).** A done milestone MAY
+15. **Is a done milestone a GO TO KEYBOARD call? No (Terry, 2026-12-17, localswim #0107: "Keep it quiet").** What follows is how it
+    stood from 2026-11-14. A done milestone MAY
     become a Needs Terry call, because reviewing a four-hour block's code is keyboard work: "I _do_ need
     to code review a four hour chunk of work which is definitely not something I do on my phone." That
     would revise D3 ("Ready For Review alone is not a request"), under which a done milestone stays quiet
