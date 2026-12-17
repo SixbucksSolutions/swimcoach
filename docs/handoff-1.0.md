@@ -4,8 +4,9 @@ RFC 2119 keywords; the capitals are load-bearing.
 
 > **Written 2026-12-17 by swimcoach's architect, at the 1.0 release (localswim #0105).** Terry: "let's call this
 > version 1.0, do a handoff doc for 1.0". It says what 1.0 is, how it runs, how to change it and what is open, for
-> anyone who takes it over. [`vision-2.0.md`](vision-2.0.md) is the next version. How the two standing sessions work
-> day to day is in [`handoff-architect.md`](handoff-architect.md) and [`handoff-keeper.md`](handoff-keeper.md).
+> anyone who takes it over. [`vision-2.0.md`](vision-2.0.md) is the next version: the same board rebuilt in a clean
+> room, with push updates to follow in 2.1. How the two standing sessions work day to day is in
+> [`handoff-architect.md`](handoff-architect.md) and [`handoff-keeper.md`](handoff-keeper.md).
 
 ## 1. What 1.0 is
 

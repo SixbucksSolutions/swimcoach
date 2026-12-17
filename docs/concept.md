@@ -856,8 +856,9 @@ Access's token again (`contract/api.md` section 2).
     streaming all day uses about 332,000 GB-s in a 30-day month, of 400,000 included for the whole account.
     An idle object that can hibernate is not billed for duration, so polling costs almost none. No page read
     says what happens to an open stream when its Access session expires, or when an iPad's home-screen web
-    app sleeps and wakes; V2 MUST test both (RFC 2119 keywords). Push cannot pass V1's browser suite unchanged, so when
-    it arrives is a decision for V2's plan (`vision-2.0.md` sections 5 and 6).
+    app sleeps and wakes; V2 MUST test both (RFC 2119 keywords). **Decided 2026-12-17 (localswim #0105): push is release 2.1, not 2.0.** Terry:
+    "2.1 will be a feature release with HTTPS push rather than poll". So where this item says V2, read 2.1, and 2.0 polls
+    every 5 seconds as V1 does (`vision-2.0.md` section 8).
 15. **Is a done milestone a GO TO KEYBOARD call? (open, Terry, 2026-11-14).** A done milestone MAY
     become a Needs Terry call, because reviewing a four-hour block's code is keyboard work: "I _do_ need
     to code review a four hour chunk of work which is definitely not something I do on my phone." That
@@ -989,7 +990,9 @@ the zero-reuse rule below binds V2, not V1.
   greenfield build of everything V1 did. We get a chance to reduce tech debt because the V1 deployment is our
   requirements", and "We were run and gun for V1 as we should be, but now that I know I love it, let's 'build
   it right'". This replaces "the MVP" with "V1" in the next bullet and wherever this section says what V2
-  rebuilds. Push updates, already decided for V2 (section 8, item 14), come on top. RFC 2119 keywords:
+  rebuilds. Push updates come after it, in release 2.1 (section 8, item 14;
+  Terry, 2026-12-17). Terry the same day: "explicit plan to look at 1.0 code and 2.0 code and confirm tech debt came down
+  sharply" (`vision-2.0.md` section 4). RFC 2119 keywords:
   - The sessions that build V2 MUST work from the contract, the UX ledger, the acceptance suites, this document,
     the brand guide and the running V1. They MUST NOT read V1's source (`src/`, `public/`, `cli/`, `test/`).
     The architect's reading of "cleanroom".
