@@ -144,16 +144,18 @@
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
     {
-      // The ONLY guard that keeps Node globals out of src/: the Worker uses web APIs only (measured
-      // 2026-12-17, localswim #0104).
+      // The Worker uses web APIs only, and Biome is the only guard that keeps Node globals out of src/
+      // (measured 2026-12-17, localswim #0104). For Buffer, require, module, exports, setImmediate and
+      // clearImmediate this list is the only rule; other Biome rules refuse process, global, __dirname
+      // and __filename too.
       // - workerd does not refuse them all: Cloudflare turns nodejs_compat on by default for a
       //   compatibility date from 2026-08-04 on, so Buffer, process, global, setImmediate and
       //   clearImmediate exist at run time.
-      // - tsc does not refuse them: happy-dom brings @types/node into the root node_modules, and it
-      //   leaks into the root program through @cloudflare/vitest-plugin/types -> miniflare -> undici
-      //   (/// <reference types="node" />).
+      // - tsc refuses none of them: @types/node is in the root node_modules, brought by happy-dom, by
+      //   Wrangler and by Miniflare, and it leaks into the root program, for one through
+      //   @cloudflare/vitest-plugin/types -> miniflare -> undici (/// <reference types="node" />).
       // This list catches the bare names. It cannot catch globalThis.Buffer or names it does not list,
-      // such as localStorage (PR #21 re-review). process is also reported by noProcessGlobal at info.
+      // such as localStorage (PR #21 re-review).
       // Proof of fire, 2026-11-13, and again 2026-12-17: planted src/zz-probe.ts calling
       // Buffer.byteLength("x"). tsc passed it and Biome refused it on lint/style/noRestrictedGlobals.
       // File deleted.

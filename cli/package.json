@@ -2,7 +2,7 @@
   "name": "swimcoach-cli",
   "private": true,
   "type": "module",
-  "description": "The swimcoach CLI's own package: its one runtime dependency, Commander, and Node's types, kept out of the Worker's tsc program",
+  "description": "The swimcoach CLI's own package: its one runtime dependency, Commander, and Node's types",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "26.6.6"
