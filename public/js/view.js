@@ -15,7 +15,7 @@
  * @property {'no_data'|'idle'|'stale'|'live'} feed
  * @property {{staleMinutes:number, stallMinutes:number, minHistoryMinutes:number, minBlockUsed:number}} thresholds
  * @property {CardView[]} cards       state.milestones, in the server's order
- * @property {number} asking          cards with needsMe !== null
+ * @property {number} asking          cards that ask for Terry now (words.js, asksNow)
  */
 /**
  * @typedef {object} CardView
@@ -26,7 +26,7 @@
  * @property {string} reason          state.reason, unchanged
  * @property {string} why             the words for reason (api.md 6.6); see below
  * @property {string} callWhy         the words for the call without the ask; see below
- * @property {string|null} needsMe
+ * @property {string|null} needsMe   state.needs_me; a done card can still carry one (UX-280)
  * @property {boolean} stale          state.stale; silentSeconds = now - updatedAt
  * @property {number} silentSeconds
  * @property {'ratio'|'count_and_time'} mode

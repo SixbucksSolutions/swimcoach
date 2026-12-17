@@ -15,8 +15,8 @@ import {
 
 type Alerts = typeof import("../../public/js/alerts.js");
 
-function view(asks: string[]): Parameters<Alerts["alertOnNewAsk"]>[0] {
-  const cards = asks.map((needsMe, i) => ({ key: `k${i}`, needsMe }));
+function view(asks: string[], level = "red"): Parameters<Alerts["alertOnNewAsk"]>[0] {
+  const cards = asks.map((needsMe, i) => ({ key: `k${i}`, level, needsMe }));
   return { cards } as unknown as Parameters<Alerts["alertOnNewAsk"]>[0];
 }
 
@@ -66,6 +66,16 @@ describe("alerts start on (UX-222)", () => {
     expect(alerts.alertOnNewAsk(view([]))).toBe(false);
     expect(alerts.alertOnNewAsk(view(["Choose a database"]))).toBe(true);
     expect(stage.made.length).toBe(0);
+  });
+
+  it("a finished milestone's ask never alerts, and is a new one once it is taken up again (UX-280)", async () => {
+    const alerts = await load();
+    const ask = ["Choose a database"];
+    expect(alerts.alertOnNewAsk(view([]))).toBe(false);
+    expect(alerts.alertOnNewAsk(view(ask, "done"))).toBe(false);
+    expect(alerts.alertOnNewAsk(view(ask))).toBe(true);
+    expect(alerts.alertOnNewAsk(view(ask, "done"))).toBe(false);
+    expect(alerts.alertOnNewAsk(view(ask))).toBe(true);
   });
 
   it("the live bell's tap turns alerts off, and then a new ask does not alert", async () => {

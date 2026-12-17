@@ -3,5 +3,6 @@
 import type { UiCase } from "../types.ts";
 import { overviewCases } from "./overview.ts";
 import { projectCases } from "./project.ts";
+import { defectCases } from "./v1-defects.ts";
 
-export const cases: UiCase[] = [...overviewCases, ...projectCases];
+export const cases: UiCase[] = [...overviewCases, ...projectCases, ...defectCases];

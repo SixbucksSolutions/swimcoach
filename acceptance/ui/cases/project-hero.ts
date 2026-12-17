@@ -159,7 +159,7 @@ export const heroCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-082"],
+    ids: ["UX-082", "UX-283"],
     title: "A silent agent's display shows the stale-agent warning with how long it has been quiet",
     async run(ctx) {
       const body = ctx.example("silent");
@@ -170,7 +170,7 @@ export const heroCases: UiCase[] = [
       assert.equal(await flag.count(), 1);
       assert.equal(
         await textOf(flag),
-        `No report for ${durText(quiet)}. The monitoring agent may have stopped.`,
+        `No report for ${durText(quiet)}. Its agent may have stopped.`,
       );
       assert.ok(await flag.isVisible());
       assert.equal(
@@ -181,7 +181,7 @@ export const heroCases: UiCase[] = [
     },
   },
   {
-    ids: ["UX-081", "UX-082"],
+    ids: ["UX-081", "UX-082", "UX-283"],
     title: "A red project whose agent is also silent shows both flags, the ask first",
     async run(ctx) {
       const base = ctx.example("afternoon");
@@ -194,10 +194,7 @@ export const heroCases: UiCase[] = [
       assert.equal(await flags.count(), 2);
       assert.match(await textOf(flags.nth(0)), /^Go to keyboard: /u);
       assert.equal(await flags.nth(0).getAttribute("class"), "flag me");
-      assert.equal(
-        await textOf(flags.nth(1)),
-        "No report for 30m. The monitoring agent may have stopped.",
-      );
+      assert.equal(await textOf(flags.nth(1)), "No report for 30m. Its agent may have stopped.");
       assert.equal(await flags.nth(1).getAttribute("class"), "flag st");
     },
   },
