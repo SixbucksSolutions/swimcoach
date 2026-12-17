@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import {
   type Browser,
   type BrowserContext,
+  type BrowserContextOptions,
   chromium,
   type LaunchOptions,
   type Page,
@@ -52,8 +53,19 @@ type CaseContext = UiContext & {
   close: () => Promise<void>;
 };
 
+/** A fixed time and place for a page, so that two runs draw the same times (reference.ts). */
+interface Moment {
+  /** When the page opens, in epoch milliseconds. */
+  readonly startMs: number;
+  /** An IANA time zone, such as "America/New_York". */
+  readonly timeZone: string;
+}
+
 interface UiRun {
-  newContext: (device?: Device) => Promise<CaseContext>;
+  /** A fresh context; the machine's own time and time zone unless a moment is given. */
+  newContext: (device?: Device, moment?: Moment) => Promise<CaseContext>;
+  /** The browser's version, such as "27.0". */
+  version: () => string;
   close: () => Promise<void>;
 }
 
@@ -99,9 +111,15 @@ async function contextFor(
   browser: Browser,
   target: Target,
   device: Device,
+  timeZone?: string,
 ): Promise<BrowserContext> {
   const { viewport, scale, mobile } = DEVICES[device];
+  const zone: BrowserContextOptions = {};
+  if (timeZone !== undefined) {
+    zone.timezoneId = timeZone;
+  }
   return await browser.newContext({
+    ...zone,
     viewport,
     deviceScaleFactor: scale,
     isMobile: mobile,
@@ -172,19 +190,18 @@ function checkAnswer(next: Answer, browserName: BrowserName): void {
   }
 }
 
-/** One case's fresh context: a new browser context, a paused clock, and the state route. */
+/** One case's context, in a fresh browser context: a paused clock, and the state route. */
 async function newCaseContext(
-  browser: Browser,
+  context: BrowserContext,
   target: Target,
   browserName: BrowserName,
-  device: Device,
+  startMs: number,
 ): Promise<CaseContext> {
-  const context = await contextFor(browser, target, device);
   const page = await context.newPage();
   const state: CaseState = {
     answer: { fail: "abort" },
     advancedMs: 0,
-    startMs: Date.now(),
+    startMs,
     failures: [],
   };
   // Paused, so page time moves only through open() and advance(), and now() always matches it. The
@@ -220,10 +237,14 @@ async function newCaseContext(
 async function startUi(target: Target, browserName: BrowserName): Promise<UiRun> {
   const browser = await launch(browserName);
   return {
-    newContext: (device = "phone") => newCaseContext(browser, target, browserName, device),
+    async newContext(device, moment) {
+      const context = await contextFor(browser, target, device ?? "phone", moment?.timeZone);
+      return await newCaseContext(context, target, browserName, moment?.startMs ?? Date.now());
+    },
+    version: () => browser.version(),
     close: () => browser.close(),
   };
 }
 
-export type { BrowserName, CaseContext, Target, UiRun };
+export type { BrowserName, CaseContext, Moment, Target, UiRun };
 export { contextFor, launch, shifted, startUi };

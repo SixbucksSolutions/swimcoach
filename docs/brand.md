@@ -139,7 +139,27 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
   the pair as a mistake. Three such pairs were removed on 2026-11-13: two greens (`#166534` beside
   `#15803d`, then `#4ade80` against the mark's `#4BCE97`), and two blues (done sky against lane blue).
 - The STALE (`#9a3412`) and OFFLINE (`#991b1b`) boxes, and the tinted warning flags, are single-use
-  status shades and stay as literal values beside their rules.
+  status shades and stay as literal values beside their rules. "Tinted shades" below gives every one.
+- **`--bad` is `#f87171`**, the light red for text, lines and bars on the page ground (6.95:1 on `--bg`):
+  a red display's RTR, call, chart line and Work bar, the Needs Terry lane on any display, and the
+  needs-you flag's border. `--bad-fill` (`#dc2626`) is only ever a fill under white text: the GO TO KEYBOARD
+  slot. The page also names the light red `--me` where it means "Terry's"; the two are one color (UX-265).
+
+### Tinted shades (settled)
+
+Single-use colors. A value with a token names it; every other value here is a literal in the page, beside its
+rule. A V2 MAY give them tokens, and the colors MUST stay these (UX-264; the boxes UX-012 and UX-205; the gray
+card UX-270).
+
+| Part | Ground | Border | Text | Contrast |
+|---|---|---|---|---|
+| Warning line, in STALE, OFFLINE and SIGN IN | `#3b1408` | `#fb923c` | `#fed7aa` | 12.03:1 |
+| Needs-you flag on a project display | `#2a1215` | `--bad` `#f87171` | `#fecaca` | 12.14:1 |
+| Silent flag on a project display | `#231c10` | `#7c5e10` | `#fde68a` | 13.54:1 |
+| Gray card, too early or silent | `--stack-1` `#3B4550` | None | `#e2e8f0` | 7.91:1 |
+| Yellow card | `--risk` `#facc15` | None | `#231a00` | 11.25:1 |
+| STALE box | `#9a3412` | None | white | 7.31:1 |
+| OFFLINE and SIGN IN box | `#991b1b` | None | white | 8.31:1 |
 
 ### Contrast (settled)
 
@@ -190,6 +210,11 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
   slots arriving and leaving, which move rather than fade (card #0035, ledger UX-177 to UX-181 and
   UX-190, superseding UX-135's 0.3 s fade-in). The fade-in came first, from Terry at the MVP-08 phone check, 2026-11-14: "Let's do a gentle 0.3s ease in
   animation as it was startling when they popped on." Full rules: `docs/concept.md` section 3.4.
+- **The breaths are this deep** (UX-267). Both run the same 2 s `ease-in-out` cycle (UX-211). The LIVE dot
+  goes from opacity 0.3 at 0.8 of its 8 px to opacity 1 at 1.2 of it, at mid-cycle, and back. GO TO KEYBOARD
+  goes from its own red to 18% brighter (`brightness(1.18)`, its words included) and back. Deeper than that,
+  a red slot as wide as the screen would be a flashing light at the edge of Terry's sight. Under
+  `prefers-reduced-motion: reduce` the dot is solid, at opacity 1, and the slot keeps its own red (UX-075).
 - Motion SHOULD be skipped under `prefers-reduced-motion: reduce`.
 
 ## 7. Voice
@@ -210,3 +235,54 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
   editing tool already rewrote it into the literal glyph on save.) Docs, commit messages and
   conversation keep three periods.
   When Terry writes "..." about the swimcoach UI, he means the glyph.
+
+## 8. Sizes and shapes (measured)
+
+What the running V1 draws, in CSS px on the iPhone 16 Pro (402 x 874). The iPad shows the same at about 1.09
+(UX-220). The [reference renders](../design/v1-reference/README.md) show every one of these, and comparing
+with them by eye is the check: no case asserts this table (UX-262, UX-263). "Spacing" is letter spacing. Text
+is 16 px at line height 1.35, and weight 400, where a row does not say.
+
+### The frame and the overview
+
+| Part | Values |
+|---|---|
+| Status line | 52 high: padding 10 top, 14 sides, 8 bottom, around parts 34 high, 8 apart (section 2) |
+| Wordmark | 22, weight 700, spacing 0.02em, 8 from the mark |
+| Health box | 34 high, radius 7, padding 9 at the sides; its word 13, weight 800, spacing 0.07em, white; an 8 px white dot 6 before the word, at opacity 0.3 whenever the box is not LIVE. Before the first good poll: the ellipsis (section 7) on `--panel2` |
+| Bell | A 34 circle with a 1 px border; the icon 18 |
+| Warning line | 17, weight 600, radius 12, padding 11 and 14, 1 px border; 2 above it, 14 at the sides, 8 below |
+| Display | Padding 13 top, 14 sides, 14 bottom |
+| Cards | Radius 18, padding 12 and 18, 10 apart; 12 between the name and the RTR |
+| Title line | 24 in a full slot, 20 in a half slot, weight 800, line height 1.12, its box 15.4 below the card's edge in a full slot (UX-170) and 16.1 in a half slot. GO TO KEYBOARD: weight 900, spacing 0.04em |
+| Detail blurb | 14, weight 500, line height 1.3, 5 below the title and indented 12, at opacity 0.85; at full opacity on green |
+| Card RTR | Weight 900, spacing -0.01em, between 18 and 52: the largest that leaves the clock hand 16 from the card's edge |
+| GO CODE REVIEW line | 14, weight 900, spacing 0.04em, line height 1.3, `--text` on `--board`, radius 10, padding 5 and 14, 10 under the slots. It stays at the bottom while a long list scrolls |
+| Empty state | 15, `--dim` on `--panel`, 1 px dashed `--line` border, radius 14, padding 18 |
+| Dots | A row 32 high, with 10 above the dots and 14 below, or more where the screen's safe area needs it. 8 across, 20 from center to center, `--line`; the active one `--text`. The overview's is a square with radius 2. A departed display's is at opacity 0.4 |
+| Off-the-board notice | 15, weight 600, `--text` on `--board`, radius 12, padding 11 and 14, 10 above the display's content. It stays at the top while the display scrolls |
+| Desktop column | From 760 of width, except on a tablet (UX-216): 402 x 874, centered, 28 from the top, at least 24 at the sides |
+
+### A project's display
+
+| Part | Values |
+|---|---|
+| Back link | "&lsaquo; All projects", 15, `--dim`, padding 4 top and 8 bottom |
+| Name | 26, weight 700, line height 1.15; it wraps rather than shrinks |
+| Hero | RTR 64, weight 900, spacing -0.01em, line height 1, with the clock hand's reach kept free around it: 0.8em above and below, 0.883em to the right. 14 to the label: 13, `--dim`, with the call under it at 20, weight 700, in the state's color |
+| Flags | 15, radius 10, padding 9 and 12, 1 px border, 10 above |
+| Section headings | 12, weight 600, capitals, spacing 0.08em, `--dim`, 20 above and 8 below; Swimlanes has 28 above, counting the 8 under the bars, and 16 below |
+| RTR today | 150 high, 38 free at the right for its labels, 1 px `--line` at the left and the bottom. The line is 3 wide in the state's color; the line at 1.00 is dashed, 4 on and 4 off, `--dim`. Labels 11, 6 to the right of the plot: "1.00" `--dim` and the end value in the state's color, both weight 700; the two times `--faint`, 4 under it |
+| Projection tiles | Two columns 8 apart; radius 12, padding 10 and 12, `--panel` with a 1 px `--line` border. Heading 11, capitals, spacing 0.06em, `--dim`; value 22, weight 700, line height 1.2, 2 under the heading; caption 12, `--dim`, 1 under the value |
+| Work against time | Label column 44, 12 text, `--dim`; 10 between the columns, 4 between the rows, 8 under the last; bars 12 high, radius 6, on `--panel2`: Work in the state's color, Time `--dim`. Captions 13, `--dim`, their figures `--text` at weight 700 |
+| Swimlanes | Rows 15, padding 9 top and 10 bottom, a 1 px `--line` rule under each; swatch 12, radius 3; the count weight 700, the share `--dim`. Bar 8 high, 7 under its row, radius 4, on `--panel2`, indented 22 to line up with the lane's name |
+| Lane colors | Ready For Work `--stack-2`, In progress `--dim`, Needs Terry `--bad`; Ready for review as UX-099 to UX-101 |
+| 100% bar | 18 high, radius 6, 2 between segments, 12 above |
+| Footer | 12, `--faint`, 16 above |
+
+## 9. Sound (settled)
+
+- **The chime is two sine tones** (UX-266): 740 Hz at once, then 990 Hz 0.22 s later, so it rises. Each goes from near
+  silence to a gain of 0.25 in 0.02 s, fades exponentially to near silence by 0.2 s, and stops at 0.22 s. The
+  whole chime is 0.44 s. When it plays is UX-126 and UX-224.
+- Where the browser can vibrate, it also vibrates 200 ms, rests 100 and vibrates 200. Terry's devices cannot (UX-128).
