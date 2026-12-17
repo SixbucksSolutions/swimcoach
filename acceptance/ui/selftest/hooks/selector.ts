@@ -20,7 +20,7 @@ interface Path {
 }
 
 const TOKEN =
-  /(?<space>\s*>\s*|\s+)|(?<comma>,)|(?<name>[#.][A-Za-z_][\w-]*|[a-z][a-z\d]*(?![\w-])|\*|::[a-z-]+)|\[(?<attribute>[a-z-]+)(?:=(?:"(?<quoted>[^"]*)"|'(?<single>[^']*)'|(?<bare>[\w-]+)))?\]|:(?<pseudo>[a-z-]+)(?:\((?<argument>[^()]*)\))?/uy;
+  /(?<space>\s*>\s*|\s+)|(?<comma>,)|(?<name>[#.][A-Za-z_][\w-]*|[a-z][a-z\d]*(?![\w-])|\*|::[a-z-]+)|\[(?<attribute>[a-z][a-z\d-]*)(?:=(?:"(?<quoted>[^"]*)"|'(?<single>[^']*)'|(?<bare>[\w-]+)))?\]|:(?<pseudo>[a-z-]+)(?:\((?<argument>[^()]*)\))?/uy;
 /** Pseudo-classes that pick by place among siblings: they ask for no name. */
 const BY_PLACE = new Set(["first-child", "last-child", "nth-child"]);
 

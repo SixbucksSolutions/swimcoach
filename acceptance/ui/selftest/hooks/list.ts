@@ -60,7 +60,7 @@ function readList(markdown: string): HookList {
 function gives(row: ElementRow, feature: string): boolean {
   return (
     row.step.features.includes(feature) ||
-    (/^\[[a-z-]+\]$/u.test(feature) &&
+    (/^\[[a-z][a-z\d-]*\]$/u.test(feature) &&
       row.step.features.some((given) => given.startsWith(`${feature.slice(0, -1)}=`)))
   );
 }

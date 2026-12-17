@@ -82,7 +82,7 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
 
 | Hook | Marks | The suite needs |
 | --- | --- | --- |
-| `#pages` | The strip of displays | It scrolls sideways, as wide as the screen: display number n is at `scrollLeft` n times its width, exactly. The grayed look of STALE, OFFLINE and SIGN IN is on this element, `opacity: 0.4` and `filter: grayscale(1)`; at rest in LIVE they compute to `1` and `none`. Touches are sent to it. Its box is what cuts off the cards: its top is below the part of the warning line that shows, in every frame of a glide, and its bottom is above the dots |
+| `#pages` | The strip of displays | It scrolls sideways, as wide as the screen: display number n is at `scrollLeft` n times its width, exactly. The grayed look of STALE, OFFLINE and SIGN IN is on this element, `opacity: 0.4` and `filter: grayscale(1)`; at rest in LIVE they compute to `1` and `none`. Touches are sent to it. Its box is what cuts off the cards: its top is below the part of the warning line that shows, in every frame of a glide, and its bottom is above the dots. A glide to a display is scrolling, with `scroll` events on the way; under reduced motion it is one jump, with none on the way |
 | `#pages[style]` | What a glide leaves behind | No `style` attribute once the glide has ended |
 | `#pages > section.page` | One display | A `section`, and the only children of `#pages`. The first is the overview; then one for each milestone, in the server's order. Each is as wide as `#pages` and as tall as the room between the Status line, the warning line and the dots. Each scrolls down by itself: its computed `overflow-y` is exactly `auto`, and all it shows moves with its `scrollTop`. The space under the cards is its `padding-bottom` |
 | `section.page[style]` | What a glide leaves behind | No `style` attribute once the glide has ended |
@@ -116,7 +116,7 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
 | `.donebar .doneline` | The GO CODE REVIEW line | Its text is the whole line; takes a tap. Its box, `background-color`, `color` and `font-weight` |
 | `.ghost` | State: a copy of something that is leaving | On a leaving Card's copy, or on what holds it: one for each thing that leaves. The copy is a `.pc` with its `.nm > b`. Gone when the move ends |
 | `.donebar.ghost` | State: the line's copy as it leaves | The same |
-| `.page .empty` | The words where there is nothing to show | On the overview with no Card, and on a project display with no timeline yet. Its box |
+| `.page .empty` | The words where there is nothing to show | On the overview with no Card, and on a project display with no timeline yet. Its box. Its text is the sentence alone |
 
 ## A project display
 
@@ -132,9 +132,10 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
 | `.page .flag` | A flag under the hero | None when there is nothing to say. Two when both are due, the ask first; between the hero and the first `h4` |
 | `.flag.me` | The flag that carries the ask | Its `background-color`, `border-top-color` and `color` |
 | `.flag.st` | The flag that says the agent is silent | Its `background-color`, `border-top-color` and `color` |
-| `.page .chart` | The RTR today chart | Its box, 150 px tall |
-| `.chart polyline[points]` | The line of the day | The only `polyline` in the chart. One `x,y` pair for each sample, with white space between them and none around the comma. Its computed `stroke` is the display's color |
-| `.chart line[stroke-dasharray]` | The line at 1.00 | The only `line` in the chart: an axis or a grid is drawn another way. Dashed by this attribute, not by a style |
+| `.page .chart` | The RTR today chart | The plot alone, without the times and with the labels outside its box, which is 150 px tall: every height in the chart is measured in it. Its `border-width` on each side, `border-left-color`, computed `height`, and `margin-right`, the labels' room. Not there with fewer than two samples, and neither is `.xax` |
+| `.chart polyline[points]` | The line of the day | The only `polyline` in the chart. One `x,y` pair for each sample, with white space between them and none around the comma. The two are numbers in percent of the plot, from its left and its top. Its computed `stroke` is the display's color; `stroke-width`, `stroke-linejoin` and `stroke-linecap` are read too |
+| `.chart line[stroke-dasharray][y1]` | The line at 1.00 | The only `line` in the chart: an axis or a grid is drawn another way. Dashed by this attribute, not by a style. `y1` is its height, a bare number in percent from the top. Its computed `stroke` and `stroke-dasharray` |
+| `.chart span` | A label of the chart | The only `span`s in it: `1.00`, and the last value when there is room for it. Each box is wholly right of the plot's, centered on the height it names. Its `color`, `font-size` and `font-weight` |
 | `.chart span.one` | The label of that line | The text `1.00` |
 | `.page .xax` | The ends of the time axis | |
 | `.xax span` | One end | Two, the start and then the end, each with its time alone |
@@ -173,19 +174,23 @@ The suite paints a `color` with `var(...)` to learn what each of these is on the
 | `--risk` | Needs attention |
 | `--bad` | Terry must act, as text |
 | `--dim` | Quiet text; an agent that is silent |
+| `--line` | Thin lines and axes |
 | `--done` | A finished milestone |
 | `--text` | Text |
 
 ## Events the suite sends
 
-It also taps, clicks, presses keys, scrolls and turns the iPad as a person would, which needs no hook.
+It also taps, clicks, presses keys, scrolls and turns the iPad as a person would, which needs no hook. Many of
+its taps are a mouse's click, with no touch event: whatever a tap does MUST NOT wait for one.
 
 | Event | Where | What the page MUST do |
 | --- | --- | --- |
 | `touchstart` | `#pages` | Take it as a finger going down on the displays. It is a plain `Event` with no `touches`, because WebKit cannot make a `Touch` |
 | `touchend` | `#pages` | Take it as the finger lifting, with no `changedTouches` |
 | `click` | `#dots button`, `#snd` | Act as on a tap, sound included: it comes alone, with no pointer or touch event before it, and with no place |
-| `visibilitychange` | `document` | Poll at once when the page is visible, whatever the timer says |
+| `release` | The stand-in wake lock | Take the lock as gone. It comes as the page leaves view, and after the page's own `release()` |
+| `statechange` | The stand-in audio context | Look at the context's `state` again and redraw the bell at once, not on a timer. Set `onstatechange`: only one stand-in has `addEventListener` too. `state` MAY be `interrupted` |
+| `visibilitychange` | `document` | Listen on `document`: it does not bubble to `window`. Poll at once when the page is visible, whatever the timer says, unless a poll is open |
 
 A swipe is `touchstart`, a smooth `scrollBy` of `#pages`, then `touchend`: the page MUST come to rest on a
 display from where it was scrolled to, and MUST NOT work the direction out from touch points.
@@ -199,9 +204,13 @@ it names, at the time of use: a copy kept from another frame, or another way to 
 | --- | --- | --- |
 | `Element.prototype.animate` | A recorder that then calls the real one | Start every scripted move and fade with it, on the element that moves. The keyframes are an array of objects, as below |
 | `Response.prototype.json` | A recorder that then calls the real one | Read each poll's answer with it, and act on the answer in the same task |
-| `window.AudioContext` | A stand-in with `createOscillator`, `createGain`, `resume`, `state`, `currentTime` and `destination`, and no more: no `addEventListener` | Play the chime with one oscillator a tone, the pitch set on its `frequency` before `start()`, and `type` `sine`. Give `start()` and `stop()` times counted from the context's `currentTime`. Connect the oscillator straight to a gain node of its own, and shape the loudness on that node's `gain`, by `value`, `setValueAtTime` or the two ramps: nothing between the two and no other way to set it. No context before the first tap or key, and one for the life of the page |
+| `window.AudioContext` | A stand-in with `createOscillator`, `createGain`, `resume`, `state`, `currentTime` and `destination` | Play the chime with one oscillator a tone, the pitch set on its `frequency` before `start()`, and `type` `sine`. Give `start()` and `stop()` times counted from the context's `currentTime`. Connect the oscillator straight to a gain node of its own, and shape the loudness on that node's `gain`, by `value`, `setValueAtTime` or the two ramps: nothing between the two and no other way to set it. No context before the first tap or key, and one for the life of the page. `resume()` is called again at each tap while `state` is not `running`, and its promise MAY never settle |
 | `window.webkitAudioContext` | The same stand-in | MAY be used where the other is missing |
 | `navigator.vibrate` | A recorder | Call it once for each chime, with the pattern as an array, where it is there |
+| `Navigator.prototype.wakeLock` | A stand-in with `request()`, or `undefined` | Ask for the screen lock with `navigator.wakeLock.request()`, and let it go with the lock's `release()`. Look at the value, not at whether the name is there. Ask once, not again while a lock is held. A request MAY be refused |
+| `document.hidden` | A getter that says whether the page is in view | Read it, or `document.visibilityState`, each time it matters. The browser itself never hides the page, so nothing else tells |
+| `document.visibilityState` | The same | The same |
+| `window.sessionStorage` | A getter that throws | Read it where the error is caught, and take the error for no storage |
 
 ## Mechanisms
 
@@ -210,17 +219,17 @@ list by hand.
 
 | Mechanism | What the page MUST do |
 | --- | --- |
-| Where it is | `GET /` serves the page. Its title is `swimcoach`, with `(n) ` before it while n milestones ask |
-| The poll | Fetch exactly the state path of `api.md`, with no query, on the page's own origin. The suite answers it there, and counts the calls |
+| Where it is | `GET /` serves the page. Its title is `swimcoach`, with `(n) ` before it while n milestones ask. One case loads the page through a small server of its own on another origin, which passes on `GET` requests and, of the answers' headers, only `Content-Type`: the page and its files MUST be asked for by paths on its own origin, and MUST NOT need another header |
+| The poll | Fetch exactly the state path of `api.md`, with no query, on the page's own origin. The suite answers it there, and counts the calls. A sign-in may be a true `302` to a login page on the page's own origin. A poll the page gives up on is aborted, so that the browser reports the request as failed |
 | A reload | Load `/` again as a navigation: the suite waits for the `load` event |
 | The clock | The suite stops the page's clock and moves it on by hand (Playwright's `clock`). It also jumps it ahead, where each timer that is due fires once: time is measured from the clock, never by counting ticks. Every timer, and every time the page reads, MUST come from `setTimeout`, `setInterval`, `AbortSignal.timeout()`, `Date` or `performance.now()`. Moves, fades and scrolls run on the browser's own time |
-| A breath | A CSS animation, not `animate()`, of 2000 ms by 40, `ease-in-out`: on `#health i`, and on the GO TO KEYBOARD Card. The suite knows a breath by those two numbers, and reads `ease-in-out` from the computed `animation-timing-function`. It is the only CSS animation on either element. Neither runs when the box does not say LIVE, or under reduced motion. The two have the same `currentTime`, and a good poll sets both back by whole cycles. Its depth is in its keyframes: the dot's `opacity` and its size, by any means that changes its box, and the Card's `filter`, which computes to `none` or to `brightness()` alone. The suite pauses a breath and moves it to a point of its cycle by hand |
+| A breath | A CSS animation, not `animate()`, of 2000 ms by 40, `ease-in-out`: on `#health i`, and on the GO TO KEYBOARD Card. The suite knows a breath by those two numbers, and reads `ease-in-out` from the computed `animation-timing-function`. It is the only CSS animation on either element, and once the page is at rest the only animation or transition of any kind. Neither runs when the box does not say LIVE, or under reduced motion. The two have the same `currentTime`, and a good poll sets both back by whole cycles and leaves their keyframes and timing as they were. Its depth is in its keyframes: the dot's `opacity` and its size, by any means that changes its box, and the Card's `filter`, which computes to `none` or to `brightness()` alone. The suite pauses a breath and moves it to a point of its cycle by hand |
 | A move | Made with `animate()`, so that the suite can tell it from a breath (a CSS animation) and from a CSS transition. One call for each thing that moves. The duration, the easing and the delay are in the call's second argument, an object with `duration`, `easing` and `delay`: not a bare number, not in the keyframes, and not in a timer |
 | A move that waits | Shows its first keyframe until its delay is over (`fill: "backwards"`): a Card still to arrive is out of sight |
 | A move that has ended | Leaves nothing behind. `fill` MUST NOT be `forwards` or `both`: the suite waits until `document.getAnimations()` has no scripted one left |
 | At rest | `#health`, `#warn` and `#pages` have no animation and no transition of their own, and neither has `body` once the reveal's fade has ended: the suite takes that for the end of every change |
-| A fade or a move | A fade has `opacity` in its first keyframe and a move has not: the suite tells the two apart by that. A change that moves nothing on screen makes no call at all, and under reduced motion no change does |
-| A Card's move | On the Card, its copy, or the `.donebar`. `transform` goes from or to `translateX(...)` or `translateY(...)`, and to `none`. A glide that resizes also has `height` in its first and last keyframes, in px, and the `b` of the Title line has a glide of its own with `fontSize` in px, at the same delay |
+| A fade or a move | A fade has `opacity` in its first keyframe and a move has not: the suite tells the two apart by that. A change that moves nothing on screen makes no call at all, and neither does any change under reduced motion or while the page is out of view |
+| A Card's move | On the Card, its copy, or the `.donebar`. `transform` goes from or to `translateX(...)` or `translateY(...)`, and to `none`. A glide that resizes also has `height` in its first and last keyframes, in px, and the `b` of the Title line has a glide of its own with `fontSize` in px, at the same delay. A glide that only resizes starts from `translateY(0px)`. A Card that leaves goes to a `translateX(...)` to the right |
 | The cards' glide around the warning line | Starts in the same task as the change of the line's text: the suite looks as soon as `#warn` has changed, and everything MUST still be where it was. The top of `#pages` moves by the room the line takes, the slots change height with it, and each Title line's font size with its slot. The page MUST allow its animations to be paused and moved on by hand |
 | A change of the health box | Fades by `animate()` on `#health`, `#warn` and `#pages`, started in that order in one task. Out is `[{ opacity: 1 }, { opacity: 0 }]` and in is the reverse, as numbers. On `#pages` the keyframes hold `opacity` and `filter`, between `1` with `grayscale(0)` and `0.4` with `grayscale(1)`. The new state, the text of `#warn` with it, is written in the listener of the `finish` event of the fade-out on `#health`, and not from the promise `finished`, which comes before the event |
 | Reduced motion | Read from `prefers-reduced-motion`, which the suite sets |
