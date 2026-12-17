@@ -110,11 +110,13 @@ auto-merge, and push docs-only changes straight to `main`.
 
 ## Next: V2, when Terry asks for it
 
-Nothing is planned and no epic is in Backlog. Ask Terry what he wants next.
+Nothing is planned and no epic is in Backlog. Ask Terry what he wants next. **Terry named V1 version 1.0 on 2026-12-17**
+(localswim #0105): the tag is `v1.0.0`, and [handoff-1.0.md](handoff-1.0.md) says what it is.
 
-**V2 is a release of its own and has no epic yet.** It MUST NOT start before he says so. Its first decision is his: what to
-build it on, his Go and SQLite design or Cloudflare again (concept.md section 14). Two questions wait for its plan: push
-updates (concept.md section 8, item 14) and two agents reporting one milestone (item 17).
+**V2 is version 2.0, and [vision-2.0.md](vision-2.0.md) is its brief**: the requirements, the clean room rules, his open
+decisions and the start prompt. It MUST NOT start before he says so. **An architect that has read 1.0's source MUST NOT build
+it**, so Terry starts it with a `/clear` or a new session and that prompt. If you were started with that prompt, the vision's
+section 3 outranks anything in this file that tells you to read or run 1.0's code.
 
 **Terry's swipe test** of UX-255 and UX-256 on the iPhone and the iPad is still open; the steps are in those rows. He
 completed #0096 without saying whether he tried it. When he tells you, record the result there by pull request.

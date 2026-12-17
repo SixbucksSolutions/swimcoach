@@ -152,6 +152,9 @@ step per message**, each with the exact command, what he should see, and one que
 
 ## Starting the architect
 
+**For version 2.0, use the prompt in [vision-2.0.md](vision-2.0.md) section 9, never the one below**: 2.0 is a clean room
+build, and the prompt below leads its architect to 1.0's source (localswim #0105).
+
 **On Terry's word**, with `start_session`: `target` `ssh`, `host` the connection's name as
 `list_start_targets` reports it, `cwd` `/home/ubuntu/swimcoach`, title `swimcoach Architect (EC2)`,
 `initiation` `user_asked`, and this prompt:

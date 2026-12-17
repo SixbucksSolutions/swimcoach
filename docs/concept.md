@@ -3,13 +3,13 @@
 Knowledge transfer written 2026-11-13 by the Claude chat that designed swimcoach with Terry (the
 "Architecture chat"), for the chat that builds it in this repo. Everything here comes from that one
 conversation. It was brought into the repo with file paths updated and a screenshots section added
-(section 0.1). Nothing has been built for v1 yet.
+(section 0.1). When it was written, nothing had been built.
 
 > **Update 2026-11-14:** the MVP is now built and shipped (see `docs/planning/RESUME.md` and
 > `docs/qualification/README.md`). **Naming:** in this document's older text, lowercase "v1" (this
 > header, sections 10, 12 and 13, "Out of scope for v1") means what became the MVP. Capital "V1" now
 > means the semi-stable version that follows the MVP and extends its code, and "V2" the greenfield
-> rewrite (section 14).
+> rewrite (section 14). Since 2026-12-17 V1 is also called version 1.0 and V2 version 2.0 (localswim #0105).
 
 ## 0. Read this first: what exists and what does not
 
@@ -856,7 +856,8 @@ Access's token again (`contract/api.md` section 2).
     streaming all day uses about 332,000 GB-s in a 30-day month, of 400,000 included for the whole account.
     An idle object that can hibernate is not billed for duration, so polling costs almost none. No page read
     says what happens to an open stream when its Access session expires, or when an iPad's home-screen web
-    app sleeps and wakes; V2 MUST test both (RFC 2119 keywords).
+    app sleeps and wakes; V2 MUST test both (RFC 2119 keywords). Push cannot pass V1's browser suite unchanged, so when
+    it arrives is a decision for V2's plan (`vision-2.0.md` sections 5 and 6).
 15. **Is a done milestone a GO TO KEYBOARD call? (open, Terry, 2026-11-14).** A done milestone MAY
     become a Needs Terry call, because reviewing a four-hour block's code is keyboard work: "I _do_ need
     to code review a four hour chunk of work which is definitely not something I do on my phone." That
@@ -941,15 +942,17 @@ In order, each replaced by the next:
 
 - [`reference/prototype/README.md`](../reference/prototype/README.md) was last rewritten at the final
   design step and **matches the prototype source.** Nothing in it is outdated relative to that code.
-- **It describes the prototype, not v1.** Every feature it lists is unbuilt in v1.
+- **It describes the prototype, not the product.**
 - "Run it" says `python3 server.py`; on Terry's Windows machines that is `python server.py` or
   `py server.py`.
 - It does not mention the `at` field, the `events` field, or the gaps in section 11.
 
 ## 13. Changes made in the v1 mocks
 
-Design changes in [`mocks/index.html`](../mocks/index.html) relative to the prototype. None is
-confirmed by Terry yet; each is up for review in the mock.
+**This section is history, from 2026-11-13.** Later decisions changed some rows (the good-news green, how names are cut,
+the age in the LIVE box). Where it differs from the UX ledger or `brand.md`, they win (RFC 2119: V2 MUST follow them).
+
+Design changes in [`mocks/index.html`](../mocks/index.html) relative to the prototype, as the mock phase ended.
 
 | Change | Why |
 |---|---|
@@ -966,6 +969,8 @@ confirmed by Terry yet; each is up for review in the mock.
 | One good-news fill: the LIVE box and green cards both use `--ok-fill` `#166534` with pure white text; green-card subtitles lose their 85% opacity | Terry, 2026-11-13: the LIVE box (`#166534`) and the cards (`#15803d`) were two near-identical greens. He asked for one green, kept white on green, and set WCAG AAA for that pairing. White on `#15803d` measured 5.02:1, and the 85% white subtitles 4.09:1, which fails even AA. White on `#166534` measures 7.13:1. **Confirmed by Terry** |
 
 ## 14. Build plan: MVP, then a greenfield V2
+
+**V2's brief is [`vision-2.0.md`](vision-2.0.md)** (localswim #0105, 2026-12-17). This section keeps the decisions it rests on.
 
 Terry's plan, 2026-11-13. RFC 2119 keywords; the capitals are load-bearing.
 

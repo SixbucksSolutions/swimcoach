@@ -3,8 +3,8 @@
 **Resuming work? Read your role's handoff first** ([Roles](#roles-a-keeper-on-the-laptop-an-architect-on-ec2)):
 [`docs/handoff-keeper.md`](docs/handoff-keeper.md) for the keeper on the laptop,
 [`docs/handoff-architect.md`](docs/handoff-architect.md) for the architect on EC2. Any other
-session reads [`docs/planning/RESUME.md`](docs/planning/RESUME.md) first: where things stand, what
-is blocked on Terry, and the next action.
+session reads [`docs/handoff-1.0.md`](docs/handoff-1.0.md) first: what swimcoach is, how it runs and what is open.
+[`docs/planning/RESUME.md`](docs/planning/RESUME.md) is the history.
 
 Guidance for any agent (Claude, Codex, ...) working in this repo. Read this first, then
 [docs/concept.md](docs/concept.md).
@@ -17,8 +17,12 @@ phone. There is no swimcoach agent and no monitoring agent. The full concept
 (displays, card rules, RTR math, localswim lane mapping, architecture, decisions, open questions) is in
 `docs/concept.md`.
 
-## Current phase: MVP accepted, V1 under way
+## Current phase: version 1.0 is released, 2.0 has not started
 
+- **V1 is version 1.0, and V2 is version 2.0** (Terry, 2026-12-17, localswim #0105: "let's call this version 1.0"). 1.0 is the
+  tag `v1.0.0`. [`docs/handoff-1.0.md`](docs/handoff-1.0.md) says what it is, how it runs and how to change it.
+  [`docs/vision-2.0.md`](docs/vision-2.0.md) says what 2.0 is, its clean room rules, Terry's open decisions and the prompt
+  that starts it. 2.0 MUST NOT start before Terry says so.
 - **The MVP is built, deployed, qualified and accepted** (turns T1 to T6, shipped 2026-11-14; Terry
   accepted it the same evening, keeping every live ledger row): a Cloudflare Worker with one
   SQLite-backed Durable Object, in TypeScript, behind Cloudflare Access, at
@@ -96,7 +100,8 @@ once the architect runs; until then the laptop session is the lead, as before.
   > repository wins. Tell me in a few lines where things stand and what you need from me first.
 
   The architect's start prompt is in [docs/handoff-keeper.md](docs/handoff-keeper.md), "Starting the
-  architect"; after a `/clear` on the architect, Terry MAY give it that same prompt.
+  architect"; after a `/clear` on the architect, Terry MAY give it that same prompt. **Version 2.0's architect MUST be started with the
+  prompt in [docs/vision-2.0.md](docs/vision-2.0.md) section 9 instead**, which holds the clean room.
 
 ## Repo map
 
@@ -106,6 +111,8 @@ RFC 2119 keywords; the capitals are load-bearing.
 |---|---|
 | `docs/concept.md` | The concept and knowledge transfer. Keep it current when decisions change |
 | `docs/brand.md` | The brand guide: mark, wordmark, typeface, colors, motion, voice. Check it before adding any visual |
+| `docs/handoff-1.0.md` | What version 1.0 is, how it runs, how to change it and what is open |
+| `docs/vision-2.0.md` | What version 2.0 is: its requirements, its clean room rules, Terry's open decisions, when it is done, and the prompt that starts it |
 | `docs/handoff-keeper.md`, `docs/handoff-architect.md` | The keeper's and the architect's handoffs: who each is, what each owns, how it starts fresh after a `/clear`, and where things stand |
 | `docs/planning/post-mvp.md` | Work punted to after the MVP. Punt real-but-not-needed work here instead of building it (Terry: press that button often) |
 | `docs/qualification/` | The MVP-12 qualification record: what passed, where, and the gaps V2 MUST close |

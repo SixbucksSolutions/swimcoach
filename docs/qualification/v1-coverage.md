@@ -536,7 +536,7 @@ These are V1's own business. V2 MAY do otherwise, and T03 SHOULD NOT spend a row
 - The order of `problems`. Codes and paths are the interface, and the cases compare them without order.
 - `trend.minutes` rounds half to even; the stored columns, indexes and the migration of samples from before API 2026-12-15 (V2 starts with none, api.md section 10).
 - The names of the two session-storage records; how long the Access signing keys are cached; log text.
-- The CLI's version, which prints 0.0.0, and Commander's own wording.
+- The CLI's version, the number it prints, and Commander's own wording.
 - HEAD and OPTIONS get 405, which api.md section 3 already implies.
 
 ## 7. The full mapping

@@ -8,10 +8,10 @@ phone or tablet and can see at a glance whether everything is still moving and w
 
 <img src="docs/img/display-1-all-projects.png" alt="The all-projects display, rendered from the prototype on sample data" width="280">
 
-> **Status:** V1 is live (a Cloudflare Worker behind Cloudflare Access) and in daily use. It grew from
-> the MVP that Terry accepted on 2026-11-14, whose record is in
-> [docs/qualification/](docs/qualification/README.md). V2 follows: a cleanroom rebuild of what V1 does
-> ([docs/concept.md](docs/concept.md) section 14).
+> **Status:** version 1.0 is live (a Cloudflare Worker behind Cloudflare Access) and in daily use:
+> [docs/handoff-1.0.md](docs/handoff-1.0.md). It grew from the MVP that Terry accepted on 2026-11-14, whose
+> record is in [docs/qualification/](docs/qualification/README.md). Version 2.0 follows: a clean room rebuild
+> of what 1.0 does ([docs/vision-2.0.md](docs/vision-2.0.md)).
 
 ## Agents Directed To Post Updates
 

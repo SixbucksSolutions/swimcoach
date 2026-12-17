@@ -60,8 +60,8 @@ tabular-nums` so they do not jitter.
 ## 5. Color
 
 The palette has three parts: **four core brand colors**, a **neutral ramp**, and **status colors**. Every
-color in the page MUST come from a token in `public/css/base.css` `:root`, and the token MUST be listed
-here. (The approved mock, `mocks/index.html`, has its own copy; the page's are the ones in force.) A new
+color in the page MUST come from a token (V1's are in `public/css/base.css` `:root`), and the token MUST be listed
+here, so V2 needs only this section. (The approved mock, `mocks/index.html`, has its own copy; the page's are the ones in force.) A new
 hex needs a reason written in this section first. Applied 2026-11-13, when the mock's 45 one-off colors
 were folded into these tokens.
 

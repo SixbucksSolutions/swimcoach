@@ -180,7 +180,8 @@ gap 1 to MUST**, for the reason in the table. Rows B listed as untested or inter
 rank (A12, A40, S10) MAY be carried on gap 8's reasoning; C27 (the CLI in cmd, PowerShell and POSIX
 shells) is in gap 1.
 
-**Closed since:** gap 1, on 2026-12-16, by the command suite in `acceptance/cli/` (localswim #0092), which CI runs on
+**Closed since:** gap V, at the T6 close (section 8). Gap 4 MAY be carried as a black-box check only: V2 MUST still cover each
+Access check with tests of its own (`contract/api.md` section 2). Gap 1, on 2026-12-16, by the command suite in `acceptance/cli/` (localswim #0092), which CI runs on
 every pull request. C27's cmd and PowerShell need Windows, which CI does not have: the keeper ran the suite
 in cmd on Terry's laptop the same day, at `c5bac67` with Node 26.13.0, and all 53 cases passed in 19 seconds. A change
 to the command or the suite is proven there only by running it there again. Exit 1 (C16) cannot be provoked from
@@ -190,14 +191,14 @@ one running service. CI runs it on every pull request too.
 
 **The bar V2 MUST clear**, as `docs/concept.md` section 14 asks:
 
-- Both suites, unchanged, MUST pass against V2: API `clock-free` and UI on V2's production, API
+- The API and browser suites, unchanged, MUST pass against V2: API `clock-free` and UI on V2's production, API
   `full` and UI on its test deployment, with no case removed, skipped or weakened.
 - The command suite (`acceptance/cli/`), unchanged, MUST pass against V2's command, on Linux and on Windows.
 - The live suite (`acceptance/live/`), unchanged, MUST pass against V2's command, service and page together.
 - The gaps marked MUST close above MUST each have a black-box check that V2 passes.
 - The ledger rows no suite checks MUST be observed again on the device each one names. The MVP had 4.
-  V1 has UX-163, UX-164, UX-166, UX-171 and UX-172 on the iPhone, and the wake lock, UX-213 on the iPhone
-  and UX-217 on the iPad, until a case covers it ([`v1-coverage.md`](v1-coverage.md#b3), B3).
+  V1 has UX-163, UX-164, UX-166, UX-171 and UX-172 on the iPhone. The wake lock (UX-213 and UX-217) has had cases
+  since 2026-12-17 ([`v1-coverage.md`](v1-coverage.md#b3), B3).
 - One hard swipe moving one display MUST be tried on both devices
   ([`v1-coverage.md`](v1-coverage.md#a5), A5), since no browser case can prove it.
 - Terry's visual acceptance is a gate of its own, beside the suites (`docs/concept.md` section 14).
