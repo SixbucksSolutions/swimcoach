@@ -294,8 +294,11 @@ Every value below, and every stored sample it reads, is read in these three ways
 - **The clock is read against the cap now in force.** Every sample's clock is its `active_hours` divided by
   the newest report's `cap_hours`, so a raised cap does not turn the clock back.
 
-Reports sent in one pause share one moment in active time. Each of their samples counts, and when several are
-equally close to the look-back the first received is the comparison sample.
+Reports sent in one pause share one moment in active time. Each of their samples counts.
+
+**The comparison sample,** which `trend` sets the newest against: of the samples at least `min_history_minutes`
+older than the newest, the one closest to `trend_minutes` older; on a tie, the first received. A sample less than
+`min_history_minutes` older MUST NOT be taken, even when it is closer to `trend_minutes`.
 
 | Field | Rule |
 | --- | --- |

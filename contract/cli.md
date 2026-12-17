@@ -190,16 +190,18 @@ words, because agents and Terry read them.
 | Exit 2, field flags left out of `report` | `Missing required flags: --project, --completed.`, then `Every status update is complete and no flag has a default; run swimcoach help report for the list.` |
 | Exit 2, a `--file` that cannot be used | `The report from <path> cannot be read.`, `... is not valid UTF-8.` or `... is not valid JSON.`, with `standard input` as the path of `-` |
 | Exits 3 and 4 | `The server refused the request (404 not_tracked).`, then the server's `message`, then one line per problem |
-| Exit 5 | `Authentication failed: the server answered 403.` or `Authentication failed: the server redirected (302) to an interactive login.`, then the server's `message` if it sent one, then `Terry must check the service token in the config file and the Access policy.` |
+| Exit 5, a `401` or `403` | `Authentication failed: the server answered 403.`, then the server's `message` and one line per problem if it sent them, then `Terry must check the service token in the config file and the Access policy.` |
+| Exit 5, a redirect | `Authentication failed: the server redirected (302) to an interactive login.`, then `Terry must check the service token in the config file and the Access policy.` |
 | Exit 6 | One sentence that names the config file and what is wrong with it, for example `The config file <path> is missing or cannot be read as UTF-8.` |
 | Exit 7, no whole answer arrived | `The request timed out after 15 seconds.` or `The connection failed (ECONNREFUSED).`, then `The next push will replace this one.` |
-| Exit 7, an error in the contract's shape | The server's `message`, then `The server answered 500 (internal).` |
+| Exit 7, an error in the contract's shape | The server's `message`, then one line per problem if it sent any, then `The server answered 500 (internal).` |
 | Exit 7, any other answer | `The server answered 502 with a response that is not this contract's JSON.` |
 
 - **A problem is named the way the report was given.** From flags it is named by its flag, `Problem with
   --cap-hours: ...`. From `--file` it is named by its JSON Pointer, `Problem at /cap_hours: ...`. A problem of
   the whole body is `Problem at the body: ...` either way. This holds for what the CLI refuses itself and for
   the server's `problems`.
+- **Nothing a redirect carries is printed,** not even a `message` in its body.
 
 ## 5. Configuration and the token file
 

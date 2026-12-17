@@ -125,7 +125,7 @@ wrong one). Use these names in docs, code comments and conversation:
 | **Card display area** | Everything below the status line on the overview: the slot grid |
 | **Card** | One project in the card display area, or the GO TO KEYBOARD slot |
 | **Title line** | A card's first line: the project name, or GO TO KEYBOARD |
-| **Detail blurb** | The one or two smaller, indented lines under the title line: the card's reason or ask |
+| **Detail blurb** | The one or two smaller, indented lines under the title line: the card's reason, or the red projects' names on GO TO KEYBOARD. Never the ask |
 
 ## 3. The concept: displays
 
@@ -310,7 +310,7 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   the list and become one slot in row one: red, breathing, the title GO TO KEYBOARD, and the red
   projects' names as its detail line ("..." if they do not all fit). Tap goes to the first one. The
   remaining cards keep their order below it, even if a project between them went red. **No space is
-  reserved for it:** with nothing red, row one is the first green or yellow card. The breathing red is
+  reserved for it:** with nothing red, row one is the first card, green, yellow or gray. The breathing red is
   confirmed: Terry, "chefs kiss to draw my eye." Each red project's own display still shows its full ask.
 - **GO TO KEYBOARD breathes in step with the LIVE dot.** Terry, 2026-11-13. Same 2 s `ease-in-out` cycle
   peaking together, same 40 cycles (UX-211; 8 at the 10 s poll, 20 at the 30 s poll, 15 until card
@@ -351,8 +351,8 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
 - **The name sits top-left on one line; the status below it gets two lines in a full slot.** Terry,
   2026-11-13: "Rather get two lines of smaller status than '...' as the '...' defeats the purpose of the
   detail update." The status is 14 px, weight 500; the RTR block stays centered on the right. The title line's box
-  starts 15.4 px below the card edge in both slot sizes, so the name's capitals start about 19 px below it,
-  close to the 18 px to their left (UX-170).
+  starts 15.4 px below the card edge in a full slot (UX-170) and 16.1 px below it in a half slot, so the
+  name's capitals start about 19 px below the edge in both, close to the 18 px to their left.
 - **The name MUST stay on one line.** A name too long for its column shrinks its font until it fits,
   down to 14 px, then ends in "...". Terry: "It'll incentivize me to use shortened names for localswim."
   Full slots set names at 24 px, half slots at 20 px. In a full slot the 52 px RTR leaves the name about
@@ -378,9 +378,10 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   back together. (Card #0049: the health box is now 34 px tall around the same center, so it sits 10 px
   below the top and the card display area starts 20.8 px below it; the card display area itself did not
   move, UX-202.)
-- **Inside a card, 18 px below the last detail-blurb line, and the title line's box 15.4 px from the top
-  edge** at the content minimum (UX-170): 101.7 px for a full card with two blurb lines, 83.5 px for a half
-  card with one. A shorter screen scrolls rather than cutting into it.
+- **Inside a full card, 18 px below the last detail-blurb line, and the title line's box 15.4 px from the top
+  edge** at its content minimum, 101.7 px with two blurb lines (UX-170). A half card's minimum is 83.5 px with
+  one blurb line, and there the two are about 21.8 px and 16.1 px. A shorter screen scrolls rather than
+  cutting into it.
   **Correction:** this request was first misread as "more room below the detail blurb" and built as
   22 px inside every card. It was reverted the same day, and the screen-part names in section 2 were
   agreed so it does not happen again.
@@ -406,6 +407,9 @@ Card states, first match wins:
 | 5 | Gray | Too early to call | Name, "Too early to call", RTR if it has one, no arrow |
 | 6 | **Green** | Everything else: the call is "On time", or a small block is within its hours | Name, RTR, arrow, nothing else |
 
+- **The rows were renumbered on 2026-12-17** (localswim #0098). Ledger rows UX-001 to UX-236 cite the old
+  numbers: old row 3 (yellow) is row 4, old row 4 (gray) is rows 3 (silent) and 5 (too early), and old row 5
+  (green) is row 6. Rows 1 and 2 did not change.
 - **`contract/api.md` 6.6 is the exact table,** and the server sends each state's `color` and `reason`.
 - **A milestone with 0 active hours has no RTR** (api.md 6.3), so its gray card shows the words alone
   (UX-270, UX-276).
@@ -415,8 +419,8 @@ Card states, first match wins:
 
 - **Gray means "not enough FRESH data to signal green/yellow."** Terry, 2026-11-14, at the MVP-08 phone
   check: "let's change agent silent to the 'too early to call' gray. We can describe that color as 'not
-  enough FRESH data to signal green/yellow'." Until then a silent agent's card was yellow and listed in
-  row 3. A silent card still outranks every yellow rule (api.md 6.6 row 3), and like a too-early card
+  enough FRESH data to signal green/yellow'." Until then a silent agent's card was yellow, one of the
+  yellow rules. A silent card still outranks every yellow rule (api.md 6.6 row 3), and like a too-early card
   it draws no arrow (UX-276, the Lead's call: an arrow is a signal). The change moved the API date to
   2026-11-14 (api.md, Versioning).
 
@@ -458,8 +462,9 @@ Top to bottom:
 8. Footer: last ticket move, last report time, reporting agent.
 
 **A small block's display** (fewer than 3 tickets) has no RTR, chart or projection tiles: the words of its
-state, such as "Under budget" or "Over budget", take the hero, and the needs-you text, Work against time,
-Swimlanes and the footer stay (UX-140, UX-273).
+state, such as "Under budget" or "Over budget", take the hero, and the needs-you text, the stale-agent warning,
+Work against time, Swimlanes and the footer stay (UX-140, UX-273). On a red one, as on any red display, the hero
+shows the call the project would have without the ask, and the ask is only in the needs-you text (api.md 6.6).
 
 ### 3.4 Loading: no render flicker
 
@@ -513,7 +518,9 @@ are load-bearing.
 
 ### 4.2 Trend (the arrow)
 
-- Take the newest sample and the sample closest to 60 active minutes older (`trend_minutes`).
+- Take the newest sample and a comparison sample. Of the samples at least 45 active minutes older than the
+  newest (`min_history_minutes`), the comparison sample is the one closest to 60 (`trend_minutes`); on a tie,
+  the first received. A sample less than 45 minutes older is never taken, even when it is closer to 60.
 - The names in code font here and in 4.6 and 4.7 are constants of the server, sent to the page in `thresholds`
   (api.md 6.8). The prototype read them from environment variables; V1 has no such setting.
 - `delta = RTR_now - RTR_then`.
@@ -700,8 +707,9 @@ the threshold settings, and `events`.
 
 ### 6.4 Storage
 
-**Prototype only.** V1 keeps milestones and their samples in one Cloudflare Durable Object, with no events; only
-samples older than 14 days are deleted (`contract/api.md` section 10). V2 MAY choose its own storage (RFC 2119).
+**Prototype only.** V1 keeps milestones and their samples in one Cloudflare Durable Object, with no events. `stop`
+deletes a milestone and its samples, and samples older than 14 days are deleted once a day (`contract/api.md`
+sections 5 and 10). V2 MAY choose its own storage (RFC 2119).
 
 SQLite file, WAL mode, default `data/swimcoach.db`.
 

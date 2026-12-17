@@ -216,8 +216,8 @@ prototype's value. D1 is decided, so it is not here: see "Expected keys".
    changed with it (API 2026-12-15).
 3. **"At least 4 samples lie in that span" (concept.md section 4.6): settled by V1.** The concept now says
    what the prototype and V1 do. The prototype counts the samples
-   from the comparison sample (the one closest to 60 minutes back) through the newest, both included,
-   not the samples in the 45-minute history span. The concept's old wording allowed either reading.
+   from the comparison sample (of those at least 45 minutes back, the one closest to 60) through the
+   newest, both included, not the samples in the 45-minute history span. The concept's old wording allowed either reading.
    `four-samples` holds the prototype's: it has only 3 samples in the 45 minutes.
 4. **No time span gives no chance (concept.md section 4.4).** The concept says only that no time left
    gives 0. `chance_to_finish()` also returns 0 when the clock did not move over the look-back. No

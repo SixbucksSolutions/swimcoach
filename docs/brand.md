@@ -117,7 +117,7 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
 | `--ok-fill`, `--ok` | Good news: LIVE, on time | `#1B6445` | white, full opacity at rest | 7.11:1, AAA |
 | `--risk` | Needs attention: running late, a small block over its hours, stalled, toss-up. Not bad, but slipping in a direction Terry wants to know about | `#facc15` | `#231a00` | 11.25:1 |
 | `--bad-fill`, `--bad` | Needs Terry | `#dc2626` | white | 4.83:1, **not yet AAA** |
-| `--done` (`= --dim`) | Finished: the words on a done project's display | none, on `--bg` | `--dim` | 7.44:1 |
+| `--done` (`= --dim`) | Finished: on a done project's display, the words, the big RTR, the chart's line and the Work bar | none, on `--bg` | `--dim` | 7.44:1 |
 
 - **Color follows message: same message, same color; different message, different color.** This is
   the principle behind both the greens and the amber (section 3).
