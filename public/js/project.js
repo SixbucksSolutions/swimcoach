@@ -17,6 +17,7 @@ import {
   TONE,
   TREND,
 } from "./format.js";
+import { asksNow } from "./words.js";
 
 /**
  * The lanes that become rows, in board order. Completed is never a row (Terry, 2026-11-13; UX-093,
@@ -249,11 +250,11 @@ export function renderProject(card, view) {
   const tone = TONE[card.level];
   let html = `<button class="back" data-go="${ALL}">&lsaquo; All projects</button><h2>${esc(card.title)}</h2>`;
   html += hero(card, tone);
-  if (card.needsMe !== null) {
+  if (asksNow(card)) {
     html += `<div class="flag me"><b>Go to keyboard:</b> ${esc(card.needsMe)}</div>`;
   }
   if (card.stale) {
-    html += `<div class="flag st">No report for ${dur(card.silentSeconds)}. The monitoring agent may have stopped.</div>`;
+    html += `<div class="flag st">No report for ${dur(card.silentSeconds)}. Its agent may have stopped.</div>`;
   }
   if (card.mode === "ratio") {
     html += `<h4>RTR today</h4>${chart(card, tone)}`;

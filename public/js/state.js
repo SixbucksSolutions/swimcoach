@@ -7,7 +7,7 @@
 // toView() MUST throw on a body missing a field it reads (or holding the wrong type there), so a
 // half-deployed or foreign body counts as a failed poll rather than painting a wrong board.
 
-import { reasonPastAsk, wordsFor } from "./words.js";
+import { asksNow, reasonPastAsk, wordsFor } from "./words.js";
 
 /** @import { CardView, Dir, View } from "./view.js" */
 
@@ -395,6 +395,6 @@ export function toView(body) {
       minBlockUsed: num(t, "min_block_used", tp),
     },
     cards,
-    asking: cards.filter((c) => c.needsMe !== null).length,
+    asking: cards.filter(asksNow).length,
   };
 }

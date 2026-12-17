@@ -101,12 +101,12 @@ function cancelDeparture() {
   endDeparture();
 }
 
-/** @returns {ScrollBehavior}  a glide back to the overview, or a jump under reduced motion */
-function returnBehavior() {
+/** @returns {ScrollBehavior}  a glide between displays, or a jump under reduced motion (UX-281) */
+function glideBehavior() {
   if (reduced()) {
     return "auto";
   }
   return "smooth";
 }
 
-export { cancelDeparture, depart, departedKey, departedSection, endDeparture, returnBehavior };
+export { cancelDeparture, depart, departedKey, departedSection, endDeparture, glideBehavior };

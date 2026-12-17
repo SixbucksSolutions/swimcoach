@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import afternoon from "../../contract/schemas/examples/state.afternoon.json" with { type: "json" };
-import { cancelDeparture, depart, departedKey, endDeparture } from "../../public/js/departed.js";
+import {
+  cancelDeparture,
+  depart,
+  departedKey,
+  endDeparture,
+  glideBehavior,
+} from "../../public/js/departed.js";
 import { dotsHtml } from "../../public/js/nav.js";
 import { toView } from "../../public/js/state.js";
 
@@ -72,6 +78,19 @@ describe("a departed display (localswim #0037)", () => {
     expect(departedKey()).toBeNull();
     vi.advanceTimersByTime(6000);
     expect(back).not.toHaveBeenCalled();
+  });
+});
+
+describe("the glide between displays (UX-281)", () => {
+  it.each([
+    [false, "smooth"],
+    [true, "auto"],
+  ])("with reduced motion %s scrolls %s", (matches, want) => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: matches && query === "(prefers-reduced-motion: reduce)",
+    }));
+    expect(glideBehavior()).toBe(want);
+    vi.unstubAllGlobals();
   });
 });
 
