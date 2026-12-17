@@ -9,8 +9,8 @@ find things on the page, change them and watch them move. RFC 2119 keywords; the
   in what, the style sheets, and whether anything is drawn by script or by the server. Where a tag, a parent or
   an order is needed, the table says so; where it says nothing, V2 chooses.
 - **This page names things; it does not say how they look or behave.** That is `ux-ledger.md`.
-- A case MUST NOT use a hook that is not here. `npm run check` proves it
-  ([How the list is held](#how-the-list-is-held)).
+- A case MUST NOT use a hook that is not here. `npm run check` checks the names, and a reviewer MUST check the
+  rest ([How the list is held](#how-the-list-is-held)).
 
 ## Reading the tables
 
@@ -199,24 +199,27 @@ list by hand.
 
 ## How the list is held
 
-`acceptance/ui/selftest/` reads the code of both suites and this page, in `npm run selftest --prefix acceptance`,
-which `npm run check` runs. It does not run a browser. It fails, with the file and line, when:
+`acceptance/ui/selftest/hook-names.ts` reads the strings in the code of both suites as text, template strings and
+the page script in them included, and collects every `.class`, `#id`, `--property` and `[attribute]`. It runs in
+`npm run check`, with no browser. It fails, with the file and line, when:
 
-- a selector, a class, an id, a tag, an attribute, a custom property, an event or a replaced call in the suite
-  is not in a table above, or asks for a child or a place the table does not give;
-- it cannot tell what a call looks for, because the name is worked out as the case runs;
-- a row above is used by nothing.
+- a name in the suites is in no table of hooks above;
+- a class, an id, a custom property or an attribute in those tables is used by no case.
 
-It follows names through constants, parameters, helpers and page script held in strings. Where a case reads an
-element's own class, id or tag, and the check cannot see what it is held against, the case says so beside the
-line, and the check reads the hooks there:
+**What it cannot see, so a reviewer MUST look for it** in every change to a case:
 
-```ts
-// Page hooks: .nm > b, .nm > span (the two tags the list below MUST be)
-```
+- **Tags, parents and order.** It knows names, not places. `.nm > b`, `header > *`, "the second child" and an
+  element's tag pass unseen, and so does a listed name used inside an element the table does not give.
+- **Names put together as the case runs**, such as `"." + kind`, and names written without their mark, such as
+  `el.id === "health"` or `getElementById("health")`. It does see the name in `classList.contains("loading")` and
+  in `getAttribute("style")`.
+- **Events** the suite sends, and **browser calls it replaces**. Each MUST have a row in its own table above.
+- **What a name's value is expected to be**: the third column of the tables, and everything under
+  [Mechanisms](#mechanisms).
+- **A name in a sentence**: a string that starts with a capitalized word is taken for a message to a person. A
+  name with the form of a file ending, a six-digit color or a command's flag is passed over too.
 
-`none` in place of the hooks says the name decides nothing.
+A case that uses one of these and is missed costs V2 one failed case and one added row here.
 
-**What it cannot see**, so a reviewer MUST: what an attribute, a class list or a text is expected to say (the
-third column above), everything under [Mechanisms](#mechanisms), and a missing row whose element another row
-still names, as `#warn[style]` names `#warn`.
+Until the open branches are in, a fuller reader in `acceptance/ui/selftest/hooks/` also runs. It follows names
+through the code, and reads the `// Page hooks:` notes beside the lines it cannot follow.

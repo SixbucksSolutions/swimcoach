@@ -95,13 +95,13 @@ node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <
 
 The browser suite in `ui/` and the live suite find things on the page by ids, classes and structure, and watch
 them through a few browser mechanisms. [`contract/page-hooks.md`](../contract/page-hooks.md) lists every one, and
-V2's page MUST provide them. `ui/selftest/` reads both suites and fails when a case uses a name that is not on the
-list, or when it cannot tell which name a case uses. When it does:
+V2's page MUST provide them. `ui/selftest/` fails when a string in either suite names a class, an id, a custom
+property or an attribute that is not on the list.
 
 - A case SHOULD look for what Terry sees instead: a text, a color, a position.
 - A name the case does need MUST get a row in the list, in the same pull request.
-- A new way of asking the page for something MUST get a line in `ui/selftest/plants.ts`, which proves the check
-  sees it.
+- So MUST a tag, a parent, an order, an event or a replaced browser call, which the check cannot see. The list
+  says what else it cannot see, and a reviewer MUST look for those.
 
 ## Files
 
