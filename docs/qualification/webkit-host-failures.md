@@ -467,10 +467,10 @@ lock held, and the packages a try finished stay on disk for the next. After the 
 drops the first line of the runner image's own mirror list, the cloud's mirror, which leaves
 Ubuntu's `archive.ubuntu.com` and `security.ubuntu.com`; apt checks each package against Ubuntu's
 signed index, whichever server sent it. After the last try `check` fails with an error that says
-which download failed, how, and where its output is. At worst the timed parts take
-27.5 minutes of the job's 45. (Until #0101 the error named a slow mirror or a slow Playwright server as the likely
-cause, whatever had failed, Playwright's retries had 120 s too, and the worst was 23.5 minutes.) The packages of a failed job are not kept for its re-run: the cache is
-saved only when a job passes.
+which download failed, how, and where its output is. At worst the timed parts take 27.5 minutes of
+the job's 45. (Until #0101 the error named a slow mirror or a slow Playwright server as the likely
+cause, whatever had failed; Playwright's retries had 120 s too, and the worst was 23.5 minutes.) The
+packages of a failed job are not kept for its re-run: the cache is saved only when a job passes.
 
 A throwaway workflow tested the final step on runners, 49599668811, on 2026-12-15 from 12:14pm to
 12:28pm Eastern, deleted with its branch after the run. A crawl was forced with a local server that
@@ -483,19 +483,20 @@ passed the files on at 110 kB/s: the packages only, not apt's index files, so no
 | Warm, the cold job's caches | 224 packages cached, 76 kB to download from this runner's AWS mirror | 44 s | 153 of 153 |
 | First mirror crawls | Stopped at 180 s; the retry took the other 171 MB from `archive.ubuntu.com` in 50 s | 279 s | 153 of 153 |
 | Playwright's server crawls once | Stopped at 120 s; the retry took about 6 s | 160 s | 153 of 153 |
-| Every mirror crawls | Three tries, then `check` failed with the error above | 799 s | Not run |
+| Every mirror crawls | Three tries, then `check` failed with the error of that time, which blamed a mirror | 799 s | Not run |
 
 An earlier round, 49596974761, from 12:01pm to 12:12pm, gave the retries 180 s too. In it a runner's
 real Azure mirror crawled unforced, 13 MB in 180 s, and the retry took the other 177 MB from
 `archive.ubuntu.com` in 30 s. In another of its jobs `archive.ubuntu.com` itself served about 147 MB in
 180 s, and the third try finished; that is why a retry now gets 300 s.
 
-**The step reads Ubuntu's package sources only (#0101).** GitHub's image also lists sources this job
-installs nothing from, and `apt-get update` fails when any one of them does. On 2026-12-16, in the first attempt of
-run 49916058936, `packages.microsoft.com` answered 403 on all three tries, and `check` failed before any test
+**The step reads Ubuntu's package sources only (#0101).** GitHub's image also lists Microsoft's
+package source, which this job installs nothing from, and `apt-get update` fails when a source answers
+with an error such as 403. On 2026-12-16, in the first attempt of run 49916058936,
+`packages.microsoft.com` answered 403 on all three tries, and `check` failed before the browser suite
 ran, with an error that blamed an Ubuntu mirror. An apt setting the job writes now makes apt read
-`/etc/apt/sources.list.d/ubuntu.sources` and no other source file, and the log lists what it reads. If an image
-ever lacks that file, apt reads every source as before, and the job warns.
+`/etc/apt/sources.list.d/ubuntu.sources` and no other source file, and the log lists what it reads. If
+an image ever lacks that file, apt reads every source as before, and the job warns.
 
 **How the caches age.** A cache that a pull request saves is scoped to that pull request, so the first
 push to `main` after PR #88 merged ran cold: attempt 1 stalled, as above, and attempt 2 saved the

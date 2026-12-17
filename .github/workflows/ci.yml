@@ -88,10 +88,10 @@ jobs:
           mkdir -p ~/.cache/apt-archives/partial
           printf 'Dir::Cache::archives "%s";\nAPT::Keep-Downloaded-Packages "true";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/apt-archives" | sudo tee /etc/apt/apt.conf.d/99swimcoach-archives
           find ~/.cache/apt-archives -maxdepth 1 -name '*.deb' | wc -l | xargs echo "Cached packages:"
-      # GitHub's image also lists package sources WebKit needs nothing from, Microsoft's among them, and
-      # one that fails makes `apt-get update` fail: packages.microsoft.com answered 403 three times on
-      # 2026-12-16, and the job failed before any test ran (record, E8). So apt reads Ubuntu's own
-      # source file and no other, for this job only.
+      # GitHub's image also lists Microsoft's package source, which WebKit needs nothing from, and a
+      # source that answers with an error makes `apt-get update` fail: packages.microsoft.com answered
+      # 403 three times on 2026-12-16, and the job failed before the browser suite ran (record, E8). So
+      # apt reads Ubuntu's own source file and no other, for this job only.
       - name: Read only Ubuntu's package sources
         run: |
           sources=/etc/apt/sources.list.d/ubuntu.sources
