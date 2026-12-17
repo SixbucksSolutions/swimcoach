@@ -233,7 +233,7 @@ reporter prints nothing, so there is no line to wait for.
 first code review](qualification/code-review-1.0.md). Releases v0.07 to v0.11 are completed by Terry, and all their
 milestones are ended. The flaky UX-188 browser
 case is fixed (card #0106). Cards #0105 and #0106 wait in Ready For Review for Terry. No dev lead is running, no turn lease is open, and no story is in work. `scripts/milestones.json` is
-empty and the reporter is stopped, until the next release. Your own lease ends at 3:48pm today; after that, ask the keeper.
+empty and the reporter is stopped, until the next release. Your own lease ends at 10:59pm today; after that, ask the keeper.
 If a line here is stale, `git log` and the board are right. **An architect that has read 1.0's source MUST NOT build 2.0.**
 
 | What | State |
