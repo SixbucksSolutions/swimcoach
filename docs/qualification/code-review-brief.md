@@ -10,7 +10,8 @@ RFC 2119 keywords; the capitals are load-bearing.
 
 - **Two reviewers for each version, working apart.** Each is a fresh `Opus/high` agent that wrote none of the code, and neither sees
   the other's report.
-- **A reviewer MUST NOT be told what result anyone hopes for**, or that another version exists.
+- **A reviewer MUST NOT be told what result anyone hopes for.** It gets the two sections below, word for word, and MUST NOT read
+  this section or `docs/vision-2.0.md`.
 
 ## What to read
 
