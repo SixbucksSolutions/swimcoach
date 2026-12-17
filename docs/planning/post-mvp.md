@@ -10,6 +10,9 @@ often/aggressively" (Terry, 2026-11-14). RFC 2119 keywords; the capitals are loa
 - The gaps V2 MUST close are not repeated here: they live in the qualification record,
   [`docs/qualification/README.md`](../qualification/README.md).
 
+**Since 2026-12-17 a new idea goes on a card in the board's Backlog lane instead** (Terry: "Record all extra stuff in backlog so
+we don't lose it"; `docs/vision-2.0.md` section 1). The entries below stay here.
+
 ## Entries
 
 | Item | Source | Why it can wait |

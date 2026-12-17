@@ -10,8 +10,15 @@ RFC 2119 keywords; the capitals are load-bearing.
 
 ## 1. What 2.0 is
 
-**swimcoach 2.0 does what 1.0 does, built again from nothing, and built right.** A person who uses 1.0 today SHOULD
+**swimcoach 2.0 does what 1.0 does, built again from nothing, and built right.** A person who uses 1.0 today MUST
 NOT be able to tell which one they are looking at.
+
+**2.0 is a strict drop-in for 1.0** (Terry, 2026-12-17, localswim #0107): "We need to strictly limit 2.0 to a 1.0 dropin with zero
+externally visable changes", and "2.0 needs to be apples to apples 1.0 with zero scope creep". So 2.0 MUST NOT change
+anything that Terry, an agent or a suite can see from outside: the page, the API, the command and its words, the address
+and the sign-in. The number `swimcoach --version` prints is the one exception. **Everything else that comes up goes on a
+card in the board's Backlog lane** (Terry: "Record all extra stuff in backlog so we don't lose it"). On 2026-12-17 those
+are #0108 to #0113.
 
 Terry's words, 2026-12-16 (localswim #0080):
 
@@ -54,9 +61,7 @@ requirements phase.
 - **A 1.0 defect that the documents call a defect MUST NOT be copied.**
   [`v1-coverage.md`](qualification/v1-coverage.md) section 5 lists those found, and all but one are fixed. The other,
   a phone turned sideways, does not bind 2.0. [`handoff-1.0.md`](handoff-1.0.md) section 7 lists 1.0's known limits:
-  2.0 is not asked to reproduce one, and by Terry's test in [section 6](#6-terrys-decisions) it MUST NOT
-  add behavior to cure one. It MAY avoid one by how it is built, where the contract already allows that, as with page
-  files named by their content (UX-268).
+  2.0 is not asked to reproduce one, and MUST NOT set out to cure one (localswim #0112).
 
 ## 3. The clean room
 
@@ -157,7 +162,8 @@ Two requirements read like design choices, and are not open.
 [`planning/2.0-questions.md`](planning/2.0-questions.md).
 
 **His test for anything 2.0 might add: is it in 1.0? "If no then they stay out"** (Terry, 2026-12-17, asked about backups and
-an alarm). It settles every such question, so an architect SHOULD NOT bring him one again.
+an alarm). It settles every such question, so an architect SHOULD NOT bring him one again, and MUST put the idea in
+Backlog instead ([section 1](#1-what-20-is)).
 
 **Decided: 2.0 lives in a new public repository, `swimcoach-2`** (Terry, 2026-12-17, localswim #0107: "Yes, new repo"). It
 is made only once he has approved the plan. What follows from it:
@@ -178,7 +184,7 @@ is made only once he has approved the plan. What follows from it:
 work one agent per project at any time", and "I may switch agent, but agents have a mutex on a project"). Hours that go
 down start the trend again, as `api.md` 4.4 step 4 says. His answer also takes the fix off 2.1's list. A switch of agent
 can lower the hours once, which costs up to 45 minutes of work at Too early to call; telling agents to carry on from the
-last hours would avoid it ([`planning/2.0-questions.md`](planning/2.0-questions.md), item 12).
+last hours would avoid it, and waits in Backlog (localswim #0111).
 
 **Decided: a done milestone stays the quiet GO CODE REVIEW line** (Terry, 2026-12-17, localswim #0107: "Keep it quiet"),
 as 1.0 does it. A louder version would be a change of its own, after 2.0.
@@ -235,21 +241,18 @@ keeps its identity and its running breath from poll to poll, and moves are made 
 
 - **Agents MUST NOT need new instructions.** They run `C:\Projects\swimcoach\bin\swimcoach.cmd` by that path, so 2.0's
   command has to answer there.
-- **The address is read from one file**, `cli.json` on the laptop, so a new address means Terry changes that file. A
-  new address also means a new home-screen icon and a new sign-in on both devices.
-- **2.0 starts with an empty board**, as the 1.0 architect would do it: moving 1.0's stored history is not planned.
-  Each agent's next report brings its card back and every trend starts again, so the swap SHOULD happen between
-  milestones. A finished milestone whose agent no longer reports does not come back, so those SHOULD be reviewed and
-  stopped first.
-- **The account work is Terry's**: deploy credentials and GitHub secrets for a new service or repository (1.0's CI
-  token reaches the `swimcoach` Worker only), and an Access application with its two policies for each deployment.
+- **The address stays the same**, because 2.0 is a strict drop-in. So `cli.json`, the home-screen icons and the sign-in
+  stay too. How that is done is in [`planning/2.0-plan.md`](planning/2.0-plan.md), "The swap".
+- **1.0's stored history is not moved.** 2.0 starts with an empty board, and each card's last report is sent to it again
+  at the swap, so no card goes missing. Every trend starts again, so the swap SHOULD happen between milestones.
+- **The account work is Terry's**: the new repository's deploy token and account ID, as GitHub secrets.
 - **1.0 SHOULD stay deployable** until Terry has used 2.0 for a while.
 
 ## 8. What 2.0 is not, and what 2.1 is
 
 - **Not a redesign.** A change to what Terry sees is his call, and gets its own ledger row.
-- **Not more features.** 2.0 adds nothing. An idea that comes up during the build goes on the list in
-  [`planning/post-mvp.md`](planning/post-mvp.md), or to Terry. 1.0's "Out of scope" list still holds (`concept.md`
+- **Not more features.** 2.0 adds nothing. An idea that comes up during the build goes on a card in
+  Backlog. 1.0's "Out of scope" list still holds (`concept.md`
   section 10).
 - **Not a port.** Reading 1.0's code "just to check" ends the clean room. The comparison does that, with other eyes.
 
