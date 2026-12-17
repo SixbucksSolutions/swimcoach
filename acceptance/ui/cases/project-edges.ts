@@ -90,7 +90,11 @@ const SCROLLS = `(() => {
 /** Page source: whether the last scroll event found the strip on the overview. */
 const SCROLL_ENDED = "window.__scrolls.at(-1) === 0";
 
-/** Opens three projects, goes to the second's display, has it stop, and lets its countdown run out. */
+/**
+ * Opens three projects, goes to the second's display, has it stop, and lets its countdown run out.
+ * Returns where the strip was seen after it left that display. Where it started is left out: the tap on
+ * the dot can still tell of it late.
+ */
 async function returnedFromGone(ctx: UiContext): Promise<number[]> {
   const [alpha, bravo, charlie] = [pick("green", "a"), pick("green", "b"), pick("green", "c")];
   await openWith(ctx, board(ctx, [alpha, bravo, charlie]));
@@ -98,6 +102,7 @@ async function returnedFromGone(ctx: UiContext): Promise<number[]> {
   ctx.answer({ body: board(ctx, [alpha, charlie]) });
   await pollOnce(ctx);
   await ctx.page.evaluate(SCROLLS);
+  const start = await scrollLeft(ctx.page);
   await ctx.advance(RETURN_MS);
   assert.ok(await waitFor(async () => (await scrollLeft(ctx.page)) === 0), "Back on the overview.");
   // The browser tells of a scroll a frame after it, so wait for the event that it has ended.
@@ -106,13 +111,13 @@ async function returnedFromGone(ctx: UiContext): Promise<number[]> {
   await ctx.advance(REMOVED_MS);
   await settle(ctx);
   assert.equal(await ctx.page.locator("#dots button").count(), 3, "The departed display went.");
-  return scrolls;
+  return scrolls.filter((x) => x !== start);
 }
 
 /**
  * The returns tried, up to and with the first that is seen on its way. A machine that stalls for as long
  * as the glide takes shows only its end, so one look can miss a glide that was there (localswim #0106).
- * A page that jumps is never seen on its way, however often it is tried.
+ * A page that always jumps is never seen on its way, however often it is tried.
  */
 async function returnsUntilSeen(ctx: UiContext): Promise<number[][]> {
   const tries: number[][] = [];
@@ -123,7 +128,7 @@ async function returnsUntilSeen(ctx: UiContext): Promise<number[][]> {
   return tries;
 }
 
-/** Whether the strip was seen anywhere but on the overview. */
+/** Whether the strip was seen between the display it left and the overview. */
 function onItsWay(scrolls: readonly number[]): boolean {
   return scrolls.some((x) => x > 0);
 }
@@ -157,7 +162,7 @@ export const projectEdgeCases: UiCase[] = [
       const tries = await returnsUntilSeen(ctx);
       assert.ok(
         tries.some(onItsWay),
-        `Without reduced motion the strip is seen on its way (${tries.map((x) => x.join(", ")).join("; ")}).`,
+        `Without reduced motion the strip is seen on its way in one of ${tries.length} tries (${JSON.stringify(tries)}).`,
       );
       await ctx.page.emulateMedia({ reducedMotion: "reduce" });
       const jump = await returnedFromGone(ctx);
