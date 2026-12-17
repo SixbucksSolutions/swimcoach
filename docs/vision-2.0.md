@@ -155,22 +155,38 @@ here are the 1.0 architect's, as a start.
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| 1 | What the page is written with: Svelte and TypeScript, or plain scripts as in 1.0 | Svelte and TypeScript. The architect MUST first show on a small page that it can keep the rules of `page-hooks.md`, above all that a poll which changes nothing touches no element |
-| 2 | Which repository it lives in | A new one that holds the contract, the suites, the documents and the design, and none of 1.0's source. Then the clean room holds by construction, and 1.0 stays deployable while 2.0 is built. Two things have to be settled in the copy: `api.md` defines the math by three functions of the prototype, which belong in the contract as formulas, and `contract/tools/` runs the prototype |
-| 3 | Whether a small difference in two agents' hours is forgiven (`concept.md` section 8, item 17) | Leave it out of 2.0, so that it matches 1.0, and take it up in 2.1 |
-| 4 | Whether a done milestone becomes a GO TO KEYBOARD call (`concept.md` section 8, item 15) | Do as 1.0 does: the quiet GO CODE REVIEW line. Change it later if he wants, as its own change |
+| 1 | Which repository it lives in | A new one that holds the contract, the suites, the documents and the design, and none of 1.0's source. Then the clean room holds by construction, and 1.0 stays deployable while 2.0 is built. Two things have to be settled in the copy: `api.md` defines the math by three functions of the prototype, which belong in the contract as formulas, and `contract/tools/` runs the prototype |
+| 2 | Whether a small difference in two agents' hours is forgiven (`concept.md` section 8, item 17) | Leave it out of 2.0, so that it matches 1.0, and take it up in 2.1 |
+| 3 | Whether a done milestone becomes a GO TO KEYBOARD call (`concept.md` section 8, item 15) | Do as 1.0 does: the quiet GO CODE REVIEW line. Change it later if he wants, as its own change |
 
 **Already decided: 2.0 runs on Cloudflare Workers, as 1.0 does** (Terry, 2026-12-17: "CF workers is preferable"). What
 follows from it:
 
-- **The server and the command are in TypeScript**, and the command keeps Commander. Go with SQLite in a container,
-  the earlier candidate (`concept.md` section 14), is dropped.
+- **The server, the page and the command are in TypeScript**, and the command keeps Commander. Go with SQLite in a
+  container, the earlier candidate (`concept.md` section 14), is dropped.
 - **Two Workers are needed, not one**: the timed cases need a test deployment with the test clock on (`api.md` section
   9).
 - **2.1's push has a cost to plan for.** One page that streams all day would use about 332,000 GB-s a month of the
   400,000 included for the whole account (read 2026-12-16; `concept.md` section 8, item 14). 2.0's design SHOULD leave
   room for a cheaper way.
 - **To ask Terry:** whether he wants backups and an alarm, which 1.0 does not have.
+
+**Also decided: TypeScript's latest version 7, and Preact for the page** (Terry, 2026-12-17: "TS 7.latest yes, Svelte
+or equivalent is up to you"). The 1.0 architect chose Preact, with its markup written as TSX, over Svelte. He asked
+whether swimcoach has enough UI to justify Svelte, and the answer is no:
+
+- **The page is small.** 1.0's is two displays and about 2,000 lines of script. Most of that is polling, timing,
+  sound, motion, the wake lock and navigation, which a framework does not replace, and `page-hooks.md` fixes how the
+  motion is made.
+- **The part worth replacing is how the page updates itself.** 1.0 has its own code to write only what changed. Preact
+  does that job: it compares and writes only the differences, which is the gain Svelte was liked for in localswim.
+- **TypeScript checks TSX by itself.** Svelte files need a second checker, `svelte-check`, whose 4.8.1 accepts
+  TypeScript 7.1 and later, while the latest release that day was 7.0.2. Every new TypeScript would wait for that
+  tool.
+
+**The first page story MUST prove it on a small page**: a poll that changes nothing touches no element, an element
+keeps its identity and its running breath from poll to poll, and moves are made with `animate()`, all as
+`page-hooks.md` asks. If Preact cannot, the 2.0 architect brings Terry the evidence and another choice.
 
 ## 7. When 2.0 is done
 
@@ -193,8 +209,8 @@ follows from it:
 
 - **Agents MUST NOT need new instructions.** They run `C:\Projects\swimcoach\bin\swimcoach.cmd` by that path, so 2.0's
   command has to answer there.
-- **The address is read from one file**, `cli.json` on the laptop, so a new address means Terry changes that file. A new
-  address also means a new home-screen icon and a new sign-in on both devices.
+- **The address is read from one file**, `cli.json` on the laptop, so a new address means Terry changes that file. A
+  new address also means a new home-screen icon and a new sign-in on both devices.
 - **2.0 starts with an empty board**, as the 1.0 architect would do it: moving 1.0's stored history is not planned.
   Each agent's next report brings its card back and every trend starts again, so the swap SHOULD happen between
   milestones. A finished milestone whose agent no longer reports does not come back, so those SHOULD be reviewed and
