@@ -44,11 +44,15 @@ const soundCases: UiCase[] = [
       ctx.answer({ body: asking(ctx) });
       await pollOnce(ctx);
       assert.equal((await heard(ctx)).tones.length, 2, "The next ask chimes.");
-      // A bell that dims again gets a fresh first tap: it never turns Alerts off.
+      // Sound that came back ends the 1.5 s wait of the tap that asked for it. So a bell that dims again
+      // gets a fresh first tap, however long ago the last one was, and never turns Alerts off.
+      await ctx.page.evaluate("window.__stopSound()");
+      await tapBell(ctx);
+      await bellReads(ctx, FULL, "A tap on the dimmed bell brings it back too.");
       await ctx.page.evaluate("window.__stopSound()");
       await ctx.advance(2 * BELL_WAIT_MS);
       await tapBell(ctx);
-      await bellReads(ctx, FULL, "A tap on the bell dimmed again brings it back too.");
+      await bellReads(ctx, FULL, "And so does the next one, the next time it dims.");
     },
   },
   {

@@ -391,8 +391,8 @@ UX-232's 8 s in `overview-polls.ts`.
   (project-small.ts, "A small block is red only for an ask, and gray when its agent is silent even over budget"). A V2 that forgot silent or stalled there would pass.
 
 **Closed on 2026-12-17** by localswim #0095: every point has a case. They are in `overview-sound.ts` (UX-222 to
-UX-224), `overview-reloads.ts` (UX-154 with a true redirect, UX-236), `overview-motion-more.ts` (UX-178, UX-235, and UX-275, which
-replaced UX-186)
+UX-224), `overview-reloads.ts` (UX-154 with a true redirect, UX-236), `overview-motion-more.ts` (UX-235, UX-250,
+which replaced UX-178, UX-251 for the overview's cards while the page is hidden, and UX-275, which replaced UX-186)
 and `project-edges.ts` (UX-188, and UX-249 for the call on a red display).
 
 ### B6

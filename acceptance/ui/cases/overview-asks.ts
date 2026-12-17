@@ -63,6 +63,25 @@ const askCases: UiCase[] = [
     },
   },
   {
+    ids: ["UX-237"],
+    title:
+      "The same words from a second project, and from a project's next milestone, are new asks: each chimes once",
+    async run(ctx) {
+      const words = { needs_me: "1 ticket in Needs Terry" };
+      const delta = pick("red", "delta", { milestone: "T03", ...words });
+      const echo = pick("red", "echo", words);
+      await readingWith(ctx, board(ctx, [pick("flat", "alpha"), delta]));
+      const both = board(ctx, [pick("flat", "alpha"), delta, echo]);
+      assert.equal(await chimesFor(ctx, both), 1, "A second project asks in the same words.");
+      assert.ok(await viewing(ctx, ""), "And the page jumps to the overview.");
+      await goReading(ctx);
+      const next = pick("red", "delta", { milestone: "T04", ...words });
+      const moved = board(ctx, [pick("flat", "alpha"), next, echo]);
+      assert.equal(await chimesFor(ctx, moved), 1, "Delta's T04 asks as its T03 did.");
+      assert.ok(await viewing(ctx, ""), "And the page jumps again.");
+    },
+  },
+  {
     ids: ["UX-238"],
     title: "Asks already open when the page loads are silent, even with sound live before the poll",
     async run(ctx) {

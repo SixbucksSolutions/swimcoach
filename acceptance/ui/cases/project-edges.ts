@@ -20,7 +20,7 @@ interface RedCall {
   readonly from?: readonly [example: string, title: string];
   readonly fields?: Json;
   readonly metrics?: Json;
-  /** How long ago it last reported, when that is not now. */
+  /** How long ago it last reported, when that is not the example's own. */
   readonly silentSeconds?: number;
 }
 
@@ -43,12 +43,24 @@ const CALLS: readonly RedCall[] = [
   { project: "early", words: "Too early to call", from: ["afternoon", "auth-refresh M3"] },
   { project: "fine", words: "On time", metrics: { call: "on_time" } },
   { project: "over", words: "Over budget", from: ["small-blocks", "flickr-sync T01"] },
+  {
+    project: "smallsilent",
+    words: "Agent silent for 30m",
+    from: ["small-blocks", "flickr-sync T01"],
+    fields: { stale: true },
+    silentSeconds: 1800,
+  },
 ];
 
 /** The example's milestone as a red project with an ask, changed as `call` says. */
 function redAs(ctx: UiContext, call: RedCall): Json {
   const [example, title] = call.from ?? RED;
-  const m = find(ctx.example(example), title);
+  const body = ctx.example(example);
+  const m = find(body, title);
+  let updatedAt = Number(m.updated_at);
+  if (call.silentSeconds !== undefined) {
+    updatedAt = Number(body.now) - call.silentSeconds;
+  }
   return {
     ...m,
     ...call.fields,
@@ -57,7 +69,7 @@ function redAs(ctx: UiContext, call: RedCall): Json {
     color: "red",
     reason: "needs_terry",
     needs_me: "Choose a database",
-    updated_at: Number(m.updated_at) - (call.silentSeconds ?? 0),
+    updated_at: updatedAt,
     metrics: { ...(m.metrics as Json), ...call.metrics },
   };
 }
@@ -99,7 +111,7 @@ export const projectEdgeCases: UiCase[] = [
   {
     ids: ["UX-249"],
     title:
-      "A red display's hero still gives the call: silent, then running late, then no move, then toss-up, then too early, then on time; a small block over its cap says so",
+      "A red display's hero still gives the call: silent, then running late, then no move, then toss-up, then too early, then on time; a small block over its cap says so, unless it is silent",
     async run(ctx) {
       const base = ctx.example("afternoon");
       const body = { ...base, milestones: CALLS.map((call) => redAs(ctx, call)) };

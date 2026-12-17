@@ -31,7 +31,8 @@ interface Moment {
 
 /**
  * Every animation on an element, and the breath's keyframes and cycle. With the breath's time, this is
- * the whole of how bright the element is.
+ * the whole of what animations do to the element's brightness. Its own color and opacity, and those of
+ * what it stands in, are not here: other cases hold them.
  */
 interface Paint {
   readonly animations: number;
@@ -234,7 +235,7 @@ const breathCases: UiCase[] = [
       await openWith(ctx, ctx.example("afternoon"));
       await landingsOf(ctx);
       await untilRising(ctx);
-      // The dots show a paint at once; a card that leaves is still on screen for its exit (UX-178).
+      // The dots show a paint at once; a card that leaves is still on screen for its exit (UX-250).
       const dots = ctx.page.locator("#dots button");
       const count = await dots.count();
       const body = ctx.example("afternoon");

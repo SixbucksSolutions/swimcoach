@@ -141,7 +141,7 @@ export const chartCases: UiCase[] = [
   {
     ids: ["UX-241"],
     title:
-      "The RTR chart's line is 3 px in the state color, its 1.00 line is dashed 4 and 4, and its plot has a left and a bottom edge",
+      "The RTR chart's line is 3 px in the state color, its 1.00 line is dashed 4 and 4, and its plot is 150 px tall with a left and a bottom edge",
     async run(ctx) {
       const display = await showProject(ctx, ctx.example("afternoon"), PROJECT);
       const line = display.locator(".chart polyline");
@@ -157,6 +157,7 @@ export const chartCases: UiCase[] = [
       const edges = ["Top", "Right", "Bottom", "Left"].map((e) => style(plot, `border${e}Width`));
       assert.deepEqual(await Promise.all(edges), ["0px", "0px", "1px", "1px"]);
       assert.equal(await style(plot, "borderLeftColor"), await token(ctx.page, "--line"));
+      assert.equal(await style(plot, "height"), "150px");
       assert.equal(await style(plot, "marginRight"), "38px", "The labels have 38 px.");
       const label = display.locator(".chart span").first();
       assert.equal(await style(label, "fontSize"), "11px");
@@ -183,14 +184,19 @@ export const chartCases: UiCase[] = [
   {
     ids: ["UX-242"],
     title:
-      "The last RTR is written bold in the state color at the line's end, and is left out where it would run into 1.00",
+      "The last RTR is written bold in the state color at the line's end, as 1.00 is in gray at its own, and is left out where it would run into 1.00",
     async run(ctx) {
       // On the 0.5 to 1.5 scale 9% of the plot is 0.1008 of RTR: 1.11 is past it and 1.09 is not.
       const display = await chartOf(ctx, [
         [1, 0.9],
         [0, 1.11],
       ]);
-      const end = (await labelsOf(display)).find((l) => l.text === "1.11");
+      const labels = await labelsOf(display);
+      const one = labels.find((l) => l.text === "1.00");
+      assert.ok(one, "The dashed line has its label.");
+      assert.equal(await style(one.loc, "color"), await token(ctx.page, "--dim"));
+      assert.equal(await style(one.loc, "fontWeight"), "700");
+      const end = labels.find((l) => l.text === "1.11");
       assert.ok(end, "The last value has its label.");
       near(end.at, heightOf(1.11, SCALE_LOW, SCALE_HIGH), PIXEL_SLACK, "It sits at the line's end");
       assert.equal(await style(end.loc, "color"), await token(ctx.page, "--ok"));

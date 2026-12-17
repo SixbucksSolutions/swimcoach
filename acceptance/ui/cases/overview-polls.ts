@@ -56,6 +56,7 @@ async function advanceTo(ctx: UiContext, start: number, ms: number): Promise<voi
 const UNREADABLE: readonly (readonly [string, (m: Json, metrics: Json) => void])[] = [
   ["a missing field", (m) => Object.assign(m, { total: undefined })],
   ["a wrong type", (m) => Object.assign(m, { finished: "3" })],
+  ["an ask with no words", (m) => Object.assign(m, { reason: "needs_terry", needs_me: null })],
   ["an unknown color", (m) => Object.assign(m, { color: "blue" })],
   ["an unknown mode", (m) => Object.assign(m, { mode: "guess" })],
   ["an unknown reason", (m) => Object.assign(m, { reason: "tired" })],
