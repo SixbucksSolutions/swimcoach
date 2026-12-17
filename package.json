@@ -1,6 +1,6 @@
 {
   "name": "swimcoach",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Self-hosted, mobile-first status board for agent-run software projects",
