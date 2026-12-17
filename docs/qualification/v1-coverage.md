@@ -438,22 +438,32 @@ None is fixed here. D1 to D4 were confirmed by one load of V1's page in WebKit a
 in this run. The spec ranks done above red (UX-174, api.md 6.6). It can happen: API-150 stores a done milestone with an ask. Code:
 `public/js/alerts.js:186`, `public/js/project.js:252`, `public/js/nav.js:304`.
 
+**Closed on 2026-12-17** by localswim #0099: fixed, UX-280.
+
 ### D2
 **Tapping scrolls smoothly under reduced motion.** `public/js/nav.js:195` asks for a smooth scroll whatever the setting; only the return from a departed display
 checks it. brand.md section 6 says motion SHOULD be skipped. Confirmed as the call the page makes; whether iOS itself then skips the
 glide was not tested.
 
+**Closed on 2026-12-17** by localswim #0099: fixed for every tap, the arrow keys and a new ask's jump, UX-281.
+
 ### D3
 **A phone turned sideways gets the desktop column.** At 874 by 402 the page is wider than 760 px and not a tablet, so it draws a 402 by 874 column, 236 px in from the left,
 that has to be scrolled. The manifest asks for portrait, which may hide this in the home-screen app; not tested on a device. The spec covers a sideways iPad only (UX-221).
+
+**Not fixed** (localswim #0099, 2026-12-17): Terry's phone page is portrait, and V2 is not held to this.
 
 ### D4
 **A cap is rounded to one decimal.** 2.25 hours reads "1.83 of 2.3 hrs", and 0.04 reads "of 0.0". The contract allows any cap over 0 (`public/js/format.js`, `hoursOfCap`).
 Terry's caps are whole or half hours, so he is unlikely to see it.
 
+**Closed on 2026-12-17** by localswim #0099: fixed, UX-282. A cap that would round to 0.00 reads "0.01".
+
 ### D5
 **"The monitoring agent may have stopped."** concept.md section 6.1 says there is no monitoring agent; the project's own agent reports. The words are asserted by project-hero.ts, so a V2 that fixes them fails
 the suite.
+
+**Closed on 2026-12-17** by localswim #0099: the words are now "Its agent may have stopped.", UX-283, and project-hero.ts asserts them.
 
 ## 6. What needs nothing
 
