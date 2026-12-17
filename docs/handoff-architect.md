@@ -139,9 +139,9 @@ of about 41 runs. Its fix is on #0095. Until then, rerun the failed job.
 ### Between turns
 
 1. On Terry's yes, archive the finished turn's dev lead.
-2. Swap its milestone for the next turn's in `scripts/milestones.json` by pull request, and tell the keeper to pull and
-   send `stop` for the finished turn. `v0.10` stays until the epic leaves In Progress; its tickets become 90 to 99
-   and its cap 10 hours in the pull request that starts T03's milestone.
+2. Take its milestone out of `scripts/milestones.json` by pull request, and tell the keeper to pull and send `stop` for
+   it. `v0.10` stays until the epic leaves In Progress, and counts tickets 90 to 99 with a cap of 10 hours. When Terry
+   starts T03, add `v0.10-T03`, tickets 95 to 99, cap 4 hours, by pull request once its dev lead is confirmed running.
 3. Ask the keeper for the next turn's lease, and follow the "Starting a dev lead" and "Messages during a turn" rows
    below.
 
@@ -174,10 +174,10 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-16, 7:20pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turns T01 and
-T02 are merged. T02's dev lead, `swimcoach v0.10 T02 dev lead (EC2)`, has finished and removed its worktrees; it waits for Terry's
-yes to be archived. Its size `m` lease ends at 9:10pm, and the keeper releases it when told. The
-`v0.10-T02` milestone runs until T03's replaces it. Next: ask Terry to start T03. If a line here is stale, `git log`, the board and
+**As of 2026-12-16, 7:45pm Eastern.** Release v0.09 is live and waits for Terry's look. Release v0.10's turns T01 and
+T02 are merged, T02's dev lead is archived and its lease is released. No dev lead is running. Asked whether to start T03 that
+evening, Terry chose "Archive only", so T03 waits for his word. Pull request #110 ended the `v0.10-T02` milestone and
+counts T03's stories in `v0.10`; the keeper was asked at 7:45pm to send `stop` for `v0.10-T02`. If a line here is stale, `git log`, the board and
 [docs/planning/RESUME.md](planning/RESUME.md) are right.
 
 | What | State |
