@@ -150,6 +150,7 @@ pace, projection, finish, chance) within `1e-9`.
 | `four-samples` | Gate: the same series with one more report, so 4 samples | 1.00 | sharp_up | 70.4% | on_time | green |
 | `history-under-45` | Gate: the oldest of 6 samples is 44.4 active minutes old, samples and block enough | 1.61 | null | null | null | gray |
 | `history-over-45` | Gate: the same series with its last report later, 46.2 minutes | 1.57 | sharp_up | 95.7% | on_time | green |
+| `closest-under-45` | Comparison sample: the closest to 60 minutes is 43.8 back, so the one 79.8 back is taken | 1.25 | sharp_up | 86.9% | on_time | green |
 
 **Every value of `paused` MUST equal `allgreen`'s.** The generator refuses to write the fixtures otherwise:
 it is Terry's "agent work shouldn't get punished because I took a nap" as a test. In `pause-in-look-back`
@@ -171,6 +172,10 @@ none on it, where floating point may differ:
 | Block used 0.15 | `block-under-15`, 0.1429 | `block-over-15`, 0.1538 |
 | 4 samples | `three-samples`, 3 | `four-samples`, 4 |
 | History 45 minutes | `history-under-45`, 44.4 | `history-over-45`, 46.2 |
+
+**The comparison sample.** `closest-under-45` has samples 43.8 and 79.8 active minutes back and none between. The
+first is closer to 60, but it is under 45, so `contract/api.md` 6.3 takes the second. An implementation that
+takes the closest sample to 60 and skips the 45-minute rule gets sharp down, 57.1% and a toss-up instead.
 
 The `silent`, `stale` and `offline` scenarios differ from the others by time passing after the last
 report, or by the page losing the board. The frozen format has no "now", so those fixtures carry only

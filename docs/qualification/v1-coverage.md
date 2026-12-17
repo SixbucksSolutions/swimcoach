@@ -340,7 +340,8 @@ the audit of 2026-11-14 and is still open. What a black-box CLI suite MUST cover
 One run of the whole API suite on the local service, with every state reply recorded, confirms these: the reasons `over_budget` and `stalled` and the bin `up` never appear.
 
 **Closed on 2026-12-16** by localswim #0094, which was widened to take the cutoffs and the too-early gates too: API-160 to
-API-178 (golden fixtures) and API-180 to API-185 (the order of the causes).
+API-178 (golden fixtures) and API-180 to API-185 (the order of the causes). API-179 (2026-12-17, localswim #0098) adds which
+sample the trend compares with.
 
 ### B3
 **The wake lock** (UX-213, UX-217). No UI case cites either row; the proof is `test/page/wakelock*.test.ts`. A case can stub
