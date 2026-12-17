@@ -115,7 +115,7 @@ async function untilFadedIn(ctx: UiContext): Promise<void> {
 
 const loadCases: UiCase[] = [
   {
-    ids: ["UX-103", "UX-104", "UX-105", "UX-106", "UX-147"],
+    ids: ["UX-104", "UX-105", "UX-106", "UX-147", "UX-247"],
     title:
       "The page stays hidden until the cards are drawn and the font is ready, fades in once, and then never shifts",
     async run(ctx) {
