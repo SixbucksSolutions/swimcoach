@@ -60,9 +60,10 @@ tabular-nums` so they do not jitter.
 ## 5. Color
 
 The palette has three parts: **four core brand colors**, a **neutral ramp**, and **status colors**. Every
-color in the page MUST come from a token in `mocks/index.html` `:root`, and the token MUST be listed
-here. A new hex needs a reason written in this section first. Applied 2026-11-13, when the mock's 45
-one-off colors were folded into these tokens.
+color in the page MUST come from a token in `public/css/base.css` `:root`, and the token MUST be listed
+here. (The approved mock, `mocks/index.html`, has its own copy; the page's are the ones in force.) A new
+hex needs a reason written in this section first. Applied 2026-11-13, when the mock's 45 one-off colors
+were folded into these tokens.
 
 ### Core brand colors (settled)
 
@@ -74,7 +75,7 @@ localswim:
 | `--lane-blue` | Lane blue | `#85B8FF` | 7.94:1 | "swim" in the wordmark, mock controls |
 | `--lane-amber` | Lane amber | `#E2A100` | 7.20:1 | "coach" in the wordmark |
 | `--lane-green` | Lane green | `#4BCE97` | 8.16:1 | Good news, through `--ok` (below) |
-| `--board` | Board slate | `#1D2125` | (ground) | The mark's board, raised surfaces, the done card, the desktop phone frame |
+| `--board` | Board slate | `#1D2125` | (ground) | The mark's board, the GO CODE REVIEW line, the "off the board" notice on a display, and `--panel2`'s uses (below) |
 
 ### Neutral ramp (settled)
 
@@ -85,8 +86,8 @@ logo's grays are the same grays.
 |---|---|---|
 | `--bg` | `#0b0f14` | Page; the bell when alerts are on |
 | `--panel` | `#131a22` | Tiles, the mock's scenario sheet |
-| `--panel2` | `= --board` | Health box when idle, bar tracks |
-| `--line` | `#243140` | Borders, dividers, parked lanes |
+| `--panel2` | `= --board` | Health box while it waits for the first good poll, bar tracks |
+| `--line` | `#243140` | Borders, dividers, the page dots, the RTR chart's axes |
 | `--stack-1` | `#3B4550` | The gray card (too early to call, or agent silent); the mark's middle board |
 | `--stack-2` | `#5A6573` | Lane shades; the mark's back board |
 | `--faint` | `#5f7082` | Axis labels, footers (3.78:1, deliberately quiet) |
@@ -114,9 +115,9 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
 | Token | Meaning | Fill | Text on it | Contrast |
 |---|---|---|---|---|
 | `--ok-fill`, `--ok` | Good news: LIVE, on time | `#1B6445` | white, full opacity at rest | 7.11:1, AAA |
-| `--risk` | Needs attention: toss-up, running late, silent agent. Not bad, but slipping in a direction Terry wants to know about | `#facc15` | `#231a00` | 11.25:1 |
+| `--risk` | Needs attention: running late, a small block over its hours, stalled, toss-up. Not bad, but slipping in a direction Terry wants to know about | `#facc15` | `#231a00` | 11.25:1 |
 | `--bad-fill`, `--bad` | Needs Terry | `#dc2626` | white | 4.83:1, **not yet AAA** |
-| `--done` (`= --dim`) | Finished | `--board` card | `--dim` | 6.32:1 |
+| `--done` (`= --dim`) | Finished: on a done project's display, the words, the big RTR, the chart's line and the Work bar | none, on `--bg` | `--dim` | 7.44:1 |
 
 - **Color follows message: same message, same color; different message, different color.** This is
   the principle behind both the greens and the amber (section 3).
@@ -148,7 +149,7 @@ on. A color that asks for no action, or for an action he cannot take, wears out 
 
 Single-use colors. A value with a token names it; every other value here is a literal in the page, beside its
 rule. A V2 MAY give them tokens, and the colors MUST stay these (UX-264; the boxes UX-012 and UX-205; the gray
-card UX-041).
+card UX-270).
 
 | Part | Ground | Border | Text | Contrast |
 |---|---|---|---|---|
@@ -187,7 +188,7 @@ card UX-041).
   - **Direction is context, not part of this rule.** Card #0035 is giving motion a vocabulary for what
     arrives and leaves (sideways means a project did it, vertical means swimcoach did it). A state that
     changes in place, such as the Health box, fades instead.
-- **The Health box fades between states** (UX-183, UX-185, UX-186 and UX-235). The old state fades out
+- **The Health box fades between states** (UX-274, UX-185, UX-275 and UX-235). The old state fades out
   over 0.3 s `ease-in`, then the new one is written and fades in over 0.3 s `ease-out`;
   the warning line under the Status line goes out with the old state and comes in with the new one; and
   the displays ease into or out of their gray over the fade-in's 0.3 s instead of snapping. A new duration in the warning line is
@@ -220,7 +221,8 @@ card UX-041).
 
 - The phone is "simple, at a glance". A label SHOULD be one or two words.
 - US English. Sentence case for messages; capitals only for the two alarm words, **LIVE** and
-  **GO TO KEYBOARD**, and the other health states.
+  **GO TO KEYBOARD**, the other health states, and **GO CODE REVIEW**, the line that counts finished
+  milestones (UX-175).
 - **On the swimcoach page, an ellipsis is the Unicode glyph U+2026, drawn in Inter.** Terry,
   2026-11-13: "No glyph is best let's use Inter or browser version for that it'll look cleaner", and
   "intent of '...' when talking swimcoach is that Unicode glyph". This covers CSS truncation

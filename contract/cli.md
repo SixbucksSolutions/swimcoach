@@ -52,7 +52,8 @@ means the same flag in every command, and no letter is used twice.
 
 - **A short form MUST behave exactly like its long form** in every rule of this document: the same
   value, the same refusals, the same exit codes. The two MAY be mixed in one command. Giving one flag in
-  both forms MUST be refused like giving it twice.
+  both forms MUST be refused like giving it twice, when the flag takes a value (a switch is different,
+  below).
 - **The CLI parses with Commander** (Terry, 2026-11-14: the most used argparse equivalent for
   TypeScript; any other parser needs his approval), and follows its conventions: a short form's value
   MAY be the next argument (`-p FGA`) or attached (`-pFGA`), and switches MAY be bundled (`-nj`). A
@@ -66,6 +67,10 @@ means the same flag in every command, and no letter is used twice.
   letter: `-q -n` is a missing value, not the sentence `-n`, so a name MUST NOT look like a flag); a
   value starting with `=` (Commander reads `-p=FGA` as `=FGA`); and the same flag given twice, in
   either form.
+- **Only a flag that takes a value is refused when given twice.** Its two values could differ, and the
+  command cannot know which one was meant. The switches `--dry-run` and `--json` take none, so one given
+  again, in the same form or the other (`-n -n`, `--json -j`, `-jj`), MUST be accepted and MUST mean
+  what it means once.
 - **Parsing, its checks and their messages belong to Commander** (Terry, 2026-11-14: "leave CLI
   parsing to the battle tested library and keep our code limited to our business logic"). Unknown
   flags, missing values, stray arguments and `--file` combined with a field flag (Commander's option
@@ -118,8 +123,10 @@ Sends one complete status report to `POST /api/2026-12-15/report`.
   anything. A lane the agent forgot is an error, never a zero.
 - **The CLI MUST validate the body against [`report.schema.json`](schemas/report.schema.json) before
   sending**, so it refuses exactly what the server would refuse, with the same reasons, and sends nothing.
-- **Numbers** use `.` as the decimal point, with no unit, no thousands separator and no sign. Lane
-  counts MUST be whole numbers: `2`, not `2.0`.
+- **Numbers** use `.` as the decimal point, with no unit, no thousands separator and no sign. Hours are
+  digits, or digits, a point and digits: `4` or `1.85`. `.5`, `5.` and `1e1` MUST be refused. Lane counts
+  MUST be whole numbers: `2`, not `2.0`. These rules are for flag values; in a `--file` report a number is
+  whatever JSON calls one.
 - **`--needs-me` with an empty value MUST be refused.** Leave the flag out when there is no ask.
 - Names and the sentence are passed through exactly as given. The CLI MUST NOT trim, case-fold or
   repair them; it refuses a value the schema refuses.
@@ -147,7 +154,8 @@ real card stays on the phone.
   4 h used.` or `Stopped tracking FGA M12.`
 - **Errors go to stderr**, one sentence per line, each starting with a capital. On a server refusal the
   CLI MUST print the server's `message` and each `problems` entry.
-- **The CLI MUST NOT print the service token secret**, in any output, any error or `--dry-run`.
+- **The CLI MUST NOT print the service token secret**, in any output, any error or `--dry-run`. V1 prints
+  `[redacted]` in its place when a server sends it back.
 
 | Exit | Meaning | Sent? | Retry? |
 | --- | --- | --- | --- |
@@ -155,14 +163,45 @@ real card stays on the phone.
 | 1 | The CLI itself failed unexpectedly | Unknown | No |
 | 2 | Usage or validation error: a missing or unknown flag, a bad value, `--file` combined with field flags | No | No: fix the command |
 | 3 | `stop` for a milestone that is not tracked (`404 not_tracked`) | Yes | No: check the names |
-| 4 | The server refused the request with any other `4xx` JSON error | Yes | No: fix the body |
+| 4 | The server refused the request with any other `4xx` in the contract's error shape (below) | Yes | No: fix the body |
 | 5 | Authentication failed: `401`, `403`, or a redirect to the Access login | Yes | No: Terry's to fix |
 | 6 | The config file is missing, unreadable or malformed, or lacks a key | No | No: Terry's to fix |
-| 7 | The server could not be reached or failed: connection error, timeout, `5xx`, or a response that is not this contract's JSON | Maybe | Yes, by the next push |
+| 7 | The server could not be reached or failed: connection error, timeout, `5xx`, or a response that is not this contract's JSON, whatever its status except those of exit 5 | Maybe | Yes, by the next push |
 
 **Only exit 7 is transient.** The CLI makes one attempt with a 15-second timeout and MUST NOT retry on its
 own. Every report is a complete picture, so the agent's next push, at most 10 minutes later, replaces a
 lost one; the agent SHOULD carry on working rather than loop on a failure.
+
+**Exits 3 and 4 need the contract's error shape:** a JSON object with `"ok": false` and a string `error`
+([`api.md`](api.md) section 8). A `4xx` whose JSON is anything else MUST exit 7, not 4, because it did not
+come from swimcoach: something in between answered, and the report itself is not at fault. `401`, `403` and a
+redirect exit 5 whatever their body is.
+
+### The words V1 prints
+
+The exit codes are the interface, and an agent MUST branch on them, never on these words. V2 SHOULD keep the
+words, because agents and Terry read them.
+
+| When | What V1 prints |
+| --- | --- |
+| A report was stored | `Reported FGA T04: 4 of 7 finished, 1.85 of 4 h used.`, and after it on the same line ` New on the board.` when this report added the milestone |
+| A milestone was stopped | `Stopped tracking FGA M12.` |
+| Exit 2, a value or a body the schema refuses | `The request is invalid, so nothing was sent.`, then one line per problem |
+| Exit 2, field flags left out of `report` | `Missing required flags: --project, --completed.`, then `Every status update is complete and no flag has a default; run swimcoach help report for the list.` |
+| Exit 2, a `--file` that cannot be used | `The report from <path> cannot be read.`, `... is not valid UTF-8.` or `... is not valid JSON.`, with `standard input` as the path of `-` |
+| Exits 3 and 4 | `The server refused the request (404 not_tracked).`, then the server's `message`, then one line per problem |
+| Exit 5, a `401` or `403` | `Authentication failed: the server answered 403.`, then the server's `message` and one line per problem if it sent them, then `Terry must check the service token in the config file and the Access policy.` |
+| Exit 5, a redirect | `Authentication failed: the server redirected (302) to an interactive login.`, then `Terry must check the service token in the config file and the Access policy.` |
+| Exit 6 | One sentence that names the config file and what is wrong with it, for example `The config file <path> is missing or cannot be read as UTF-8.` |
+| Exit 7, no whole answer arrived | `The request timed out after 15 seconds.` or `The connection failed (ECONNREFUSED).`, then `The next push will replace this one.` |
+| Exit 7, an error in the contract's shape | The server's `message`, then one line per problem if it sent any, then `The server answered 500 (internal).` |
+| Exit 7, any other answer | `The server answered 502 with a response that is not this contract's JSON.` |
+
+- **A problem is named the way the report was given.** From flags it is named by its flag, `Problem with
+  --cap-hours: ...`. From `--file` it is named by its JSON Pointer, `Problem at /cap_hours: ...`. A problem of
+  the whole body is `Problem at the body: ...` either way. This holds for what the CLI refuses itself and for
+  the server's `problems`.
+- **Nothing a redirect carries is printed,** not even a `message` in its body.
 
 ## 5. Configuration and the token file
 
@@ -181,12 +220,16 @@ follows.
 
 | Key | Meaning |
 | --- | --- |
-| `url` | The service's base URL, for example `https://swimcoach.sixbuckssolutions.workers.dev` |
+| `url` | The service's base URL, for example `https://swimcoach.sixbuckssolutions.workers.dev`. `https:` or `http:` (below); slashes at its end are dropped |
 | `access_client_id` | The Access service token's client ID, sent as `CF-Access-Client-Id` |
 | `access_client_secret` | The Access service token's client secret, sent as `CF-Access-Client-Secret` |
 
 - The file SHOULD be readable only by Terry's own account. The `.secrets\swimcoach` folder already is.
 - Unknown keys MUST be ignored, so a later version can add one without breaking an older CLI.
+- **`url` MAY be `http:`,** which a service on the same machine needs: it has no TLS certificate. Any other
+  scheme, or text that is no URL, MUST exit 6.
+- **The `url` of a service on another machine MUST be `https:`,** because `http:` sends the secret in clear
+  text. This binds whoever writes the file. The CLI does not check it: V1 sends to any `http:` address.
 - **No key in the file has a command-line override,** `url` included. The URL and the secret live in the
   same file, so the CLI only ever sends the secret to the `url` beside it. A different service means a
   different config file, passed with `--config`.

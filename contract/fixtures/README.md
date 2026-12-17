@@ -3,8 +3,8 @@
 RFC 2119 keywords; the capitals are load-bearing.
 
 Each file here is one (project, milestone) as a series of timed reports, plus the metrics the
-prototype computes after the newest report. The MVP's metrics module (MVP-04), the API acceptance
-suite (MVP-09) and V2 MUST all reproduce every `expected` value. The values were not typed by hand:
+prototype computes after the newest report. V1's metrics module (`src/metrics/`), the API acceptance
+suite (`acceptance/api/`) and V2 MUST all reproduce every `expected` value. The values were not typed by hand:
 `contract/tools/make-fixtures.py` replays each series through the prototype's own code in
 `reference/prototype/server.py` and writes what it returns.
 
@@ -150,6 +150,7 @@ pace, projection, finish, chance) within `1e-9`.
 | `four-samples` | Gate: the same series with one more report, so 4 samples | 1.00 | sharp_up | 70.4% | on_time | green |
 | `history-under-45` | Gate: the oldest of 6 samples is 44.4 active minutes old, samples and block enough | 1.61 | null | null | null | gray |
 | `history-over-45` | Gate: the same series with its last report later, 46.2 minutes | 1.57 | sharp_up | 95.7% | on_time | green |
+| `closest-under-45` | Comparison sample: the closest to 60 minutes is 43.8 back, so the one 79.8 back is taken | 1.25 | sharp_up | 86.9% | on_time | green |
 
 **Every value of `paused` MUST equal `allgreen`'s.** The generator refuses to write the fixtures otherwise:
 it is Terry's "agent work shouldn't get punished because I took a nap" as a test. In `pause-in-look-back`
@@ -171,6 +172,10 @@ none on it, where floating point may differ:
 | Block used 0.15 | `block-under-15`, 0.1429 | `block-over-15`, 0.1538 |
 | 4 samples | `three-samples`, 3 | `four-samples`, 4 |
 | History 45 minutes | `history-under-45`, 44.4 | `history-over-45`, 46.2 |
+
+**The comparison sample.** `closest-under-45` has samples 43.8 and 79.8 active minutes back and none between. The
+first is closer to 60, but it is under 45, so `contract/api.md` 6.3 takes the second. An implementation that
+takes the closest sample to 60 and skips the 45-minute rule gets sharp down, 57.1% and a toss-up instead.
 
 The `silent`, `stale` and `offline` scenarios differ from the others by time passing after the last
 report, or by the page losing the board. The frozen format has no "now", so those fixtures carry only
@@ -207,16 +212,17 @@ floating-point noise alone.
 Where the prototype and `docs/concept.md` disagree and Terry has not decided, the fixture keeps the
 prototype's value. D1 is decided, so it is not here: see "Expected keys".
 
-1. **Midnight rollover (concept.md section 11).** The prototype's page fetches samples since local
+1. **Midnight rollover (concept.md section 11): decided.** There is no day boundary (`contract/api.md` 6.9),
+   so this fixture keeps its value. What was open: the prototype's page fetches samples since local
    midnight, so it would show `midnight-rollover` as too early to call (3 samples, 20 minutes of
    history). The concept lists that as a defect. `trend_of()` itself has no day boundary, so the
-   fixture expects the full-series value: `on_time`. If Terry wants the day boundary kept, this fixture
-   flips to `too_early`.
+   fixture expects the full-series value: `on_time`.
 2. **Needs Terry against RTR: decided.** Terry, 2026-12-15: "Leave them out". `keyboard` and `offline`
    changed with it (API 2026-12-15).
-3. **"At least 4 samples lie in that span" (concept.md section 4.6).** The prototype counts the samples
-   from the comparison sample (the one closest to 60 minutes back) through the newest, both included,
-   not the samples in the 45-minute history span. The concept's wording allows either reading.
+3. **"At least 4 samples lie in that span" (concept.md section 4.6): settled by V1.** The concept now says
+   what the prototype and V1 do. The prototype counts the samples
+   from the comparison sample (of those at least 45 minutes back, the one closest to 60) through the
+   newest, both included, not the samples in the 45-minute history span. The concept's old wording allowed either reading.
    `four-samples` holds the prototype's: it has only 3 samples in the 45 minutes.
 4. **No time span gives no chance (concept.md section 4.4).** The concept says only that no time left
    gives 0. `chance_to_finish()` also returns 0 when the clock did not move over the look-back. No

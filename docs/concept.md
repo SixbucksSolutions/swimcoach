@@ -110,7 +110,8 @@ FGA T04
   finished) / (share of the time block used)`. 1.0 means work is exactly keeping pace with the clock.
   FGA example: 4 of 7 tickets (57%) over 1.85 of 4.0 hours (46%) gives 1.24. Tickets waiting on Terry
   are left out of it (section 4.1).
-- **Time block:** the wall-clock allocation for a chunk of work.
+- **Time block:** the time allocated to a chunk of work. V1 counts it in active hours, as `cap_hours`
+  (section 4).
 - **The call:** the dashboard's verdict on whether the work lands at or before the end of the block.
 - **Strugglebus:** Terry's word for a project in trouble.
 
@@ -124,7 +125,7 @@ wrong one). Use these names in docs, code comments and conversation:
 | **Card display area** | Everything below the status line on the overview: the slot grid |
 | **Card** | One project in the card display area, or the GO TO KEYBOARD slot |
 | **Title line** | A card's first line: the project name, or GO TO KEYBOARD |
-| **Detail blurb** | The one or two smaller, indented lines under the title line: the card's reason or ask |
+| **Detail blurb** | The one or two smaller, indented lines under the title line: the card's reason, or the red projects' names on GO TO KEYBOARD. Never the ask |
 
 ## 3. The concept: displays
 
@@ -195,8 +196,9 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   phone check: "stay live with a breather if we have had a 200 response within 30 seconds. I want to
   know the empty list IS the live data." The neutral IDLE and NO DATA states are retired: an empty or
   all-done board with working polls reads LIVE with the breathing dot, and the "No reports yet today."
-  line and the done cards say the rest. STALE still wins while any project is unfinished, because a
-  silent agent is the "all good in the hood" failure this box exists to catch.
+  line, or "Nothing running." above the GO CODE REVIEW line (UX-175, UX-176), says the rest. STALE still
+  wins while any project is unfinished, because a silent agent is the "all good in the hood" failure this
+  box exists to catch.
 - **The page polls every 5 seconds** (Terry, 2026-12-16, localswim swimcoach #0087: "Push goes V2,
   let's do 5 second poll in V1"; UX-232; section 8, item 14). It polled every 10 seconds until
   2026-11-14, then every 30 (Terry, 2026-11-14: project agents report "no more often than once every
@@ -223,10 +225,10 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   not show; a 5 s poll lands at the brightest point and would snap the dot dim every time. So the
   restart keeps the breath's place in its cycle, for the dot and GO TO KEYBOARD together.
 - **A change of health box state fades** (Terry, 2026-11-14, localswim swimcoach #0036: "going from
-  LIVE to STALE? do a fade out/in to draw my eye gently"; UX-183, UX-185, UX-186 and
-  UX-235). The old state and its warning line fade out over 0.3 s, then the new ones fade in over 0.3 s while the displays ease into or
-  out of their gray. A steady poll, the first render and reduced motion move nothing. The rule and its
-  reason are in `docs/brand.md` section 6.
+  LIVE to STALE? do a fade out/in to draw my eye gently"; UX-274, UX-185, UX-275 and
+  UX-235). The old state and its warning line fade out over 0.3 s, then the new ones fade in over 0.3 s
+  while the displays ease into or out of their gray. A steady poll, the first render and reduced motion move
+  nothing. The rule and its reason are in `docs/brand.md` section 6.
 - **The overview's cards glide to make room for the warning line**, and back when it goes, over the same
   0.3 s in which the new state fades in (localswim swimcoach #0088; UX-235). Until then they jumped. They
   land at once on the first render, under reduced motion, while the page is hidden, and while a project
@@ -265,10 +267,9 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   once for the time being." Red projects collapse into the one GO TO KEYBOARD slot, so three projects
   fill at most three slots, all full slots with two blurb lines. The home-screen fix (UX-172) grew the
   card area from about 609 px to about 671 px, re-measured: eight half slots still need 738 px, so 4/8
-  does not fit; seven would (644.5 px), but buys room for a fourth project Terry does not run. What
-  can still push the overview into half slots is finished milestones, which stay listed until their
-  agent sends `stop`; if that happens, the fix is keeping done cards off the overview (section 8, item
-  13), not a denser grid.
+  does not fit; seven would (644.5 px), but buys room for a fourth project Terry does not run.
+  Finished milestones cannot push the overview into half slots: they take no slot, and are counted on the
+  GO CODE REVIEW line until their agent sends `stop` (UX-173, UX-175; localswim #0034).
 - **On the iPad the grid is 4/9, and the page is the phone's design at 1.09** (Terry, 2026-12-13,
   localswim #0073; UX-219 to UX-221, superseding the 4/8 grid at 1.19 below). Terry wanted to watch
   more work in parallel. A 13 inch iPad Air would have added one half row at the same size for $799,
@@ -278,6 +279,10 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   which nine fit with at least 4 px to spare (4.5 px measured). The Air now lays the page out at
   752 × 1082 CSS px (about 1082 × 752 turned sideways), and everything is about 8% smaller than at
   1.19. Every other rule of the 1.19 decision that follows holds unchanged.
+- **A phone turned sideways is not designed, and V2 is not held to what V1 does there** (localswim #0099, audit
+  finding D3). V1 takes it for a laptop, because it is more than 760 px wide, and draws the centered
+  402 × 874 column, which has to be scrolled. Terry uses the phone upright. A sideways iPad is different: it MUST
+  still work (UX-221).
 - **On the iPad the grid was 4/8, and the page the phone's design at 1.19** (Terry, 2026-12-01,
   localswim #0069; UX-214 to UX-218; the scale, the half-slot count and the sizes superseded by the
   entry above). Terry's primary display is now his iPad Air 11 inch (M2) in
@@ -297,16 +302,19 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   centered 402 × 874 column. On the iPad the screen wake lock has no 30-minute cap, because its LCD
   cannot burn in; the phone keeps its cap for its OLED (UX-213). Landscape is not designed: turned
   sideways the iPad keeps the same full-screen layout and scale (about 991 × 689), and the slots scroll.
-- **A 4/8 slot grid (superseded for the MVP by the 3/6 grid above).** Terry, 2026-11-13. The overview has four equal slots, or eight half-height slots
-  once there are five or more things to show. Slot height comes from the screen height, so eight half
-  slots fill exactly the space of four full ones; it never drops below the height a card's content
-  needs, so more than eight slots scroll instead of squeezing. Measured at 402 × 874: full slots
-  185.5 px, half slots 87.8 px. Every slot on a screen is the same height.
+- **A 4/8 slot grid (superseded for the MVP by the 3/6 grid above).** Terry, 2026-11-13. The overview has
+  four equal slots, or eight half-height slots once there are five or more things to show. Slot height comes
+  from the screen height, so eight half slots fill exactly the space of four full ones; it never drops below
+  the height a card's content needs, so more than eight slots scroll instead of squeezing. Measured at
+  402 × 874 under that grid: full slots 185.5 px, half slots 87.8 px. **What V1 keeps of it:** slot height comes
+  from the measured card display area, a third or a sixth of it on the phone and a quarter or a ninth on the
+  iPad, less the 10 px gaps, and never below the content minimum (UX-141, UX-142, UX-144, UX-219). Every
+  slot on a screen is the same height.
 - **GO TO KEYBOARD takes a slot, only when needed.** When any project needs Terry, red projects leave
   the list and become one slot in row one: red, breathing, the title GO TO KEYBOARD, and the red
   projects' names as its detail line ("..." if they do not all fit). Tap goes to the first one. The
   remaining cards keep their order below it, even if a project between them went red. **No space is
-  reserved for it:** with nothing red, row one is the first green or yellow card. The breathing red is
+  reserved for it:** with nothing red, row one is the first card, green, yellow or gray. The breathing red is
   confirmed: Terry, "chefs kiss to draw my eye." Each red project's own display still shows its full ask.
 - **GO TO KEYBOARD breathes in step with the LIVE dot.** Terry, 2026-11-13. Same 2 s `ease-in-out` cycle
   peaking together, same 40 cycles (UX-211; 8 at the 10 s poll, 20 at the 30 s poll, 15 until card
@@ -315,13 +323,16 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   So a frozen or stale page stops both at once rather than leaving the red slot looking alive
   (the dead-page tell in section 3.1). Measured: both animations read the same time to the millisecond
   after load, between polls and after a poll, both stop when OFFLINE and both restart together.
-- **One card per non-red project.** Solid background color, project name, RTR, trend arrow. Fixed
+- **One card per tracked milestone that is neither red nor done.** Red ones are in the GO TO KEYBOARD slot, and
+  done ones are counted on the GO CODE REVIEW line, one slate bar above the page dots, "GO CODE REVIEW · 2",
+  whose tap opens the first of them (UX-173, UX-175). A card has a solid background color, the project and
+  milestone name, RTR and trend arrow; the table below says what each state leaves out. Fixed
   alphabetical order so a card never changes position; a color change in a known spot is the signal.
 - **The trend arrow is a clock hand.** Terry's idea, 2026-11-13. The RTR's final digit is the clock's
   center, and the arrow sits around it at the hour its trend points to: strong up at 12, up at 1:30,
   flat at 3, down at 4:30, hard down at 6. The arrow both sits at the hour and points at it. Every card
   reserves the same room on the right, so the numbers line up whichever way a hand points. Tested at
-  402 px: the hand stays inside the card with at least 13 px to spare even with six cards on screen.
+  402 px: the hand stays at least 16 px from the card's edge even with six cards on screen (UX-146).
   Terry: "that worked _way_ better than I hoped."
 - **Why: position carries the trend before the eye reads the arrow.** Terry: beside the number, the
   arrow "was visually blurring with the numerical value ... I had to 'work harder' to process the arrow
@@ -332,10 +343,10 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   Terry, 2026-11-13: they are "the _truly valuable_ second tier data beyond card color", and the size
   MUST NOT crowd the card edges ("don't crowd the edges just use more dead space"). The number is weight
   900 and scales with the card's height through a container query: the largest size that keeps the hand
-  16 px from the card edge, between 18 px and 52 px. Measured at 402 × 874: 52 px in a full slot (hand
-  25 px from the edge), 21.4 px in a half slot (hand exactly 16 px from the edge). A fixed 36 px had left
-  5 px. An earlier version of the formula forgot the card's 12 px padding and claimed 16 px while leaving
-  more; it was corrected when the half slots exposed it.
+  16 px from the card edge, between 18 px and 52 px. Measured at 402 × 874 under the 3/6 grid: 52 px in a
+  full slot (hand about 56 px from the edge), about 33.4 px in a half slot (hand at least 16 px from the
+  edge; UX-145, UX-146). A fixed 36 px had left 5 px. An earlier version of the formula forgot the card's
+  12 px padding and claimed 16 px while leaving more; it was corrected when the half slots exposed it.
 - **The card's two side margins MUST match.** Terry, 2026-11-13: unequal padding "triggers the eye". The
   inked tip of a 3 o'clock hand sits exactly the card's 18 px padding from the right edge, mirroring the
   18 px in front of the project name. Measured at the ink level, it is 18.0 px on both sides at 44 px and
@@ -343,8 +354,9 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   whatever the direction, so the 12 and 6 o'clock hands sit a little in from that edge.
 - **The name sits top-left on one line; the status below it gets two lines in a full slot.** Terry,
   2026-11-13: "Rather get two lines of smaller status than '...' as the '...' defeats the purpose of the
-  detail update." The status is 14 px, weight 500; the RTR block stays centered on the right. The name's
-  capitals start 18.0 px below the card edge in both slot sizes, matching the 18 px to their left.
+  detail update." The status is 14 px, weight 500; the RTR block stays centered on the right. The title line's box
+  starts 15.4 px below the card edge in a full slot (UX-170) and 16.1 px below it in a half slot, so the
+  name's capitals start about 19 px below the edge in both, close to the 18 px to their left.
 - **The name MUST stay on one line.** A name too long for its column shrinks its font until it fits,
   down to 14 px, then ends in "...". Terry: "It'll incentivize me to use shortened names for localswim."
   Full slots set names at 24 px, half slots at 20 px. In a full slot the 52 px RTR leaves the name about
@@ -365,14 +377,15 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
   the page paints, so it never flickers (section 3.4).
 - **More room below the status line, paid from the slot budget.** Terry, 2026-11-13. The health box
   sits 13 px below the top of the screen; the card display area now starts 24 px below it (it was
-  15 px, close enough to read as crowded). The 9 px comes out of the slots: at 402 × 874, full slots are
-  183.3 px and half slots 86.6 px. **Confirmed by Terry**: "now my brain feels a clear separation between
-  LIVE and GTK widgets." The two breathing widgets MUST NOT be pulled back together. (Card #0049: the
-  health box is now 34 px tall around the same center, so it sits 10 px below the top and the card
-  display area starts 20.8 px below it; the card display area itself did not move, UX-202.)
-- **Inside a card, 18 px above the title line and 18 px below the last detail-blurb line** at the
-  content minimum: 101.7 px for a full card with two blurb lines, 83.5 px for a half card with one. A half
-  slot fits that with 3.1 px to spare; a shorter screen scrolls rather than cutting into it.
+  15 px, close enough to read as crowded). The 9 px came out of the slots. **Confirmed by Terry**: "now my
+  brain feels a clear separation between LIVE and GTK widgets." The two breathing widgets MUST NOT be pulled
+  back together. (Card #0049: the health box is now 34 px tall around the same center, so it sits 10 px
+  below the top and the card display area starts 20.8 px below it; the card display area itself did not
+  move, UX-202.)
+- **Inside a full card, 18 px below the last detail-blurb line, and the title line's box 15.4 px from the top
+  edge** at its content minimum, 101.7 px with two blurb lines (UX-170). A half card's minimum is 83.5 px with
+  one blurb line, and there the two are about 21.8 px and 16.1 px. A shorter screen scrolls rather than
+  cutting into it.
   **Correction:** this request was first misread as "more room below the detail blurb" and built as
   22 px inside every card. It was reverted the same day, and the screen-part names in section 2 were
   agreed so it does not happen again.
@@ -389,19 +402,30 @@ Called the "header" in earlier text and in the prototype; section 2 has the agre
 
 Card states, first match wins:
 
-| Order | State | Rule | Card shows |
+| Order | State | Rule | The overview shows |
 |---|---|---|---|
-| 1 | Done (dark slate) | Report says `status: done`, or every counted ticket is finished | Name |
-| 2 | **Red** | The project has a needs-you item: a ticket in an attention lane (Needs Terry) or a `needs_me` text | Name, the ask, RTR, arrow |
-| 3 | **Yellow** | Any of: the call is "Running late"; no ticket moved in 45 min of work; the call is "Toss-up" | Name, one line saying which, RTR, arrow |
-| 4 | Gray | Agent silent over 25 min, which is checked before row 3; or too early to call | Name, "Agent silent for ..." or "Too early to call", RTR, no arrow |
-| 5 | **Green** | Everything else, which means the call is "On time" | Name, RTR, arrow, nothing else |
+| 1 | Done (dark slate) | Every ticket is finished: `total > 0` and `finished == total` | No card: one more on the GO CODE REVIEW line |
+| 2 | **Red** | The project has a needs-you item: a ticket in Needs Terry, or a `needs_me` text | No card: its name in the GO TO KEYBOARD slot. The ask is only on its own display |
+| 3 | Gray | Agent silent over 25 min | Name, "Agent silent for ...", RTR if it has one, no arrow |
+| 4 | **Yellow** | The first of these: the call is "Running late"; a small block is over its hours; no ticket moved in over 45 min of work; the call is "Toss-up" | Name, one line saying which, RTR, and the arrow when there is a trend |
+| 5 | Gray | Too early to call | Name, "Too early to call", RTR if it has one, no arrow |
+| 6 | **Green** | Everything else: the call is "On time", or a small block is within its hours | Name, RTR, arrow, nothing else |
+
+- **The rows were renumbered on 2026-12-17** (localswim #0098). Ledger rows UX-001 to UX-236 cite the old
+  numbers: old row 3 (yellow) is row 4, old row 4 (gray) is rows 3 (silent) and 5 (too early), and old row 5
+  (green) is row 6. Rows 1 and 2 did not change.
+- **`contract/api.md` 6.6 is the exact table,** and the server sends each state's `color` and `reason`.
+- **A milestone with 0 active hours has no RTR** (api.md 6.3), so its gray card shows the words alone
+  (UX-270, UX-276).
+- **A small block, fewer than 3 tickets** (section 8, item 10), shows no RTR and no arrow in any state. Its line
+  is "0 of 1 done · 0.75 of 2.0 hrs", green or yellow (UX-131), and "Agent silent for ..." when its agent is
+  silent. Running late, stalled, toss-up and too early do not apply to it.
 
 - **Gray means "not enough FRESH data to signal green/yellow."** Terry, 2026-11-14, at the MVP-08 phone
   check: "let's change agent silent to the 'too early to call' gray. We can describe that color as 'not
-  enough FRESH data to signal green/yellow'." Until then a silent agent's card was yellow and listed in
-  row 3. A silent card still outranks every yellow rule (api.md 6.6 row 3), and like a too-early card
-  it draws no arrow (UX-152, the Lead's call: an arrow is a signal). The change moved the API date to
+  enough FRESH data to signal green/yellow'." Until then a silent agent's card was yellow, one of the
+  yellow rules. A silent card still outranks every yellow rule (api.md 6.6 row 3), and like a too-early card
+  it draws no arrow (UX-276, the Lead's call: an arrow is a signal). The change moved the API date to
   2026-11-14 (api.md, Versioning).
 
 - **Red is reserved for "Terry must act".** Terry: "RFW -> In Progress -> RFR are green/yellow. Needs
@@ -418,11 +442,13 @@ Top to bottom:
 2. RTR as a very large number in the state color, trend arrow, trend bin in words, the call in words.
 3. Needs-you text and a stale-agent warning, when they apply. (The prototype also showed an agent
    `tldr`; the MVP report carries none, 2026-11-13.)
-4. **RTR today:** line chart of RTR across the day, dashed line at 1.00, start and end times. Terry on
+4. **RTR today:** line chart of RTR from the milestone's first stored sample to its last, over midnight too,
+   with a dashed line at 1.00 and the times of those two samples under it (UX-271; api.md 6.9). The
+   heading still reads "RTR today", though the line is not cut at midnight. Terry on
    seeing a timeline: "that timeline of RTR feels right, that is better than a snapshot."
 5. **Projection:** four tiles: chance on time (with "3 landed in last 60m of work, 3 to go"), lands (how early
    or late), RTR at end of block, RTR trend (signed change). When it is too early, one tile says so and
-   states the gates.
+   states the gates. On a done project one tile says "Done" and "Every ticket in this block is finished."
 6. **Work against time:** two bars: tickets done of total, and hours used of allocated. The tickets are all
    five lanes, so while one waits on Terry this bar and RTR can disagree (2026-12-15); the page does not
    explain it.
@@ -436,7 +462,13 @@ Top to bottom:
    painted finished work "get up" red beside Needs Terry, and it was corrected the same day. **Needs
    Terry is red only when it holds a ticket.** Tile captions use `text-wrap:pretty` so a word such as
    "go" is never stranded alone on a line.
+   Completed is never a row either, though its tickets count as finished (UX-168, UX-169).
 8. Footer: last ticket move, last report time, reporting agent.
+
+**A small block's display** (fewer than 3 tickets) has no RTR, chart or projection tiles: the words of its
+state, such as "Under budget" or "Over budget", take the hero, and the needs-you text, the stale-agent warning,
+Work against time, Swimlanes and the footer stay (UX-140, UX-273). On a red one, as on any red display, the hero
+shows the call the project would have without the ask, and the ask is only in the needs-you text (api.md 6.6).
 
 ### 3.4 Loading: no render flicker
 
@@ -452,12 +484,12 @@ build honors it. RFC 2119 keywords; the capitals are load-bearing.
 - **A stuck font MUST NOT leave a blank page.** If the font file is not ready within 3 s, the page reveals
   anyway in the fallback font.
 - **The fade SHOULD be skipped under `prefers-reduced-motion: reduce`.** The page then simply appears.
-- **The fade happens once per page load.** The 10-second polls MUST NOT fade, blank or flash the page;
+- **The fade happens once per page load.** The 5-second polls MUST NOT fade, blank or flash the page;
   they change only the values that changed.
 
 The clickable mock follows the first five points; see `html.loading` and `reveal()` in
 `mocks/index.html`. The mock's poll rewrites each display's HTML, which shows no visible flash in testing
-but is not the "only what changed" update the real page needs.
+but is not the "only what changed" update the real page needs and V1's page makes (UX-110).
 
 ## 4. Metrics: exact definitions
 
@@ -475,20 +507,26 @@ are load-bearing.
 
 ### 4.1 RTR
 
-- `total` = tickets in all lanes except parked lanes and Needs Terry.
-- `done` = tickets in done lanes.
+- `total` = tickets in the five reported lanes except Needs Terry. (`total` in the API counts all five;
+  api.md 6.2.)
+- `done` = tickets in Ready for review and Completed.
 - `work = done / total`.
-- `clock = hours.used / hours.allocated`. If the report gives `block.start` and `block.end` instead,
-  `clock = (now - start) / (end - start)`.
+- `clock = active_hours / cap_hours`, as the newest report gives them. (The prototype also took a block's start
+  and end times; V1's report has none.)
 - `RTR = work / clock`, defined only when `total > 0` and `clock > 0`.
 - A project is done only when every ticket is finished, Needs Terry included. One whose only unfinished
   tickets wait on Terry stays red, with an RTR over the rest.
 - The server stores one sample per report: the time, the active hours, and the tickets finished, in total and
-  waiting on Terry. Work and clock are worked out when it is read. Hours that go down start the trend again.
+  waiting on Terry. It stores none when there is no RTR, or when the report repeats the newest sample within
+  60 s (api.md 4.4). Work and clock are worked out when it is read. Hours that go down start the trend again.
 
 ### 4.2 Trend (the arrow)
 
-- Take the newest sample and the sample closest to 60 active minutes older (`SWIMCOACH_TREND_MINUTES`).
+- Take the newest sample and a comparison sample. Of the samples at least 45 active minutes older than the
+  newest (`min_history_minutes`), the comparison sample is the one closest to 60 (`trend_minutes`); on a tie,
+  the first received. A sample less than 45 minutes older is never taken, even when it is closer to 60.
+- The names in code font here and in 4.6 and 4.7 are constants of the server, sent to the page in `thresholds`
+  (api.md 6.8). The prototype read them from environment variables; V1 has no such setting.
 - `delta = RTR_now - RTR_then`.
 - Terry asked for five bins: sharp up, up, flat, down, sharp down.
 
@@ -501,7 +539,7 @@ are load-bearing.
 | Sharp down | delta <= -0.20 | straight down |
 
 - Known weakness: a block has five to nine tickets, so one landing moves RTR by more than 0.20. In the
-  demo every arrow is a "sharp" one. Expect to widen the bins or smooth the series.
+  demo every arrow is a "sharp" one. Terry kept the bins as they are on 2026-12-15 (section 8, item 2).
 
 ### 4.3 Projection
 
@@ -515,7 +553,7 @@ directions: recovering to 1.0, and dropping below it.
 - Landing point as a share of the block: `finish = clock_now + (1 - work_now) / pace` when `pace > 0`;
   `finish = clock_now` if already all done.
 - Margin shown to Terry: `(1 - finish) * block length`. Positive is "1h 09m early", negative is
-  "40m late". With `pace = 0` the tile says "No progress".
+  "40m late". With `pace = 0` and tickets still to go there is no landing point, and the tile says "No progress".
 - Note that projecting with the whole-block average pace would just return the current RTR. Using the
   recent window is what makes the projection say something new.
 
@@ -547,20 +585,20 @@ Terry asked how to get confidence in the slope. Tickets are countable events, so
 Terry's request, in election-night terms: if the trend has too little stable history, hold off. No
 trend, projection, chance or call is produced until all of these hold:
 
-- A sample at least 45 active minutes older than the newest exists (`SWIMCOACH_MIN_HISTORY_MINUTES`, default
-  75% of the trend window).
-- At least 4 samples lie in that span.
-- At least 15% of the block has been used (`SWIMCOACH_MIN_BLOCK_USED`).
+- A sample at least 45 active minutes older than the newest exists (`min_history_minutes`).
+- At least 4 samples lie from the comparison sample of 4.2 to the newest, both included.
+- At least 15% of the block has been used (`min_block_used`).
 
 RTR alone gives no verdict in that period. Demo case: one ticket done 20 minutes into a 4-hour block
 shows RTR 1.90, which means nothing.
 
 ### 4.7 Other timers
 
-- **Stalled:** no change in any lane count for 45 active minutes (`SWIMCOACH_STALL_MINUTES`). Yellow. It
+- **Stalled:** no change in any lane count for over 45 active minutes (`stall_minutes`). Yellow. It
   stands still between reports, because only a report says how much active time passed.
-- **Agent silent:** a project with no report for 25 wall-clock minutes (`SWIMCOACH_STALE_MINUTES`). Gray (yellow
-  until Terry's 2026-11-14 change; section 3.2), plus a warning on its display. The same 25 minutes drives the health box's STALE state.
+- **Agent silent:** a project with no report for over 25 wall-clock minutes (`stale_minutes`). Gray (yellow
+  until Terry's 2026-11-14 change; section 3.2), plus a warning on its display. The same 25 minutes drives
+  the health box's STALE state.
 
 ## 5. How the localswim lanes map in
 
@@ -569,34 +607,35 @@ review, Completed. Each has a description on the board; the relevant parts are q
 
 | Lane | Board description (short) | In RTR | Dashboard effect |
 |---|---|---|---|
-| Backlog | Work held back or not yet scoped | No (parked) | Not shown (2026-11-13) |
+| Backlog | Work held back or not yet scoped | No: never reported | Not shown (2026-11-13) |
 | Ready For Work | Scoped, authorized work | Yes, unfinished | |
 | In progress | Actively executing | Yes, unfinished | |
-| Blocked | "Neither Terry nor Bot can advance until an external condition changes" | No (parked) | Not shown (2026-11-13; was a "1 blocked" note on the card) |
+| Blocked | "Neither Terry nor Bot can advance until an external condition changes" | No: never reported | Not shown (2026-11-13; was a "1 blocked" note on the card) |
 | Needs Terry | "Needs a concrete input/action only Terry can supply" | No, left out since 2026-12-15 | Red card and GO TO KEYBOARD; keeps the project from being done |
 | Ready for review | "Only Terry review/approval remains" | Yes, finished | The RFR in RTR |
-| Completed | Terry reviewed and accepted | Yes, finished | Only if the agent includes this block's completed cards |
+| Completed | Terry reviewed and accepted | Yes, finished | Counted as finished if the agent reports this block's completed cards; never a row of its own (UX-168) |
 
 - Terry on Blocked: "a non factor as neither Bot nor I can move them but still need to monitor (e.g.
   has the replacement hardware arrived at my front door yet?)". **Superseded 2026-11-13:** Terry
   decided Blocked and Backlog are "not data that can be actioned so doesn't belong on dashboard"; the
   monitoring happens on the localswim board itself.
-- Matching is by lane name with defaults in `server.py` (`DONE_RE`, `ATTN_RE`, `PARK_RE`). A report can
-  override with `done_lanes`, `attention_lanes`, `parked_lanes`.
+- **A report carries five counts under fixed keys:** `ready_for_work`, `in_progress`, `needs_terry`,
+  `ready_for_review` and `completed`. Any other key is refused, Backlog's and Blocked's included (api.md 4.1).
+  The prototype matched lanes by name instead, with overrides in the report.
 - **Scope trap:** the board is cumulative. Terry's screenshot showed 35 cards in Ready for review and
-  327 in Completed. An agent must report only the cards that belong to the current time block, as the
+  327 in Completed. An agent MUST (RFC 2119) report only the cards that belong to the current time block, as the
   chatops post already does. Whole-board counts would make RTR meaningless.
 
 ## 6. Architecture
 
 ### 6.1 Components
 
-The MVP shape, set by Terry on 2026-11-13:
+The MVP's shape, set by Terry on 2026-11-13, and V1's:
 
 ```
 project agent (Codex or Claude) --> swimcoach CLI --> Worker API (Cloudflare Access) --> Durable Object
                                                                                             |
-                                     phone browser <-- GET / and GET /api/state (every 5 s)
+                                     phone browser <-- GET / and GET /api/2026-12-15/state (every 5 s)
 ```
 
 - **Project agents push their own status.** The agent working a project runs the swimcoach CLI at
@@ -614,11 +653,15 @@ worker chats ----> monitoring agent (Claude Code) ---+--> POST /api/report --> s
 
 - **Prototype only:** monitoring agents pushed, each adding an HTTP POST per project to its existing
   10-minute task.
-- **Server:** one Python file, standard library only (`http.server`, `sqlite3`), Python 3.9+. Listens
-  on 0.0.0.0:8787.
-- **Page:** one static HTML file with inline CSS and JS, no framework, no build step.
+- **Server (prototype only):** one Python file, standard library only (`http.server`, `sqlite3`), Python
+  3.9+. Listens on 0.0.0.0:8787.
+- **Page (prototype only):** one static HTML file with inline CSS and JS, no framework, no build step.
 
 ### 6.2 API
+
+**Prototype only.** V1's routes are in `contract/api.md`, sections 3 to 6: `POST /api/2026-12-15/report` takes one
+report a request, `POST /api/2026-12-15/stop` ends a milestone, and `GET /api/2026-12-15/state` ignores its query
+string, so no day boundary cuts the data.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -668,6 +711,10 @@ the threshold settings, and `events`.
 
 ### 6.4 Storage
 
+**Prototype only.** V1 keeps milestones and their samples in one Cloudflare Durable Object, with no events. `stop`
+deletes a milestone and its samples, and samples older than 14 days are deleted once a day (`contract/api.md`
+sections 5 and 10). V2 MAY choose its own storage (RFC 2119).
+
 SQLite file, WAL mode, default `data/swimcoach.db`.
 
 - `projects(key, snapshot JSON, updated_at)`: latest snapshot per project.
@@ -678,6 +725,9 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
 
 ### 6.5 Hosting
 
+**Prototype only.** V1 runs on Cloudflare (section 14), at the address in `contract/api.md` section 1. V2 MAY
+choose its own host (RFC 2119).
+
 - Terry's choice: self-hosted on the LAN, on the dev box or the QNAP NAS (which has VM and container
   hosting).
 - Dev box: `python server.py`. Terry's machines are Windows and he prefers cmd over PowerShell.
@@ -687,6 +737,9 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
 - Phone: open `http://<host>:8787`; "Add to Home Screen" gives a full-screen view.
 
 ### 6.6 Auth
+
+**Prototype only.** In V1 every request, read or write, passes Cloudflare Access over HTTPS, and the Worker checks
+Access's token again (`contract/api.md` section 2).
 
 - Reads are open to anyone on the LAN.
 - Writes are open unless `SWIMCOACH_TOKEN` is set, then `Authorization: Bearer <token>` is required on
@@ -700,7 +753,7 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
 | Self-hosted web page | Terry: not tied to "any single agent framework like Claude or Codex" | A hosted Claude artifact page |
 | Project agents push complete updates through the swimcoach CLI (2026-11-13) | The agent moving the cards knows its milestone's cards and time, which no board can supply because cards are not tied to milestones; one hop, no relay | A swimcoach or monitoring agent relaying (the prototype's shape); server reading localswim directly; parsing the chatops text (fragile) |
 | Agents send raw counts and hours; server computes RTR | One definition in one place; the agent's 1.23 and the server's 1.24 differ only by rounding | Trusting each agent's own ratio |
-| Standard library Python, one HTML file | Runs on a dev box or NAS with nothing to install or build | A framework stack |
+| Standard library Python, one HTML file (the prototype only; V1's stack is in section 14) | Runs on a dev box or NAS with nothing to install or build | A framework stack |
 | Page polls every 5 s (10 s until 2026-11-14, 30 s until 2026-11-15, 20 s until 2026-12-16) | Phones suspend tabs; polling recovers on its own; agents report at most every 5 minutes | Server push (SSE, WebSocket) |
 | Health shown as LIVE/STALE/OFFLINE, displays grayed when not live | Terry's stated worst case is a stale dashboard reading as all good | A "last updated" timestamp alone |
 | RTR plus trend plus a call | Terry: RTR "feels necessary but not sufficient"; 0.80 trending up worries him less | RTR thresholds alone (the first version used < 0.8 = behind) |
@@ -726,9 +779,11 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
    suggested looser ones: "Running late" at 10%, and a first call after 15 active minutes, 10% of the cap
    and 2 samples. They showed no gain on releases that ended after 2026-12-04, so the architect
    recommended keeping today's. Terry: "keep thresholds as recommended". The measurements are in
-   `docs/planning/v0.08-metrics-data.md`. The values: trend bins (0.05, 0.20), call cutoffs (70%, 30%), look-back 60 min,
-   history 45 min, block used 15%, stalled 45 min, all three times in active minutes, silent 25 min. The call cutoffs and trend bins are
-   hard-coded in `index.html`; the rest are environment variables.
+   `docs/planning/v0.08-metrics-data.md`. The values: trend bins (0.05, 0.20), call cutoffs (70%, 30%),
+   look-back 60 min, history 45 min, block used 15%, stalled 45 min, all three times in active minutes,
+   silent 25 min. All are constants of the server, which works out every call and arrow; the minutes and the
+   block used also reach the page in `thresholds` (`contract/api.md` 6.8). Changing one is a contract
+   change.
 3. **Gray and slate colors: confirmed 2026-12-16 (localswim #0078).** Terry specified only green, yellow
    and red; the Architecture chat added gray (not enough fresh data: too early to call, or a silent agent) and
    dark slate (done). Shown both on today's page at his iPad's size, he took the architect's recommendation to
@@ -740,19 +795,23 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
    confirmed. The recommendation given: run the push model for a day or two first; add direct reads if
    agent reports prove flaky. It could not replace the agents, because the time block and the
    worker-chat context are not on the board.
-5. **Per-ticket detail.** The API accepts `cards`, but the current page no longer lists tickets anywhere.
+5. **Per-ticket detail.** The prototype's API accepted `cards`. V1's report carries counts only, the API refuses
+   the field (`contract/api.md` 4.1), and the page lists no tickets.
 6. **Tablet layout.** Decided 2026-12-01 (localswim #0069), and changed 2026-12-13 (#0073): on
    the iPad the page is the phone's design at 1.09 with a 4/9 grid, in portrait; see section 3.2.
    A laptop browser still centers a phone-width column. An earlier two-column layout was dropped.
-7. **Screen staying awake.** Not handled; Terry would set auto-lock himself. The Wake Lock API needs
-   HTTPS.
+7. **Screen staying awake: handled in V1** (localswim #0060 and #0069). The page holds a screen wake lock while it
+   is in view: on the phone until 30 minutes pass with no touch, to spare its OLED (UX-213), and on the iPad with
+   no limit (UX-217).
 8. **Stack for the MVP: decided 2026-11-13, see section 14.** On localswim's languages: there are two
    repositories. `TerryOtt/localswim` is localswim's **MVP** (called V1 in its own docs), in Python
    (`src/localswim/api_endpoint.py`), and is what runs today; Terry calls it "a huge win".
    `localswim/localswim` is its "do it right" rebuild (V2 there), in Go with a fresh TypeScript UI: the
    same play swimcoach is now running. An earlier edit of this item wrongly said localswim is only
    Python.
-9. **Whether the `at` field should exist in production.** It lets any caller backdate a report.
+9. **Whether the `at` field should exist in production: decided, it does not.** It let any caller backdate a
+   report. V1's report has no time field, and the server's clock stamps it; only a test deployment reads a
+   clock from a request header (`contract/api.md` section 9).
 10. **What a time block is.** Terry, 2026-11-13: he runs **two four-hour milestones a day**, and four
     hours of work "USUALLY turns into 5-10 stories"; 2-3 stories is possible but "real unusual". So a
     time block is a 4-hour milestone of about 5 to 10 stories, close to this document's original 5 to 9
@@ -763,7 +822,7 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     an epic's planning layers, not Terry's time blocks. A small block still makes RTR nearly binary, so
     **D1 (decided 2026-11-13) stays as the rule for that rare case:** a block with fewer than 3 stories
     shows no RTR or clock hand; its card shows "1 of 2 done" and hours used of allocated, green under
-    budget, yellow once over, red only for Needs Terry.
+    budget, yellow once over, red only for Needs Terry. A silent agent turns it gray, like any card (UX-151).
 11. **Stories carry hour estimates** (1.5 to 2.5 h each in epic #0514's plan), and the old Codex watcher
     already reported each In Progress ticket's wall-clock time against its estimate. D2 (2026-11-13) kept
     RTR counting tickets and wanted an optional per-ticket `estimate_hours` in the report, so weighting
@@ -779,8 +838,9 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
     simple tap on the page MAY later let him dismiss a (project, milestone) he no longer wants to see,
     for example once the next increment has started. For the MVP, entries are removed only by the
     project agent's swimcoach CLI stop command, because that is easier. The MVP's page MUST NOT grow
-    this control.
-14. **Push updates to the page (Terry, 2026-11-13).** The page polls `GET /api/state` every 5 seconds
+    this control. V1's has not: a finished milestone leaves the grid for the GO CODE REVIEW line (UX-173), and
+    only `stop` removes it.
+14. **Push updates to the page (Terry, 2026-11-13).** The page polls `GET /api/2026-12-15/state` every 5 seconds
     (10 until 2026-11-14, 30 until 2026-11-15, 20 until 2026-12-16), and polling is fine for the MVP. Push
     (server-to-page updates, for example SSE from the Board Durable Object) was a goal for V1 and is
     REQUIRED for V2. V2 MUST still handle a phone that slept and lost its connection, by reading the full
@@ -798,9 +858,9 @@ SQLite file, WAL mode, default `data/swimcoach.db`.
 15. **Is a done milestone a GO TO KEYBOARD call? (open, Terry, 2026-11-14).** A done milestone MAY
     become a Needs Terry call, because reviewing a four-hour block's code is keyboard work: "I _do_ need
     to code review a four hour chunk of work which is definitely not something I do on my phone." That
-    would revise D3 ("Ready For Review alone is not a request"), under which a done card stays quiet
-    slate. Not decided. Card #0034 on the `swimcoach` localswim board builds the quiet version first: done
-    cards leave the grid for a slate "GO CODE REVIEW · N" line above the page dots (UX-175), a nudge to
+    would revise D3 ("Ready For Review alone is not a request"), under which a done milestone stays quiet
+    slate. Not decided. Card #0034 on the `swimcoach` localswim board built the quiet version, which is V1's: done
+    milestones leave the grid for a slate "GO CODE REVIEW · N" line above the page dots (UX-175), a nudge to
     review and then have the agent send `stop`. Two constraints, Terry, 2026-11-14: "slate feels right.
     Red means 'blocked' so we need another action color", so if done becomes a call it MUST get an
     action color of its own, never red; and a GO CODE REVIEW slot at the top, like GO TO KEYBOARD, MAY
@@ -835,10 +895,12 @@ In order, each replaced by the next:
 - Any activity log or per-ticket list on the phone.
 - Push notifications to the phone. The chime needs the page open.
 - Reading localswim directly.
-- History across days, reporting, analytics. The page shows today only.
+- Reporting, analytics, and the history of stopped milestones. The page shows every milestone still tracked,
+  whatever day it started, and nothing after its `stop`.
 - Cost or token tracking (offered at the start; Terry did not pick it).
 - Controlling agents or the board from the dashboard. It is read-only.
-- Multiple users, accounts, internet exposure, HTTPS.
+- Multiple users and accounts of swimcoach's own. (Internet exposure and HTTPS were on this list for the
+  prototype. V1 is on the internet, over HTTPS, behind Cloudflare Access.)
 
 ## 11. Known gaps and defects in the prototype
 
@@ -937,7 +999,7 @@ the zero-reuse rule below binds V2, not V1.
   - One Cloudflare Worker (Terry already has Workers Paid) serving the page as static assets plus
     `/api/state` and `/api/report`.
   - One SQLite-backed Durable Object holding the board: the prototype's `projects`, `samples` and
-    `events` tables, and the metric math ported to one TypeScript module.
+    `events` tables (as built, V1 stores no events), and the metric math ported to one TypeScript module.
   - Cloudflare Access in front of the whole host: one login per long session on the phone, and an
     Access service token the swimcoach CLI uses on behalf of the project agents.
   - Why not a home server: the laptop that runs the agents travels, so the server has to be reachable

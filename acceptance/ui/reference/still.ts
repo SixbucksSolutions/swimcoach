@@ -7,7 +7,7 @@ import type { UiContext } from "../types.ts";
 const STEP_MS = 50;
 const STEP_PAGE_MS = 20;
 const LIMIT_STEPS = 200;
-/** A fade can start another as it ends (UX-183), so the page counts as still after this many looks. */
+/** A fade can start another as it ends (UX-274), so the page counts as still after this many looks. */
 const QUIET_LOOKS = 4;
 
 /** Page source: finishes or holds every animation and transition; returns how many were still moving. */
