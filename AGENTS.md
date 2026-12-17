@@ -212,6 +212,12 @@ RFC 2119 keywords; the capitals are load-bearing.
 - **Don't force-push** unless Terry explicitly asks. History was reset once, on Terry's instruction, when
   the current design started and an earlier chatops collector was retired.
 - **Images and diagrams are PNGs at 300 DPI.**
+- **The Worker's compatibility date is kept current** (Terry, 2026-12-17, card #0103: "I like to stay
+  current on that"). RFC 2119 keywords; the capitals are load-bearing. Whenever Wrangler is updated,
+  `compatibility_date` in `wrangler.jsonc` SHOULD move to the date of the `workerd` it brings
+  (`npx workerd --version`). It MUST NOT be later than that, so the tests run on the date that is
+  deployed. First, every [runtime change](https://developers.cloudflare.com/workers/configuration/compatibility-flags/)
+  that turns on between the old date and the new one MUST be checked against `src/`.
 - **US English spelling.**
 - **Line endings are LF on every file that runs on or is read by Unix**, and by default (Terry,
   2026-11-16: "only excuse for windows is windows-specific otherwise assume UNIX"; "mixed files go
