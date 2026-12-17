@@ -218,4 +218,5 @@ line, and the check reads the hooks there:
 `none` in place of the hooks says the name decides nothing.
 
 **What it cannot see**, so a reviewer MUST: what an attribute, a class list or a text is expected to say (the
-third column above), and everything under [Mechanisms](#mechanisms).
+third column above), everything under [Mechanisms](#mechanisms), and a missing row whose element another row
+still names, as `#warn[style]` names `#warn`.
