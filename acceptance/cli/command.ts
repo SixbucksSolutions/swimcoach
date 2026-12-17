@@ -7,6 +7,7 @@
 //
 // No command outlives the suite either: whatever still runs when this process exits is ended with it.
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { parse } from "node:path";
 import process from "node:process";
 import { batchLine } from "./quote.ts";
 import type { Run, RunOptions, Shell } from "./types.ts";
@@ -17,6 +18,8 @@ const BATCH_FILE = /\.(?:cmd|bat)$/iu;
 const REPLACED = /^(?:home|userprofile|homedrive|homepath|node_test_context)$/iu;
 /** Longer than the command's own 15 s, so only a command that hangs meets it. */
 const RUN_LIMIT_MS = 45_000;
+/** taskkill takes well under a second. The suite MUST NOT wait for one that hangs. */
+const TASKKILL_LIMIT_MS = 10_000;
 
 /** The folders of one case. The command's current folder is none of the checkout's. */
 interface Folders {
@@ -72,7 +75,10 @@ function environment({ home, decoy }: Folders): NodeJS.ProcessEnv {
   if (WINDOWS) {
     homes = { HOME: decoy, USERPROFILE: home };
   }
-  return { ...Object.fromEntries(inherited), ...homes };
+  // Windows has a second name for the home folder, in two parts. Left out, Node could put the real one back.
+  const drive = parse(homes.USERPROFILE).root.slice(0, -1);
+  const split = { HOMEDRIVE: drive, HOMEPATH: homes.USERPROFILE.slice(drive.length) };
+  return { ...Object.fromEntries(inherited), ...homes, ...split };
 }
 
 /** Throws when a stream holds a secret, without showing the stream. */
@@ -93,7 +99,10 @@ function endTree(child: ChildProcess): void {
     return;
   }
   if (WINDOWS) {
-    spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+    const tree = ["/pid", String(child.pid), "/t", "/f"];
+    spawnSync("taskkill", tree, { stdio: "ignore", timeout: TASKKILL_LIMIT_MS });
+    // In case taskkill is missing, slow or failed. It does nothing to a command that has ended.
+    child.kill("SIGKILL");
     return;
   }
   try {

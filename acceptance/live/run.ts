@@ -15,7 +15,7 @@ import { type Bench, COMMAND_FLAGS, prepare } from "../cli/prepare.ts";
 import type { BrowserName } from "../ui/harness.ts";
 import { expectLiveRows } from "../ui/ledger.ts";
 import { cases, type LiveCase } from "./cases.ts";
-import { type Live, startLive } from "./live.ts";
+import { type Live, liveSession } from "./live.ts";
 
 const USAGE =
   "Usage: node acceptance/live/run.ts --command <word> [--command <word> ...] --config <file> [--browser webkit|chrome] [--allow-remote]\nThis suite turns a card red on the service's board.\n";
@@ -23,7 +23,8 @@ const USAGE_ERROR = 2;
 /**
  * Only something that hangs reaches this: the slowest case fails in about 25 s, and a command that hangs is
  * ended, and named, after 45 s (../cli/command.ts). If every case and both hooks hang, a run takes about
- * 7 minutes, inside the 10 that CI gives the step, so the failures still print.
+ * 7 minutes, inside the 10 that CI gives the step, so the failures still print. A set-up that fails cancels
+ * the cases, and the browser is closed all the same.
  */
 const LIMIT = { timeout: 50_000 };
 
@@ -43,6 +44,7 @@ async function begin(): Promise<{ bench: Bench; browser: BrowserName }> {
 }
 
 const { bench, browser } = await begin();
+const session = liveSession(bench, browser);
 let live: Live | undefined;
 
 async function runCase(entry: LiveCase): Promise<void> {
@@ -51,12 +53,9 @@ async function runCase(entry: LiveCase): Promise<void> {
 
 describe(`swimcoach live acceptance (${browser}, ${new URL(bench.service.url).host})`, () => {
   before(async () => {
-    live = await startLive(bench, browser);
-    await live.open();
+    live = await session.open();
   }, LIMIT);
-  after(async () => {
-    await live?.close();
-  }, LIMIT);
+  after(session.close, LIMIT);
   for (const entry of cases) {
     expectLiveRows(entry.ids, `case "${entry.title}"`);
     it(`${entry.ids.join(" ")} ${entry.title} [${entry.cites}]`, LIMIT, () => runCase(entry));

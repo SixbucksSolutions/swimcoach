@@ -86,8 +86,9 @@ node acceptance/live/run.ts --command node --command cli/swimcoach.ts --config <
   Unless the opening check passes, it ends with exit 2, loads no page and runs no case. What that check shows, and
   what it cannot, is under "Safety" in the command suite's [Flags](#flags).
 - Its one milestone is named `zz acceptance <runId>`, and it is stopped at the end, also when a case fails or
-  Ctrl+C, SIGINT or SIGTERM ends the suite. Only a suite that is killed outright leaves it. The suite reads only its
-  own card and display, so other milestones MAY be on the board.
+  Ctrl+C, SIGINT or SIGTERM ends the suite. A suite that is killed outright or gets a second signal can leave it,
+  and so can a service that does not answer the stop. The suite reads only its own card and
+  display, so other milestones MAY be on the board.
 - `live/` uses the browser suite's own helpers to find things on the page, and adds no V1 element name of its own.
 
 ## Files

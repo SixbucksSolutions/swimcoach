@@ -4,14 +4,15 @@
 // faked page clock is what makes a UI case race its own polls (docs/qualification/webkit-host-failures.md,
 // E1). The price is up to one 5 s poll (UX-232) for each thing a case waits to see.
 import assert from "node:assert/strict";
-import type { Page } from "playwright";
+import type { Browser, Page } from "playwright";
+import type { Config } from "../api/config.ts";
 import type { AcceptanceHarness } from "../api/harness.ts";
 import { errorCode, STATE_PATH } from "../api/transport.ts";
 import { describeRun } from "../cli/expect.ts";
 import type { Bench } from "../cli/prepare.ts";
 import { waitFor } from "../ui/cases/overview-nav.ts";
 import { type CardInfo, cardsOf } from "../ui/cases/overview-probe.ts";
-import { displayOf, textOf } from "../ui/cases/project-support.ts";
+import { displayOf, squash } from "../ui/cases/project-support.ts";
 import { type BrowserName, contextFor, launch } from "../ui/harness.ts";
 
 /** Every case follows this one milestone, so each step changes the card the step before it left. */
@@ -20,6 +21,11 @@ const MILESTONE = "T01";
 const OWN_SIGNALS = Object.fromEntries(
   ["handleSIGINT", "handleSIGTERM", "handleSIGHUP"].map((option) => [option, false]),
 );
+/**
+ * How long each step of the set-up may take. Together they stay under the hook's own limit (run.ts), so a
+ * service that does not serve the page is named by the step that waited for it.
+ */
+const SET_UP_MS = { launch: 20_000, answer: 15_000, reveal: 10_000 } as const;
 /** Three polls and some room. The waits between looks are what count, so a slow host gets longer. */
 const SEEN_WITHIN_MS = 18_000;
 
@@ -39,29 +45,30 @@ interface Live {
   readonly pollStatuses: readonly number[];
   /** Every origin the page has sent a request to. */
   readonly origins: ReadonlySet<string>;
-  /** Loads "/" and waits until the page has revealed itself. It stays open for the whole run. */
-  open: () => Promise<void>;
   /** Runs the command on the milestone, and fails unless it exits 0. */
   run: (subcommand: "report" | "stop", flags?: readonly string[]) => Promise<void>;
   /** Looks at the page until `check` passes. */
   see: (check: (shown: Shown) => void) => Promise<void>;
+}
+
+/** The live page before it is there. `close` works at any time, also while `open` runs or once it failed. */
+interface Session {
+  /** Starts the browser, loads "/" and waits until the page has revealed itself. */
+  open: () => Promise<Live>;
+  /** Closes the browser and stops the milestone. */
   close: () => Promise<void>;
 }
 
 async function shownOf(page: Page, title: string): Promise<Shown> {
   const cards = await cardsOf(page);
   const own = cards.filter((c) => c.name === title);
-  const display = displayOf(page, title);
-  const displays = await display.count();
-  assert.ok(own.length <= 1 && displays <= 1, `"${title}" is on the page more than once.`);
-  let text: string | undefined;
-  if (displays === 1) {
-    text = await textOf(display);
-  }
+  // One look that waits for nothing: the display can leave at any moment.
+  const displays = await displayOf(page, title).allInnerTexts();
+  assert.ok(own.length <= 1 && displays.length <= 1, `"${title}" is on the page more than once.`);
   return {
     card: own[0],
     keyboard: cards.find((c) => c.name === "GO TO KEYBOARD" && c.detail?.includes(title) === true),
-    display: text,
+    display: displays.map(squash)[0],
   };
 }
 
@@ -111,15 +118,36 @@ async function see(look: () => Promise<void>, context: () => Promise<string>): P
   }
 }
 
-/**
- * Opens the page and gets the command ready. Call `close` whatever happens: it stops the milestone with
- * the suite's own request, since what the suite added MUST go even when the command is broken.
- */
-async function startLive(bench: Bench, browserName: BrowserName): Promise<Live> {
-  const { access, service } = bench;
+/** Loads "/" and waits until the page has revealed itself. */
+async function loadPage(
+  browser: Browser,
+  access: Config,
+): Promise<ReturnType<typeof watch> & { page: Page }> {
   const url = access.url.replace(/\/+$/u, "");
+  const headers = {
+    "CF-Access-Client-Id": access.accessClientId,
+    "CF-Access-Client-Secret": access.accessClientSecret,
+  };
+  const page = await (await contextFor(browser, { url, headers }, "phone")).newPage();
+  const seen = watch(page);
+  const answer = await page.goto(`${url}/`, { timeout: SET_UP_MS.answer });
+  assert.equal(answer?.status(), 200, "The service did not serve the page.");
+  const loading = page.locator("html.loading");
+  await loading.waitFor({ state: "detached", timeout: SET_UP_MS.reveal });
+  return { ...seen, page };
+}
+
+/**
+ * Gets the command and the page ready to open. Call `close` whatever happens: a browser left open keeps
+ * this process alive, and what the suite added to the board MUST go even when the command is broken, so
+ * the milestone is stopped with the suite's own request.
+ */
+function liveSession(bench: Bench, browserName: BrowserName): Session {
+  const { access, service } = bench;
   const board = service.api;
-  const { cli } = await bench.open("live");
+  const names = ["--project", board.project(), "--milestone", MILESTONE];
+  const title = `${board.project()} ${MILESTONE}`;
+  let launched: Promise<Browser> | undefined;
 
   async function stop(): Promise<void> {
     const reply = await board.stop(board.project(), MILESTONE);
@@ -128,46 +156,47 @@ async function startLive(bench: Bench, browserName: BrowserName): Promise<Live> 
   }
   bench.onInterrupt(stop);
 
-  const names = ["--project", board.project(), "--milestone", MILESTONE];
-  const title = `${board.project()} ${MILESTONE}`;
-  const browser = await launch(browserName, OWN_SIGNALS);
-  const headers = {
-    "CF-Access-Client-Id": access.accessClientId,
-    "CF-Access-Client-Secret": access.accessClientSecret,
-  };
-  const page = await (await contextFor(browser, { url, headers }, "phone")).newPage();
-  const { errors, ...seen } = watch(page);
-  return {
-    ...seen,
-    async open() {
-      const answer = await page.goto(`${url}/`);
-      assert.equal(answer?.status(), 200, "The service did not serve the page.");
-      await page.locator("html.loading").waitFor({ state: "detached" });
-    },
-    page,
-    async run(subcommand, flags = []) {
-      const run = await cli.run([subcommand, ...names, ...flags, "--config", service.config]);
-      assert.equal(run.code, 0, `Exit 0 from ${describeRun(run)}`);
-    },
-    see: (check) =>
-      see(
-        async () => check(await shownOf(page, title)),
-        async () =>
-          [
-            await serviceSays(board),
-            `The page's last ${STATE_PATH}: ${seen.pollStatuses.at(-1) ?? "never asked"}`,
-            `Errors on the page: ${errors.join("; ") || "none"}`,
-          ].join("\n"),
-      ),
-    async close() {
-      try {
-        await stop();
-      } finally {
-        await browser.close();
-      }
-    },
-  };
+  async function closeBrowser(): Promise<void> {
+    const browser = await launched?.catch(() => undefined);
+    await browser?.close();
+  }
+
+  async function open(): Promise<Live> {
+    launched = launch(browserName, { ...OWN_SIGNALS, timeout: SET_UP_MS.launch });
+    const browser = await launched;
+    const { cli } = await bench.open("live");
+    const { page, errors, ...seen } = await loadPage(browser, access);
+    return {
+      ...seen,
+      page,
+      async run(subcommand, flags = []) {
+        const run = await cli.run([subcommand, ...names, ...flags, "--config", service.config]);
+        assert.equal(run.code, 0, `Exit 0 from ${describeRun(run)}`);
+      },
+      see: (check) =>
+        see(
+          async () => check(await shownOf(page, title)),
+          async () =>
+            [
+              await serviceSays(board),
+              `The page's last ${STATE_PATH}: ${seen.pollStatuses.at(-1) ?? "never asked"}`,
+              `Errors on the page: ${errors.join("; ") || "none"}`,
+            ].join("\n"),
+        ),
+    };
+  }
+
+  async function close(): Promise<void> {
+    // At the same time, so that neither one waits for the other when it hangs.
+    const ends = await Promise.allSettled([stop(), closeBrowser()]);
+    const failed = ends.find((end) => end.status === "rejected");
+    if (failed !== undefined) {
+      throw failed.reason;
+    }
+  }
+
+  return { open, close };
 }
 
 export type { Live, Shown };
-export { startLive };
+export { liveSession };
