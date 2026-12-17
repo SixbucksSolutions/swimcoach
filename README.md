@@ -2,8 +2,8 @@
 
 A self-hosted, mobile-first status board for agent-run software work.
 
-Monitoring agents (one per agent-based dev system, such as Codex or Claude Code) report a snapshot of
-each in-flight project every few minutes. You keep the page open on a phone or tablet and can see at a
+Each project's own agent (Codex or Claude Code), the one moving the cards, reports its milestone with the
+swimcoach CLI every few minutes. There is no monitoring agent in between. You keep the page open on a phone or tablet and can see at a
 glance whether everything is still moving and which project needs you.
 
 <img src="docs/img/display-1-all-projects.png" alt="The all-projects display, rendered from the prototype on sample data" width="280">
@@ -147,17 +147,18 @@ C:\Projects\swimcoach\bin\swimcoach.cmd stop -p FGA -m M12
 
 ## In one paragraph
 
-Agents POST per-project lane counts and hours to the server. The server computes **RTR** (share of
+Each project's own agent sends its milestone's lane counts and hours to the server with the swimcoach CLI. The server computes **RTR** (share of
 tickets Ready for Review ÷ share of the time block used, with tickets waiting on Terry left out), a five-bin trend, a projection, and the
 chance of landing inside the block, and holds back a verdict while history is thin. The phone shows a
 ruthlessly minimal row of project cards (green, yellow, red only for *Needs Terry*), a GO TO KEYBOARD
-banner when Terry has to act, one swipe-over detail display per project, and a LIVE indicator so a
+slot when Terry has to act, one swipe-over detail display per project, and a LIVE indicator so a
 stalled feed never reads as all-good.
 
 ## Data source
 
-Project status comes from [localswim](https://github.com/localswim/localswim), a swimlane board that
-agents update through its CLI.
+Each project's work is on [localswim](https://github.com/localswim/localswim), a swimlane board that
+agents update through its CLI. The project's own agent counts its milestone's cards there and reports the
+counts; swimcoach does not read the board itself.
 
 ## License
 
