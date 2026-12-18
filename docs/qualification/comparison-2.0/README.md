@@ -11,6 +11,7 @@ Opus 5.5/high and Fable 5.2/medium. The files are kept as the comparers wrote th
 | [`page.md`](page.md) | **Terry's page**: the verdict, both comparers' answers, the four reviews and the counts side by side, and the Fable comparer's line on whether it is fair | Terry, and anyone outside 2.0's clean room |
 | [`report-opus.md`](report-opus.md), [`report-fable.md`](report-fable.md) | Each comparer's answers, with the evidence | The same |
 | [`findings-2.0-opus.md`](findings-2.0-opus.md), [`findings-2.0-fable.md`](findings-2.0-fable.md) | Every debt each found in 2.0 at `535064f`, written in terms of 2.0's code alone | Anyone, 2.0's builders included |
+| [`prep-check.md`](prep-check.md) | Whether 1.0's and 2.0's review copies were prepared alike (2.0-questions item 24), in terms of the preparation only | Anyone |
 
 **2.0's architect and builders MUST NOT read `page.md` or either `report-*.md`**: they describe 1.0's code (vision
 section 4, rule 5). The architect checked mechanically that neither `findings-2.0-*.md` names anything of 1.0's before
