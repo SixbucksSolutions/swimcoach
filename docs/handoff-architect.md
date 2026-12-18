@@ -265,6 +265,7 @@ The architect of 2.0 has read none of it.
 - **The chance's two edge cases**, `n <= 0` before `left <= 0`: no fixture pins the order. Card #0121 MUST settle it
   against the running 1.0, never its code.
 - **For turn 4's motion card (#0134)**, from #0130's review: it MUST claim UX-221, whose case "Turning the iPad while the cards glide refits them" also proves UX-235; the overview draws a ghost with its Title line only, no blurb and no RTR, which MUST be checked against the running 1.0; and `onWarn` calls `refit()`, which can `page.redraw()`, before `motion.warn`, so `play` and `warn` can both see one geometry change in one task.
+- **1.0's board object wakes under 2.0's class** (2.0-questions item 21). Ask a 1.0 session for behavior, never names: on 2026-12-18 the architect asked the keeper for 1.0's table, column and object names, which vision section 3 does not allow, and got them. They MUST NOT reach a 2.0 builder.
 - **The real swap (turn 8)** follows `swimcoach-2`'s `docs/proofs/swap.md`, "What turn 8's swap MUST carry from this".
 - **1.0's open items** are in [handoff-1.0.md](handoff-1.0.md) section 7 and in Backlog; 2.0 does not take them up.
 
