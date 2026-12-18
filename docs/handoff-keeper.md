@@ -195,17 +195,20 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 11:10am on 2026-12-18, after 2.0's turn 4** (epic #0115,
-[docs/planning/2.0-plan.md](planning/2.0-plan.md), which Terry approved that day). Turns 1 to 4 are
-merged. If a line here is stale, `git log` and the board are right.
+**As of 4:20pm on 2026-12-18, after 2.0's turn 6** (epic #0115,
+[docs/planning/2.0-plan.md](planning/2.0-plan.md), which Terry approved that day). Turns 1 to 6 are
+merged (turn 5: the two code reviews and the look, with the browser suite at 224 of 225 and UX-154
+Terry's item 26; turn 6: cards #0145 to #0150, 2.0 matching 1.0 to the pixel on all 58 reference
+renders). Turn 7 starts only on Terry's word, and his device check #0140 needs 2.0 on swimcoach-test
+only when he says. If a line here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | An `xl` lease is held, made at 9:00am on 2026-12-18 on Terry's word ("grab your lease and restart background tasks"), ready 9:01am, ending 5:00pm. Turn 4 ran on it. With turn 4 done the lease is idle until Terry says to start turn 5; whether to keep, release or renew it is his call. Renew with `lease renew <id> --ttl <n>m` (the id is in the keeper's scratch, never printed). The host's stop after a release is agentspace's |
+| swimcoach's host | An `xl` lease is held, made at 9:00am on 2026-12-18 on Terry's word ("grab your lease and restart background tasks"), ready 9:01am, ending 5:00pm. Turns 4 to 6 ran on it. With turn 6 done nothing needs it past 5:00pm (the architect, 4:19pm), so it is not renewed; a new one is made only when Terry or the architect asks. Renew with `lease renew <id> --ttl <n>m` (the id is in the keeper's scratch, never printed). The host's stop after a release is agentspace's |
 | The bigger host | Terry, 2026-12-17: "Use the big host", `xl` (16 vCPU, 61 GB, about $0.78 an hour). A new lease makes the host at that size: create it with `--size xl` and a stated TTL, never from a plan, and tell Terry first, since an `xl` lease restarts the host. Its disk is 40 GB. It holds 4 browser slots |
 | The architect | 2.0's architect (Fable, restarted after the host move), which MUST NOT be sent 1.0's source, its diffs or `docs/qualification/code-review-1.0.md` ([vision-2.0.md](vision-2.0.md), section 3). The keeper answers its questions about 1.0 with behavior only, never names, schema or code (a slip on 2026-12-18 was corrected: Terry is told). 2.0 is built in `SixbucksSolutions/swimcoach-2`. Turn 4 (#0134 to #0137) is merged and in Ready For Review; #0137's real-address proof ran three times on `swimcoach-test`, the third passed, and `swimcoach-test` is back on 1.0. Turn 5 starts only on Terry's word |
-| Mandatory milestones | `scripts/milestones.json` lists `v2.0` only; `v2.0-T01` to `v2.0-T04` are stopped (T04 at 11:10am on 2026-12-18). The reporter and the board watcher are armed under the Monitor tool and expire every 30 minutes: re-arm each on its expiry notice ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
+| Mandatory milestones | `scripts/milestones.json` lists `v2.0` only; `v2.0-T01` to `v2.0-T06` are stopped (T04 at 11:10am, T05 about 1:30pm, T06 at 4:19pm on 2026-12-18). The reporter and the board watcher are armed under the Monitor tool and expire every 30 minutes: re-arm each on its expiry notice ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
 | The board watcher | Armed; re-arm on its expiry notice, and in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
 | The product | Version 1.0 (`v1.0.0`), in production at `https://swimcoach.sixbuckssolutions.workers.dev` |
