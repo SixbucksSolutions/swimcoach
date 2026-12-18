@@ -92,6 +92,16 @@ once the architect runs; until then the laptop session is the lead, as before.
   within that turn ("story cards should be prefixed with E0.07-T[nn]-S[mm]"). Every story in a turn
   MUST be workable independently of the others in it ("it is assumed all stories in a turn can be
   worked independently"); a story that waits on another's result goes in a later turn.
+  2.0's one epic is `v2.0: The clean room rewrite`, and its stories start `E2.0-T<nn>-S<mm>: `
+  ([docs/planning/2.0-plan.md](docs/planning/2.0-plan.md), approved by Terry 2026-12-17).
+- **All work tracked on the localswim board MUST also be tracked in swimcoach** (Terry, 2026-12-17: "You
+  should be tracking milestones in swimcoach"; "all localswim tracked work is also tracked in swimcoach").
+  Every release and every turn is a milestone, as
+  [docs/agents/swimcoach-reporting.md](docs/agents/swimcoach-reporting.md), "Releases and turns in an
+  agentspace project", says, and a card worked on its own, outside any epic, MUST be a milestone too, named
+  for its card (for example `#0107`). The milestone MUST be added to `scripts/milestones.json` when the work
+  starts, not after, and the keeper MUST be told at once. This holds for 2.0 as well: its milestones live in
+  this repository's file, because the keeper's reporter runs from this checkout.
 - **Terry starts a fresh keeper** with `/clear` and then this prompt:
 
   > You are swimcoach Agentspace keeper (laptop), the Claude desktop session in C:\Projects\swimcoach.

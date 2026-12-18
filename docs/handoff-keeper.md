@@ -195,19 +195,20 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 2026-12-17, after Terry completed release v0.11 (epic #0079).** If a line here is stale,
-`git log` and the board are right.
+**As of 10:41pm on 2026-12-17, after 2.0's turn 3** (epic #0115,
+[docs/planning/2.0-plan.md](planning/2.0-plan.md), which Terry approved that day). Turns 1 to 3 are
+merged. If a line here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | Only the architect's lease is held (size `m`, made 2026-12-17; Terry, that day, on releasing it: "Keep it"); it ends 3:48pm Eastern that day and no turn lease is held. A new one is made when Terry asks |
-| The architect | Its session is idle. Releases v0.09, v0.10 and v0.11 are completed. Nothing is in work: V2 starts when Terry says so |
-| The board | No open cards, by the architect's report on 2026-12-17. The swipe test on the iPhone and iPad (UX-255, UX-256) has no recorded result |
-| Mandatory milestones | Written into [docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md) (#0064). `scripts/milestones.json` is empty, so the reporter is not running. Start it under Monitor when a milestone returns |
-| The board watcher | Re-arm it in "Start here" after every `/clear` |
+| swimcoach's host | No lease is held. Terry, 2026-12-17: finish turn 3's work, start nothing new, then "revoke all leases and stop the EC2". The architect confirmed at 10:38pm that turn 3 had landed and its work had stopped; the keeper released the one lease at 10:39pm. The host's stop is agentspace's: the keeper cannot read the host's state, only that the project's ssh alias no longer resolves |
+| The bigger host | Terry, 2026-12-17: "Use the big host", `xl` (16 vCPU, 61 GB), moved to at 8:22pm. A new lease for turn 4 makes the host again at that size (about $0.78 an hour): create it with `--size xl` and a stated TTL, never from a plan, and tell Terry first, since an `xl` lease restarts the host. Its disk is 40 GB. It holds 4 browser slots |
+| The architect | 2.0's architect, which MUST NOT be sent 1.0's source, its diffs or `docs/qualification/code-review-1.0.md` ([vision-2.0.md](vision-2.0.md), section 3). 2.0 is built in `SixbucksSolutions/swimcoach-2`. Its session ended with the host; Terry restarts it with the prompt in [vision-2.0.md](vision-2.0.md) section 9 once there is a lease. Turn 4 (#0134 to #0137) starts only on Terry's word |
+| Mandatory milestones | `scripts/milestones.json` lists `v2.0` only; `v2.0-T01` to `v2.0-T03` are stopped. The reporter and the board watcher were stopped at 10:41pm on Terry's word, so **re-arm both in "Start here"** when work resumes ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
+| The board watcher | Stopped. Re-arm it in "Start here" after every `/clear` |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
-| The product | V1, in production at `https://swimcoach.sixbuckssolutions.workers.dev`; nothing in flight |
+| The product | Version 1.0 (`v1.0.0`), in production at `https://swimcoach.sixbuckssolutions.workers.dev` |
 
 ## Terry
 
