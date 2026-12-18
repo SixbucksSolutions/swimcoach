@@ -259,10 +259,11 @@ The architect of 2.0 has read none of it.
 
 **Open, for later turns:**
 
-- **A look difference in the frame's kit**, found by #0131 measuring its renders against V1's: the clock hand's arrowhead is narrower than V1's (`page/kit/hand.tsx`). It is not #0131's part. Turn 5's look card (#0139) compares every screen with the reference renders, and MUST take it up there. The 1.00 line's dash phase, found at the same time, is #0131's own and is fixed in its PR 16.
+- **Look differences in the frame's code**, found by #0131's and #0130's reviews measuring renders against V1's: (1) the clock hand: V1's stroke is about 4 CSS px and 2.0's about 2.3 (`stroke-width: 2.4` in `frame.css`), and V1's arrowhead is larger and its shaft longer, with the tips in the same place (`page/kit/hand.tsx`); (2) hyphens are spaced in every overview render ("acorn - press", "Toss - up") because the frame sets `body { font-variant-numeric: tabular-nums }`, which brand.md section 4 asks for on numbers only. Neither is a turn 3 card's part. Turn 5's look card (#0139) compares every screen with the reference renders, and MUST take it up there. The 1.00 line's dash phase, found at the same time, is #0131's own and is fixed in its PR 16.
 
 - **The chance's two edge cases**, `n <= 0` before `left <= 0`: no fixture pins the order. Card #0121 MUST settle it
   against the running 1.0, never its code.
+- **For turn 4's motion card (#0134)**, from #0130's review: it MUST claim UX-221, whose case "Turning the iPad while the cards glide refits them" also proves UX-235; the overview draws a ghost with its Title line only, no blurb and no RTR, which MUST be checked against the running 1.0; and `onWarn` calls `refit()`, which can `page.redraw()`, before `motion.warn`, so `play` and `warn` can both see one geometry change in one task.
 - **The real swap (turn 8)** follows `swimcoach-2`'s `docs/proofs/swap.md`, "What turn 8's swap MUST carry from this".
 - **1.0's open items** are in [handoff-1.0.md](handoff-1.0.md) section 7 and in Backlog; 2.0 does not take them up.
 
