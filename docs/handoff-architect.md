@@ -259,6 +259,8 @@ The architect of 2.0 has read none of it.
 
 **Open, for later turns:**
 
+- **Two look differences in the frame's kit**, found by #0131 measuring its renders against V1's: the clock hand's arrowhead (`page/kit/hand.tsx`) and the dash phase of the 1.00 line on a project's chart. Neither is #0131's part. Turn 5's look card (#0139) compares every screen with the reference renders, and MUST take them up there.
+
 - **The chance's two edge cases**, `n <= 0` before `left <= 0`: no fixture pins the order. Card #0121 MUST settle it
   against the running 1.0, never its code.
 - **The real swap (turn 8)** follows `swimcoach-2`'s `docs/proofs/swap.md`, "What turn 8's swap MUST carry from this".
