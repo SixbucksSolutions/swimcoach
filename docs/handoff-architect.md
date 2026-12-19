@@ -281,6 +281,11 @@ Terry asked to archive #0151's dev lead again; `stop_session` found it idle, and
   - Moving `C:\Projects\swimcoach` to 2.0 is a later step, on Terry's word.
   - Tag `v2.0.0` at PR 42's merge commit after step 12.
 - **Waiting on Terry:** his go, his OK on items 18 and 23 (the runbook's "Before the sitting" assumes it), and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `swimcoach-2`, none set at 8:26pm. Nothing MAY merge to `swimcoach-2` main from step 2 to step 12 |
+| Stopped for the night | **Terry, to the keeper, about 9:30pm EST on 2026-12-18: "gonna stop dev for the night. tell architect to green light you to stop host ASAP".** The swap did not start, and nothing was deployed to production. Everything is pushed: the 1.0 repository's `main`, `swimcoach-2`'s `main` (`f7e7a45`) and every card branch. No dev lead or run was working. #0142's dev lead (`local_92e2f171-912f-4b40-905f-0eb79bec2fde`) is idle and not archived, because its card is not done. Its clone `/home/ubuntu/sc2/0142` goes with the host. PR 42 (the deploy job, `012e8b3`) stays open and approved, with auto-merge off, until step 12.
+**To resume:**
+- Terry gives his go, his OK on items 18 and 23, and the two secrets in `swimcoach-2`.
+- The keeper runs `swap-production.md` at the then head of `swimcoach-2` main. That head is `f7e7a45` unless something merges first; if anything does, the architect gives the new COMMIT.
+- `v2.0-T10` passed its 2-hour cap at 9:23pm. The architect left it there, rather than hide the overrun |
 - A report sent to 1.0 after hop 1 is lost. The card shows 1.0's last carried report until that agent's next report, about 10 minutes later.
 - A report sent to 2.0 before hop 2 is kept, because the carry skips that milestone.
 - A stop sent in the gap can be undone, so the milestone comes back. The keeper SHOULD read production's state just before hop 1 and after hop 2, counts and times only, and tell Terry of any milestone that differs.
