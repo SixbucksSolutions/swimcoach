@@ -269,7 +269,7 @@ Terry asked to archive #0151's dev lead again; `stop_session` found it idle, and
 | Swap timing | **Terry, about 7:30pm EST on 2026-12-18:** asked when to swap with four other projects' agents reporting every 10 minutes, he said "whatever you recommend". When the architect proposed a quiet window, he said **"I am the only user so it isn't disruptive"**. So **the swap MAY run as soon as it is ready, with agents reporting.** The keeper SHOULD keep the time from hop 1 to hop 2 short, and its reporter MAY keep running. What can happen in that gap:
 | Swap ready | **By 8:26pm EST on 2026-12-18.**
 - **The runbook:** `swimcoach-2` `docs/proofs/swap-production.md` (PR 41, `8c8fb16`, two votes after three review rounds), with `tools/carry-over/snapshot.ts` and `record.ts`.
-- **The commit to deploy:** `8c8fb169d8c9fcb22c97f11c3b802ea103199ddb`.
+- **The commit to deploy:** `f7e7a45f1f981f1b783a96610bde510ec71c40d5`, the merge of PR 43 (8:51pm). PR 43 adds a tail liveness check, after the keeper found a `wrangler tail` silent for 17 minutes at the 7:05pm `swimcoach-test` deploy. It also makes the probes print no host when a request fails.
 - **The deploy job, PR 42 at `012e8b3`:** approved by both votes and held with auto-merge off. The architect merges it at runbook step 12, once 2.0 is kept and Terry's secrets are set. Its rules:
   - The secrets reach only three steps.
   - It deploys only main's head.
