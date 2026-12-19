@@ -267,6 +267,20 @@ It deploys nothing. `v2.0-T09` gives way to `v2.0-T10` (ticket 142, cap 2 hours)
 - The swap SHOULD run while agents are quiet; the keeper was asked which milestones are live.
 Terry asked to archive #0151's dev lead again; `stop_session` found it idle, and `archive_session` still refuses with "live work" |
 | Swap timing | **Terry, about 7:30pm EST on 2026-12-18:** asked when to swap with four other projects' agents reporting every 10 minutes, he said "whatever you recommend". When the architect proposed a quiet window, he said **"I am the only user so it isn't disruptive"**. So **the swap MAY run as soon as it is ready, with agents reporting.** The keeper SHOULD keep the time from hop 1 to hop 2 short, and its reporter MAY keep running. What can happen in that gap:
+| Swap ready | **By 8:26pm EST on 2026-12-18.**
+- **The runbook:** `swimcoach-2` `docs/proofs/swap-production.md` (PR 41, `8c8fb16`, two votes after three review rounds), with `tools/carry-over/snapshot.ts` and `record.ts`.
+- **The commit to deploy:** `8c8fb169d8c9fcb22c97f11c3b802ea103199ddb`.
+- **The deploy job, PR 42 at `012e8b3`:** approved by both votes and held with auto-merge off. The architect merges it at runbook step 12, once 2.0 is kept and Terry's secrets are set. Its rules:
+  - The secrets reach only three steps.
+  - It deploys only main's head.
+  - It requires Board's exports entry exactly and no migrations.
+  - The version is 2.0.0.
+- **The architect's rulings:**
+  - swap.md's try/finally is replaced by the runbook's "When to put 1.0 back".
+  - 1.0 stops deploying by disabling every active workflow of its repository, with no change to its code.
+  - Moving `C:\Projects\swimcoach` to 2.0 is a later step, on Terry's word.
+  - Tag `v2.0.0` at PR 42's merge commit after step 12.
+- **Waiting on Terry:** his go, his OK on items 18 and 23 (the runbook's "Before the sitting" assumes it), and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `swimcoach-2`, none set at 8:26pm. Nothing MAY merge to `swimcoach-2` main from step 2 to step 12 |
 - A report sent to 1.0 after hop 1 is lost. The card shows 1.0's last carried report until that agent's next report, about 10 minutes later.
 - A report sent to 2.0 before hop 2 is kept, because the carry skips that milestone.
 - A stop sent in the gap can be undone, so the milestone comes back. The keeper SHOULD read production's state just before hop 1 and after hop 2, counts and times only, and tell Terry of any milestone that differs.
