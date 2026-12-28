@@ -80,11 +80,13 @@ once the architect runs; until then the laptop session is the lead, as before.
   higher one, so the keeper MUST raise any architect or dev lead it starts (`set_session_model`,
   `set_session_effort`) and confirm both with `get_session`; if the app refuses, it MUST ask Terry
   to set them before that session builds.
-- **For swimcoach, the architect runs on Fable and reviews and merges; dev leads on Opus/high work the
-  tickets** (Terry, 2026-12-14: "kick off a dev lead at opus/high to work tickets, you are the
-  architect at fable to review and merge code"; "dev lead(s) on agentspace box with appropriate
-  lease"). This replaces "Opus/high" for swimcoach's architect in the bullet above; its effort is what
-  Terry sets in the app. A dev lead MUST run on the agentspace host under a lease the keeper made for
+- **For swimcoach, the architect runs on Opus/high and reviews and merges; dev leads on Opus/high work
+  the tickets.** Terry, 2026-12-27: "standing order for AGENTS, Opus 5.6/high". It follows the latest
+  Opus, which on that date is Opus 5.6, and it is not a pin: the name carries no version, so it means
+  the latest. It replaces Terry's 2026-12-14 word ("you are the architect at fable to review and merge
+  code"; he also said "kick off a dev lead at opus/high to work tickets" and "dev lead(s) on agentspace
+  box with appropriate lease"), under which the architect ran on Fable. The keeper MUST set the model
+  and effort of an architect it starts and confirm both with `get_session`. A dev lead MUST run on the agentspace host under a lease the keeper made for
   its turn, and the architect MUST raise it to Opus/high and confirm both with `get_session` before it
   builds. The independent review vote stays an `Opus/high` subagent that did not write the change.
 - **Releases, turns and stories** (Terry, 2026-12-14). A release is an epic card titled
