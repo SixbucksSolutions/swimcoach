@@ -10,7 +10,7 @@ RFC 2119 keywords; the capitals are load-bearing.
 
 ## Where 2.0 is now: read this first
 
-**As of 2026-12-27, 7:20pm EST. 2.0 is built, reviewed and checked by Terry on his devices, and it is not in
+**As of 2026-12-27, 7:50pm EST. 2.0 is built, reviewed and checked by Terry on his devices, and it is not in
 production. Production still runs 1.0. The only work left is the swap, card #0142 (turn 10), and none of its steps
 has run.** This section stands alone. No session from before the move below opens again, so nothing it needs is in
 anybody's memory. Where an older line in this file disagrees with it, this section wins.
@@ -28,6 +28,9 @@ anybody's memory. Where an older line in this file disagrees with it, this secti
   `tools/carry-over/prove-v1.ts` still defaults `--v1` to the old path, so a run MUST pass
   `--v1 /data/swimcoach-git-repo/swimcoach`; no step of the swap's runbook runs it, and its default SHOULD be
   corrected after step 12.
+- **The host then restarted under a new lease, and the session of 7:30pm went with it.** The keeper started the
+  architect again at about 7:40pm EST, on Terry's word to the keeper. That session ran nothing of the swap: it
+  recorded Terry's OK below, read the secrets' names, and told the keeper what is still missing.
 - `docs/planning/2.0-dev-lead.md` and `swimcoach-2`'s AGENTS.md name the old path in their clean room rules, so **a
   brief written before they are corrected MUST name the new path itself**. `swimcoach-2`'s AGENTS.md SHOULD be
   corrected after step 12, because a merge before the swap changes the commit the keeper deploys.
@@ -48,13 +51,15 @@ anybody's memory. Where an older line in this file disagrees with it, this secti
 
 ### What waits on Terry
 
-The sitting MUST NOT start until 1 and 2 are given. 3 MUST be there before step 12, and SHOULD be there before the start.
+**Two things are still missing: his go (1) and the two secrets (3). His OK on items 18 and 23 (2) is given.** The
+sitting MUST NOT start until 1 is given. 3 MUST be there before step 12, and SHOULD be there before the start.
 
-1. **His go**, for that sitting. "Let's move to the swap" (2026-12-18) started turn 10's preparation. He then stopped
-   for the night, so the keeper needs a new word.
-2. **His OK on items 18 and 23** of [2.0-questions.md](planning/2.0-questions.md). He was asked more than once on
-   2026-12-18 and has not answered. "Whatever you recommend" was about the swap's timing only. The architect
-   recommends accepting both. The runbook's "Before the sitting" and step 10 read as if he had accepted: he has not.
+1. **His go**, for that sitting. **Not given.** "Let's move to the swap" (2026-12-18) started turn 10's preparation.
+   He then stopped for the night, so the keeper needs a new word. Only the keeper relays it, from Terry's own session.
+2. **His OK on items 18 and 23** of [2.0-questions.md](planning/2.0-questions.md). **Given on 2026-12-27 at about
+   7:37pm EST**, to the keeper, who had explained both first: "Yeah whatever that's fine". He set no condition. The
+   keeper relayed it, and its handoff records it (`37914a7`). So the runbook's "Before the sitting" and step 10, which
+   read as if he had accepted, now read true. What he accepted:
    - **Item 18, what restarts.** 2.0 starts with an empty board and is sent each card's last report. Every card
      arrives with its hours, cap, lanes and ask, but every trend, chart and time starts again. Until its agent
      reports again, a card MAY read `too_early` or show another color than on 1.0.
@@ -64,8 +69,11 @@ The sitting MUST NOT start until 1 and 2 are given. 3 MUST be there before step 
    - `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with Account, Workers Scripts, Edit.
    - `CLOUDFLARE_ACCOUNT_ID`.
 
-   Neither was set on 2026-12-27 at 7:12pm EST (`gh secret list --repo SixbucksSolutions/swimcoach-2` lists names
-   only). **A value MUST NOT be written in a file, a message or a commit, or put on this host.** Terry adds them himself.
+   **Neither is set, as of 2026-12-27 at 7:45pm EST.** `gh secret list --repo SixbucksSolutions/swimcoach-2`, which
+   lists names only, printed nothing; the API counts 0 repository secrets, and the repository has no environments. The
+   same command lists both names for `SixbucksSolutions/swimcoach`, so an empty answer means none, not a listing that
+   cannot see them. **A value MUST NOT be written in a file, a message or a commit, or put on this host.** Terry adds
+   them himself.
 
 During the sitting he SHOULD close his page from step 8 until step 10 has matched, about two minutes, and he opens it
 at step 11 and says what he sees. **No quiet window is needed**: "I am the only user so it isn't disruptive".
@@ -107,7 +115,7 @@ keeper MUST check that the host's lease covers it.
 - **Its dev lead is finished and does not open again.** It left nothing unpushed. No new dev lead is needed unless the
   sitting finds a fault.
 - **Left, in order:**
-  1. Terry's three things above.
+  1. Terry's go and his two secrets, above. His OK on items 18 and 23 is given.
   2. The keeper runs steps 0 to 11.
   3. The architect merges PR 42 with `gh pr merge 42 --squash` (step 12).
   4. The architect tags `v2.0.0` (step 13).
@@ -402,6 +410,7 @@ Terry asked to archive #0151's dev lead again; `stop_session` found it idle, and
 - A report sent to 2.0 before hop 2 is kept, because the carry skips that milestone.
 - A stop sent in the gap can be undone, so the milestone comes back. The keeper SHOULD read production's state just before hop 1 and after hop 2, counts and times only, and tell Terry of any milestone that differs.
 Item 18's restart of trends, charts and clocks stands as written. Item 21 was answered by the keeper at 7:23pm (2.0-questions; `b8bafee`): its MUST is met |
+| Items 18 and 23 accepted | **Terry, to the keeper, about 7:37pm EST on 2026-12-27: "Yeah whatever that's fine"**, after the keeper explained both items; he set no condition. The keeper relayed it (its handoff, `37914a7`), and it is written into `2.0-questions.md`, items 18 and 23. The swap did not start. **Still waiting on Terry:** his go, and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `swimcoach-2`, neither set at 7:45pm. `swimcoach-2` main is still `f7e7a45`, and PR 42 is open at `012e8b3`, mergeable, with auto-merge off |
 | Turn 3 | **Done at 10:29pm EST.** #0128 to #0133 and #0144 are merged (`swimcoach-2` PRs 13 to 20, 20 being the CI docs) and in Ready For Review, and the three follow-up claims pull requests are merged: 21 (#0132's alerts rows), 22 (#0130's overview rows, UX-054 among them) and 23 (#0131's project rows, plus the frame rows UX-002 and UX-282 that the project display finishes). Main's claims select 182 browser cases. `main` requires `check` and `windows` (ruleset 29856195, changed by the architect after PR 17). All six dev leads are archived. Started 9:02pm EST on Terry's word; #0129's dev lead started at 9:20pm on his "Start #0129", because the app allows 5 working sessions for one of his messages. **The claims rule this turn set, which later turns MUST keep:** a card claims only rows whose every case passes on main plus its own part; rows that need another card of the same turn go in a follow-up claims pull request from a fresh branch, and the turn is not done until those land. Frame rows (`docs/design.md` 6.2) still unclaimed: UX-221 and UX-281 (need #0134's motion), UX-260 (one case needs #0135's departed project), and UX-163, 164, 166, 171, 172, 255, 256, 257, 263 and 268, which have no browser case. Page file names MUST be `[a-z0-9-]+`, style sheets `[a-z]+` (PR 14) |
 | The repository | `SixbucksSolutions/swimcoach-2`, public. `main` requires CI's `check`; auto-merge and branch deletion on merge match 1.0's settings. Its CI fails on any difference from 1.0's copied contract, suites and documents that is not a listed patch in `BASELINE.md`, and on any of 1.0's source anywhere in its history |
 | The checkouts | One clone per card under `/home/ubuntu/sc2/<card>`, each a dev lead's starting folder (`start_session` with `cwd`). `/home/ubuntu/sc2/main` is the architect's |
