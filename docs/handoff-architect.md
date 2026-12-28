@@ -8,6 +8,112 @@ RFC 2119 keywords; the capitals are load-bearing.
 > architect session starts. It stands alone: it assumes you remember nothing. Where it and AGENTS.md
 > disagree, AGENTS.md wins, and the disagreement is a bug to fix here.
 
+## Where 2.0 is now: read this first
+
+**As of 2026-12-27, 7:20pm EST. 2.0 is built, reviewed and checked by Terry on his devices, and it is not in
+production. Production still runs 1.0. The only work left is the swap, card #0142 (turn 10), and none of its steps
+has run.** This section stands alone. No session from before the move below opens again, so nothing it needs is in
+anybody's memory. Where an older line in this file disagrees with it, this section wins.
+
+### The checkouts, and the move
+
+- **Terry approved moving this repository's folder on the host to its own data disk** (2026-12-27, "yes go ahead and
+  move" to the keeper, "yes do the move" to the architect): from `/home/ubuntu/swimcoach` to
+  `/data/swimcoach-git-repo/swimcoach`. The keeper does it. Once it is done, **every `/home/ubuntu/swimcoach` in this
+  file, AGENTS.md, `docs/planning/2.0-dev-lead.md` and `swimcoach-2`'s AGENTS.md means the new path**, and the clean
+  room covers the new path the same way.
+- `docs/planning/2.0-dev-lead.md` and `swimcoach-2`'s AGENTS.md name the old path in their clean room rules, so **a
+  brief written before they are corrected MUST name the new path itself**. `swimcoach-2`'s AGENTS.md SHOULD be
+  corrected after step 12, because a merge before the swap changes the commit the keeper deploys.
+- **This is not the laptop's `C:\Projects\swimcoach` becoming 2.0's checkout.** That is the last section of the
+  swap's runbook, it comes after the swap, and it needs Terry's own word. He has not given it.
+- **`swimcoach-2` is a separate repository, not a branch or a worktree of this one.** Its clones are in
+  `/home/ubuntu/sc2/`, outside this folder: `main` is the architect's, and each `<nnnn>` was one card's. All are
+  clean, and hold no work that is not on GitHub. Any of them MAY be deleted and cloned again.
+- Outside git, and off limits to 2.0's builders: `/home/ubuntu/review/`, `/home/ubuntu/review-2.0/` and
+  `/home/ubuntu/compare/`. What Terry needs from them is in `docs/qualification/`.
+
+### The heads
+
+| Repository | `main` | State |
+| --- | --- | --- |
+| `SixbucksSolutions/swimcoach` (1.0, and these documents) | The commit that holds this section, or a later one: `git log -1 origin/main` | Pushed |
+| `SixbucksSolutions/swimcoach-2` (2.0) | `f7e7a45f1f981f1b783a96610bde510ec71c40d5` | Pushed. **This is `COMMIT`, what the keeper deploys**, unless something merges first; then the architect MUST give the keeper the new head |
+
+### What waits on Terry
+
+The sitting MUST NOT start until 1 and 2 are given. 3 MUST be there before step 12, and SHOULD be there before the start.
+
+1. **His go**, for that sitting. "Let's move to the swap" (2026-12-18) started turn 10's preparation. He then stopped
+   for the night, so the keeper needs a new word.
+2. **His OK on items 18 and 23** of [2.0-questions.md](planning/2.0-questions.md). He was asked more than once on
+   2026-12-18 and has not answered. "Whatever you recommend" was about the swap's timing only. The architect
+   recommends accepting both. The runbook's "Before the sitting" and step 10 read as if he had accepted: he has not.
+   - **Item 18, what restarts.** 2.0 starts with an empty board and is sent each card's last report. Every card
+     arrives with its hours, cap, lanes and ask, but every trend, chart and time starts again. Until its agent
+     reports again, a card MAY read `too_early` or show another color than on 1.0.
+   - **Item 23, the switch-over minute.** For up to a minute after the deploy, the Worker's new code can meet the old
+     storage class. The page MAY show OFFLINE or 1.0's answer. Nothing lasting comes of it.
+3. **Two repository secrets**, in GitHub, `SixbucksSolutions/swimcoach-2`, Settings, Secrets and variables, Actions:
+   - `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with Account, Workers Scripts, Edit.
+   - `CLOUDFLARE_ACCOUNT_ID`.
+
+   Neither was set on 2026-12-27 at 7:12pm EST (`gh secret list --repo SixbucksSolutions/swimcoach-2` lists names
+   only). **A value MUST NOT be written in a file, a message or a commit, or put on this host.** Terry adds them himself.
+
+During the sitting he SHOULD close his page from step 8 until step 10 has matched, about two minutes, and he opens it
+at step 11 and says what he sees. **No quiet window is needed**: "I am the only user so it isn't disruptive".
+
+### The swap, step by step
+
+The runbook is `swimcoach-2`'s `docs/proofs/swap-production.md`. The keeper runs it on the laptop, and it outranks this
+table. **Done: none of steps 0 to 13. Next: step 0**, once Terry has given what is above. It takes about an hour. The
+keeper MUST check that the host's lease covers it.
+
+| Step | What | State | How to go back from it |
+| --- | --- | --- | --- |
+| 0 | Clone 2.0 at `COMMIT` on the laptop | **Next** | Delete the clone and the records folder |
+| 1 | Install, and build the page | Not done | As step 0 |
+| 2 | Turn off every active workflow of 1.0's repository, then wait until every run is `completed` | Not done: all five were active on 2026-12-27 (`CI` and four throwaway probes) | `gh workflow enable <ID>` for each one `2-workflows-before.txt` shows `active`. If the sitting stops before step 8, the architect decides when |
+| 3 | Record the version production runs, as `BEFORE` | Not done | Nothing changed. Undo step 2 |
+| 4 | Check `wrangler.jsonc` against that record, and dry-run | Not done | Nothing changed. Undo step 2. A mismatch comes to the architect |
+| 5 | Start the log of production, and the tail check | Not done | Stop the log. Undo step 2 |
+| 6 | Hop 1: copy every card from production 1.0 to a local service on the laptop | Not done | Production was only read. Stop the local service and the log. Undo step 2 |
+| 7 | Read 1.0 once more | Not done | As step 6 |
+| 8 | **Deploy 2.0. Production changes here** | Not done | "Putting 1.0 back": `rollback` to `BEFORE`, check that 1.0 alone answers, compare its board with step 7's, then undo step 2. 1.0's board is as it was at the deploy, and what agents sent to 2.0 since is lost until they report again |
+| 9 | Wait until 2.0 alone answers | Not done | As step 8 |
+| 10 | Hop 2: copy the cards into 2.0, and read each back | Not done | As step 8. Save 2.0's board first if it answers |
+| 11 | Terry's page, the API and command suites, the log | Not done | As step 8 |
+| 12 | The architect says 2.0 is kept, then merges PR 42, and CI deploys 2.0 | Not done | Before the merge, as step 8. After it, **only on Terry's word**: first remove the secret `CLOUDFLARE_API_TOKEN` from `swimcoach-2`, so that no push deploys 2.0 again, then as step 8 |
+| 13 | The architect tags `v2.0.0` at PR 42's merge commit | Not done | A tag changes nothing in production. To go back, as step 12 |
+
+**When the keeper goes back without asking** is the runbook's "When to put 1.0 back". Nothing MAY merge to
+`swimcoach-2`'s `main` from step 2 until step 12 merges PR 42.
+
+### Card #0142, and what is left of it
+
+- **The card is In Progress**, and so is its epic, #0115. #0140 (Terry's device check) passed and is in Ready For Review.
+- **Merged:** the runbook and its record tool (PR 41, `8c8fb16`) and the log's tail check (PR 43, `f7e7a45`).
+- **Open: `swimcoach-2` [PR 42](https://github.com/SixbucksSolutions/swimcoach-2/pull/42)**, branch
+  `localswim/0142-deploy-job`, head `012e8b356777e1b23c46fce12e5c2a4d5dde8bbb`. It is 2.0's CI deploy job, and it sets
+  the version to 2.0.0. Both votes approve it, CI passes, and it merges cleanly (checked 2026-12-27). **It MUST NOT
+  merge before step 12, and its auto-merge MUST stay off**: its merge is the first production deploy from CI.
+- **Its dev lead is finished and does not open again.** It left nothing unpushed. No new dev lead is needed unless the
+  sitting finds a fault.
+- **Left, in order:**
+  1. Terry's three things above.
+  2. The keeper runs steps 0 to 11.
+  3. The architect merges PR 42 with `gh pr merge 42 --squash` (step 12).
+  4. The architect tags `v2.0.0` (step 13).
+  5. The architect moves #0142 to Ready For Review with a comment, then the epic, whose stories are then all there.
+  6. `v2.0-T10` and `v2.0` leave `scripts/milestones.json` by pull request, and the keeper sends `stop`.
+- **Small follow-ups, none blocking the swap:** the new `third_party/` licenses are not in `baseline-paths`;
+  `docs/design.md`'s "no `bin`" is wrong; `OverviewProps` carries an unused `page` and `motion`; `motion.leaving()`
+  changes the motion's state during a render.
+
+**A fresh architect of 2.0 starts with the prompt in [vision-2.0.md](vision-2.0.md) section 9, with the "resuming" line
+it gives as the first line.** It holds the clean room rule, which binds until 2.0 is done.
+
 ## Who you are
 
 **You are `swimcoach Architect (EC2)`**, a Claude session on swimcoach's own agentspace host,
@@ -228,7 +334,7 @@ reporter prints nothing, so there is no line to wait for.
 
 ## Where it stands
 
-**As of 2026-12-17, 10:35pm EST. Version 2.0 is being built: turns 1 to 3 of 8 are done, and the host is stopped on Terry's word until turn 4.** RFC 2119 keywords; the capitals are
+**For where 2.0 is now, read [the section at the top](#where-20-is-now-read-this-first). The table below is the build's history, turn by turn.** RFC 2119 keywords; the capitals are
 load-bearing. If a line here is stale, `git log`, the board and `swimcoach-2`'s pull requests are right.
 
 **Read these before anything else:** [vision-2.0.md](vision-2.0.md) (what 2.0 is, the clean room),
@@ -281,7 +387,7 @@ Terry asked to archive #0151's dev lead again; `stop_session` found it idle, and
   - Moving `C:\Projects\swimcoach` to 2.0 is a later step, on Terry's word.
   - Tag `v2.0.0` at PR 42's merge commit after step 12.
 - **Waiting on Terry:** his go, his OK on items 18 and 23 (the runbook's "Before the sitting" assumes it), and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `swimcoach-2`, none set at 8:26pm. Nothing MAY merge to `swimcoach-2` main from step 2 to step 12 |
-| Stopped for the night | **Terry, to the keeper, about 9:30pm EST on 2026-12-18: "gonna stop dev for the night. tell architect to green light you to stop host ASAP".** The swap did not start, and nothing was deployed to production. Everything is pushed: the 1.0 repository's `main`, `swimcoach-2`'s `main` (`f7e7a45`) and every card branch. No dev lead or run was working. #0142's dev lead (`local_92e2f171-912f-4b40-905f-0eb79bec2fde`) is idle and not archived, because its card is not done. Its clone `/home/ubuntu/sc2/0142` goes with the host. PR 42 (the deploy job, `012e8b3`) stays open and approved, with auto-merge off, until step 12.
+| Stopped for the night | **Terry, to the keeper, about 9:30pm EST on 2026-12-18: "gonna stop dev for the night. tell architect to green light you to stop host ASAP".** The swap did not start, and nothing was deployed to production. Everything is pushed: the 1.0 repository's `main`, `swimcoach-2`'s `main` (`f7e7a45`) and every card branch. No dev lead or run was working. #0142's dev lead was idle; it was ended on 2026-12-27, before the folder's move. PR 42 (the deploy job, `012e8b3`) stays open and approved, with auto-merge off, until step 12.
 **To resume:**
 - Terry gives his go, his OK on items 18 and 23, and the two secrets in `swimcoach-2`.
 - The keeper runs `swap-production.md` at the then head of `swimcoach-2` main. That head is `f7e7a45` unless something merges first; if anything does, the architect gives the new COMMIT.
