@@ -22,6 +22,12 @@ anybody's memory. Where an older line in this file disagrees with it, this secti
   `/data/swimcoach-git-repo/swimcoach`. The keeper does it. Once it is done, **every `/home/ubuntu/swimcoach` in this
   file, AGENTS.md, `docs/planning/2.0-dev-lead.md` and `swimcoach-2`'s AGENTS.md means the new path**, and the clean
   room covers the new path the same way.
+- **The move is done (2026-12-27, 7:30pm EST).** This folder is now `/data/swimcoach-git-repo/swimcoach`, and a new
+  architect session started in it, with a clean `git status` at `0f3cc3f`. The old folder is set aside read-only as
+  `/home/ubuntu/swimcoach-old-2026-12-27`, and MUST NOT be used or deleted. `swimcoach-2`'s
+  `tools/carry-over/prove-v1.ts` still defaults `--v1` to the old path, so a run MUST pass
+  `--v1 /data/swimcoach-git-repo/swimcoach`; no step of the swap's runbook runs it, and its default SHOULD be
+  corrected after step 12.
 - `docs/planning/2.0-dev-lead.md` and `swimcoach-2`'s AGENTS.md name the old path in their clean room rules, so **a
   brief written before they are corrected MUST name the new path itself**. `swimcoach-2`'s AGENTS.md SHOULD be
   corrected after step 12, because a merge before the swap changes the commit the keeper deploys.
