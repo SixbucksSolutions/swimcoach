@@ -52,7 +52,10 @@ calls.
 - **The leases**, with the installed CLI, `%USERPROFILE%\.agentspace\bin\agentspace.exe`, run from
   the laptop (agentspace's D17 keeps its CA key here):
   - **The architect's lease**, size `s` between turns (agentspace D127):
-    `agentspace.exe lease create --project swimcoach --size s --wait`, then read its `state`.
+    `agentspace.exe lease create --project swimcoach --size s --memory 8 --disk swimcoach-git-repo:32,iops=3000,mbps=125 --wait`, then read its `state`.
+    **Every lease line MUST carry `--memory` and `--disk`** (agentspace v1.16, 2026-12-27): from `s` up a Linux
+    size has half the memory it had, and one lease without `--memory` halves it again. What keeps what each
+    size had: `s` 8, `m` 16, `l` 32, `xl` 64. The `--disk` is swimcoach's data disk, which holds the repository.
     agentspace's [using-agentspace.md](https://github.com/SixbucksSolutions/agentspace/blob/main/docs/using-agentspace.md)
     governs leases and MUST be read before taking one: a lease with no proof of life for an hour
     is released, and the project runs no operator or `aws` command. Renew it before it expires
@@ -145,8 +148,9 @@ step per message**, each with the exact command, what he should see, and one que
    never printed.
 5. **S, then T:** check `ssh -o BatchMode=yes agentspace-project.swimcoach true` from the laptop;
    then Terry adds an SSH connection in the Claude app, host `agentspace-project.swimcoach`
-   (agentspace D118's stable alias), folder `/home/ubuntu/swimcoach`. A preset helps; agentspace's
-   is "Agentspace Inception".
+   (agentspace D118's stable alias), folder `/data/swimcoach-git-repo/swimcoach` (until 2026-12-27 it
+   was `/home/ubuntu/swimcoach`). A preset helps; agentspace's is "Agentspace Inception". The saved
+   preset "Agentspace: swimcoach" still names the old folder: do not use it.
 6. **S:** start the architect ([Starting the architect](#starting-the-architect)).
 7. **S:** update [Where it stands](#where-it-stands) and RESUME, and push them to `main`.
 
@@ -156,7 +160,7 @@ step per message**, each with the exact command, what he should see, and one que
 build, and the prompt below leads its architect to 1.0's source (localswim #0105).
 
 **On Terry's word**, with `start_session`: `target` `ssh`, `host` the connection's name as
-`list_start_targets` reports it, `cwd` `/home/ubuntu/swimcoach`, title `swimcoach Architect (EC2)`,
+`list_start_targets` reports it, `cwd` `/data/swimcoach-git-repo/swimcoach`, title `swimcoach Architect (EC2)`,
 `initiation` `user_asked`, and this prompt:
 
 > You are swimcoach's architect, swimcoach Architect (EC2), on swimcoach's own agentspace host, in
@@ -195,21 +199,22 @@ this conversation: it changes with every start.
 
 ## Where it stands
 
-**As of 4:20pm on 2026-12-18, after 2.0's turn 6** (epic #0115,
-[docs/planning/2.0-plan.md](planning/2.0-plan.md), which Terry approved that day). Turns 1 to 6 are
-merged (turn 5: the two code reviews and the look, with the browser suite at 224 of 225 and UX-154
-Terry's item 26; turn 6: cards #0145 to #0150, 2.0 matching 1.0 to the pixel on all 58 reference
-renders). Turn 7 starts only on Terry's word, and his device check #0140 needs 2.0 on swimcoach-test
-only when he says. If a line here is stale, `git log` and the board are right.
+**As of 7:31pm on 2026-12-27, after the host's folder moved to its own data disk** (epic #0115,
+[docs/planning/2.0-plan.md](planning/2.0-plan.md)). Turns 1 to 9 are merged and stopped: turn 7 was the
+comparison, turn 8 the five fix cards (#0151 to #0155), turn 9 Terry's device check (#0140, passed on
+2026-12-18; 1.0 was put back on `swimcoach-test` at 7:22pm that day). **Turn 10, the production swap
+(#0142), is prepared and has not started**; production still runs 1.0. It waits on Terry's go, his OK on
+items 18 and 23, and his two secrets in swimcoach-2 (names and place in the architect's handoff, "Where 2.0
+is now"). If a line here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
 | Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | An `xl` lease is held, made at 9:00am on 2026-12-18 on Terry's word ("grab your lease and restart background tasks"), ready 9:01am, renewed at 4:54pm for turn 7 (Terry's "Start T07", checked in the architect's transcript), now ending 7:24pm. Turns 4 to 7 ran on it. With turn 7 done nothing needs it past 7:24pm (the architect, 5:51pm), so it is not renewed; a new one is made only when Terry or the architect asks. Renew with `lease renew <id> --ttl <n>m` (the id is in the keeper's scratch, never printed). The host's stop after a release is agentspace's |
-| The bigger host | Terry, 2026-12-17: "Use the big host", `xl` (16 vCPU, 61 GB, about $0.78 an hour). A new lease makes the host at that size: create it with `--size xl` and a stated TTL, never from a plan, and tell Terry first, since an `xl` lease restarts the host. Its disk is 40 GB. It holds 4 browser slots |
-| The architect | 2.0's architect (Fable, restarted after the host move), which MUST NOT be sent 1.0's source, its diffs or `docs/qualification/code-review-1.0.md` ([vision-2.0.md](vision-2.0.md), section 3). The keeper answers its questions about 1.0 with behavior only, never names, schema or code (a slip on 2026-12-18 was corrected: Terry is told). 2.0 is built in `SixbucksSolutions/swimcoach-2`. Turn 4 (#0134 to #0137) is merged and in Ready For Review; #0137's real-address proof ran three times on `swimcoach-test`, the third passed, and `swimcoach-test` is back on 1.0. Turn 5 starts only on Terry's word |
-| Mandatory milestones | `scripts/milestones.json` lists `v2.0` only; `v2.0-T01` to `v2.0-T07` are stopped (T04 at 11:10am, T05 about 1:30pm, T06 at 4:19pm, T07 at 5:51pm on 2026-12-18). The reporter and the board watcher are armed under the Monitor tool and expire every 30 minutes: re-arm each on its expiry notice ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
-| The board watcher | Armed; re-arm on its expiry notice, and in "Start here" after every `/clear` |
+| swimcoach's host | **The repository is at `/data/swimcoach-git-repo/swimcoach`, on a 32 GiB data disk `swimcoach-git-repo` (moved 2026-12-27 on Terry's "yes go ahead and move", agentspace's cutover steps 3 to 11; the old folder is set aside read-only as `/home/ubuntu/swimcoach-old-2026-12-27` with its undo in `~/cutover-copy.py`'s output, and it MUST NOT be deleted without Terry).** swimcoach-2's clones (`/home/ubuntu/sc2`, 20 of them), `~/review`, `~/review-2.0`, `~/compare` and `~/.config/swimcoach` stay in the home folder, untouched. **Every lease line MUST carry `--memory <what the size had>` and `--disk swimcoach-git-repo:32,iops=3000,mbps=125`** ("What you own"). The move lease was `--size m --memory 16`, label 0578, made at 7:22pm on 2026-12-27; a lease holds the host only while it runs, and the host's stop after a release is agentspace's. Renew with `lease renew <id> --ttl <n>m` (the id is in the keeper's scratch, never printed). A new lease is made only when Terry or the architect asks. Before 2026-12-27 an `xl` lease held it for turns 4 to 10's preparation |
+| The bigger host | Terry, 2026-12-17: "Use the big host", `xl` (16 vCPU, 61 GB, about $0.78 an hour). A new lease makes the host at that size: create it with `--size xl --memory 64 --disk swimcoach-git-repo:32,iops=3000,mbps=125` and a stated TTL, never from a plan, and tell Terry first, since an `xl` lease restarts the host. Its disk is 40 GB. It holds 4 browser slots |
+| The architect | 2.0's architect (Fable/high, started 7:30pm on 2026-12-27 in the new folder; the earlier one is archived and no session on the host opens at the old path), which MUST NOT be sent 1.0's source, its diffs or `docs/qualification/code-review-1.0.md` ([vision-2.0.md](vision-2.0.md), section 3). The keeper answers its questions about 1.0 with behavior only, never names, schema or code (a slip on 2026-12-18 was corrected: Terry is told). 2.0 is built in `SixbucksSolutions/swimcoach-2`. Turn 4 (#0134 to #0137) is merged and in Ready For Review; #0137's real-address proof ran three times on `swimcoach-test`, the third passed, and `swimcoach-test` is back on 1.0. Turn 5 starts only on Terry's word |
+| Mandatory milestones | `scripts/milestones.json` lists `v2.0` and `v2.0-T10` (the swap's turn, over its 2 h cap since 9:23pm on 2026-12-18; the architect left it so the board shows the overrun). `v2.0-T01` to `v2.0-T09` are stopped. When the architect says the pull request removing `v2.0-T10` has merged: pull, confirm it is gone, wait about two minutes, then `bin\swimcoach.cmd stop --project swimcoach --milestone v2.0-T10`. **The reporter is stopped** (Terry stopped dev for the night on 2026-12-18, then asked for background tasks stopped); arm it again, with the board watcher, when work resumes ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
+| The board watcher | Stopped on 2026-12-18; arm it again in "Start here" step 3 when work resumes |
 | Private memory | Empty since 2026-11-30: everything in it was folded into this repository |
 | The product | Version 1.0 (`v1.0.0`), in production at `https://swimcoach.sixbuckssolutions.workers.dev` |
 
