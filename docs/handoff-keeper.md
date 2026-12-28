@@ -203,9 +203,10 @@ this conversation: it changes with every start.
 [docs/planning/2.0-plan.md](planning/2.0-plan.md)). Turns 1 to 9 are merged and stopped: turn 7 was the
 comparison, turn 8 the five fix cards (#0151 to #0155), turn 9 Terry's device check (#0140, passed on
 2026-12-18; 1.0 was put back on `swimcoach-test` at 7:22pm that day). **Turn 10, the production swap
-(#0142), is prepared and has not started**; production still runs 1.0. It waits on Terry's go, his OK on
-items 18 and 23, and his two secrets in swimcoach-2 (names and place in the architect's handoff, "Where 2.0
-is now"). If a line here is stale, `git log` and the board are right.
+(#0142), is prepared and has not started**; production still runs 1.0. **Terry accepted items 18 and 23 at 7:37pm on 2026-12-27**
+("Yeah whatever that's fine", after the keeper explained both). It still waits on his go and his two secrets
+in swimcoach-2 (names and place in the architect's handoff, "Where 2.0 is now"); the host's lease is
+released, so the architect is unreachable until a lease is made. If a line here is stale, `git log` and the board are right.
 
 | What | State |
 | --- | --- |
