@@ -52,7 +52,7 @@ calls.
 - **The leases**, with the installed CLI, `%USERPROFILE%\.agentspace\bin\agentspace.exe`, run from
   the laptop (agentspace's D17 keeps its CA key here):
   - **The architect's lease**, size `s` between turns (agentspace D127):
-    `agentspace.exe lease create --project swimcoach --platform linux/arm64 --size s --memory 8 --disk swimcoach-git-repo:32 --wait`, then read its `state`.
+    `agentspace.exe lease create --project swimcoach --host architect --platform linux/arm64 --size s --memory 8 --disk swimcoach-git-repo:32 --wait`, then read its `state`.
     **Every lease line MUST carry `--memory` and `--disk`** (agentspace v1.16, 2026-12-27): from `s` up a Linux
     size has half the memory it had, and one lease without `--memory` halves it again. What keeps what each
     size had: `s` 8, `m` 16, `l` 32, `xl` 64. The `--disk` is swimcoach's data disk, which holds the repository.
@@ -60,6 +60,19 @@ calls.
     governs leases and MUST be read before taking one: a lease with no proof of life for an hour
     is released, and the project runs no operator or `aws` command. Renew it before it expires
     with `lease renew <id>`. Release it on Terry's word.
+    **How agentspace v1.25 reads a lease, the parts the keeper MUST follow** (agentspace's `docs/using-agentspace.md`,
+    "The contract", read in full 2027-01-01; `agentspace guide` prints it on the host): a lease names its host,
+    platform and size (`--host architect --platform linux/arm64 --size <s> --memory <GiB> --disk swimcoach-git-repo:32`;
+    a line with no `--host` makes no lease, `--yes` too), and a mistyped host name buys a new, empty machine.
+    `agentspace project show swimcoach` reports `end_with_lease` (true for swimcoach since 2027-01-01), the limits and
+    each disk's `ends_at`; `agentspace project disks swimcoach` shows every live lease's terms. An hour with no proof of life
+    stops the host and releases its ready leases, and the disk then stays only until that lease's `expires_at`; renew or
+    release-with-the-name before it. Overlapping leases on one host are one hold, and one lease on the old terms protects every
+    disk. A resize (`lease resize`) replaces the sole live lease and gives a new id; one that stops the calling host needs `--yes`
+    and can end the session. A pending lease needs `lease touch <id>` each hour or it is released; `get` and `--wait` do not count.
+    After a lost reply (exit 75) the operation may have run: read `lease list --all` before trying again. `--ephemeral-local-nvme`
+    replaces `--fast-scratch` and its disk (`/data/fast-scratch`) is empty after every stop, so no repository goes on it. Projects
+    MUST push code and copy irreplaceable data off the host as they work: agentspace keeps no backup.
     **Every release line MUST name the data disk to keep** (agentspace v1.25; Terry, 2027-01-01,
     relayed by agentspace's keeper from its architect's transcript, which I read:
     "Yes, swimcoach too"): `agentspace.exe lease release <id> --retain-data-dir swimcoach-git-repo`.
@@ -141,7 +154,7 @@ step per message**, each with the exact command, what he should see, and one que
 
 0. **Blocked until agentspace's rename story lands**, which removes the old box's special cases.
    Agentspace's keeper messages you when it has, and the host can be made.
-1. **S:** the architect's lease, `agentspace.exe lease create --project swimcoach --platform linux/arm64 --size s`. It makes
+1. **S:** the architect's lease, `agentspace.exe lease create --project swimcoach --host architect --platform linux/arm64 --size s`. It makes
    the host. If the CLI refuses project `swimcoach` (agentspace D54), adding it takes Terry's yes.
 2. **K:** sync the host, and grow its disk for Node, workerd and Playwright's browsers; it brings
    Terry the size before and after.
@@ -152,8 +165,8 @@ step per message**, each with the exact command, what he should see, and one que
 4. **S, or K if you ask:** over the operator's alias, `gh repo clone SixbucksSolutions/swimcoach
    ~/swimcoach`, then git's identity in that checkout set to `main`'s (Terry Ott), piped in and
    never printed.
-5. **S, then T:** check `ssh -o BatchMode=yes agentspace-project.swimcoach true` from the laptop;
-   then Terry adds an SSH connection in the Claude app, host `agentspace-project.swimcoach`
+5. **S, then T:** check `ssh -o BatchMode=yes swimcoach-architect.swimcoach.project.agentspace true` from the laptop;
+   then Terry adds an SSH connection in the Claude app, host `swimcoach-architect.swimcoach.project.agentspace`
    (agentspace D118's stable alias), folder `/data/swimcoach-git-repo/swimcoach` (until 2026-12-27 it
    was `/home/ubuntu/swimcoach`). A preset helps; agentspace's is "Agentspace Inception". The saved
    preset "Agentspace: swimcoach" still names the old folder: do not use it.
@@ -216,9 +229,9 @@ released, so the architect is unreachable until a lease is made. If a line here 
 
 | What | State |
 | --- | --- |
-| Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `agentspace-project.swimcoach` exists |
-| swimcoach's host | **The repository is at `/data/swimcoach-git-repo/swimcoach`, on a 32 GiB data disk `swimcoach-git-repo` (moved 2026-12-27 on Terry's "yes go ahead and move", agentspace's cutover steps 3 to 11; the old folder is set aside read-only as `/home/ubuntu/swimcoach-old-2026-12-27` with its undo in `~/cutover-copy.py`'s output, and it MUST NOT be deleted without Terry).** swimcoach-2's clones (`/home/ubuntu/sc2`, 20 of them), `~/review`, `~/review-2.0`, `~/compare` and `~/.config/swimcoach` stay in the home folder, untouched. **Every lease line MUST carry `--memory <what the size had>` and `--disk swimcoach-git-repo:32`** ("What you own"). The move lease was `--size m --memory 16`, label 0578, made at 7:22pm on 2026-12-27; a lease holds the host only while it runs, and the host's stop after a release is agentspace's. Renew with `lease renew <id> --ttl <n>m` (the id is in the keeper's scratch, never printed). A new lease is made only when Terry or the architect asks. Before 2026-12-27 an `xl` lease held it for turns 4 to 10's preparation. **The host was replaced on 2026-12-27 (agentspace's #0582): a new machine with a 12 GiB boot disk, the old disks copied across and deleted, the snapshots kept.** The keeper copied the data disk whole, `~/review`, `~/review-2.0`, `~/compare` and `~/sc2/main` (at their old paths in the home folder; the other 19 sc2 clones are cloned again when a card needs one), `webkit-slots`, `.gitconfig`, `~/.config/gh` (Terry's yes, never opened) and the new path's Claude records, each proven by a checksum dry run. `~/.npm` and `~/.cache/ms-playwright` are links to `/data/swimcoach-git-repo/.cache`, so builds stay off the 12 GiB boot disk. `npm run check`, Vitest (53 files, 1834 tests) and the acceptance self-test (70) pass there with no variable set. The ssh connection in the app is `host-001.swimcoach.project.agentspace`, not `agentspace-project.swimcoach`; ssh from the laptop also answers to `agentspace-host.swimcoach`. The lease line: `--platform linux/arm64 --size m --memory 16 --disk swimcoach-git-repo:32`, with `--ttl` and `--label` as needed |
-| The bigger host | Terry, 2026-12-17: "Use the big host", `xl` (16 vCPU, 61 GB, about $0.78 an hour). A new lease makes the host at that size: create it with `--platform linux/arm64 --size xl --memory 64 --disk swimcoach-git-repo:32` and a stated TTL, never from a plan, and tell Terry first, since an `xl` lease restarts the host. Its disk is 40 GB. It holds 4 browser slots |
+| Setup | Done 2026-12-01: the host is signed in and cloned, and the app's SSH connection `swimcoach-architect.swimcoach.project.agentspace` exists |
+| swimcoach's host | **The repository is at `/data/swimcoach-git-repo/swimcoach`, on a 32 GiB data disk `swimcoach-git-repo` (moved 2026-12-27 on Terry's "yes go ahead and move", agentspace's cutover steps 3 to 11; the old folder is set aside read-only as `/home/ubuntu/swimcoach-old-2026-12-27` with its undo in `~/cutover-copy.py`'s output, and it MUST NOT be deleted without Terry).** swimcoach-2's clones (`/home/ubuntu/sc2`, 20 of them), `~/review`, `~/review-2.0`, `~/compare` and `~/.config/swimcoach` stay in the home folder, untouched. **Every lease line MUST carry `--memory <what the size had>` and `--disk swimcoach-git-repo:32`** ("What you own"). The move lease was `--size m --memory 16`, label 0578, made at 7:22pm on 2026-12-27; a lease holds the host only while it runs, and the host's stop after a release is agentspace's. Renew with `lease renew <id> --ttl <n>m` (the id is in the keeper's scratch, never printed). A new lease is made only when Terry or the architect asks. Before 2026-12-27 an `xl` lease held it for turns 4 to 10's preparation. **The host was replaced on 2026-12-27 (agentspace's #0582): a new machine with a 12 GiB boot disk, the old disks copied across and deleted, the snapshots kept.** The keeper copied the data disk whole, `~/review`, `~/review-2.0`, `~/compare` and `~/sc2/main` (at their old paths in the home folder; the other 19 sc2 clones are cloned again when a card needs one), `webkit-slots`, `.gitconfig`, `~/.config/gh` (Terry's yes, never opened) and the new path's Claude records, each proven by a checksum dry run. `~/.npm` and `~/.cache/ms-playwright` are links to `/data/swimcoach-git-repo/.cache`, so builds stay off the 12 GiB boot disk. `npm run check`, Vitest (53 files, 1834 tests) and the acceptance self-test (70) pass there with no variable set. The ssh connection in the app is `swimcoach-architect.swimcoach.project.agentspace` (agentspace v1.23 names it by host; the saved `host-001` ones still work, and Terry moves them when he likes); ssh from the laptop also answers to `agentspace-host.swimcoach`. The lease line: `--host architect --platform linux/arm64 --size m --memory 16 --disk swimcoach-git-repo:32`, with `--ttl` and `--label` as needed |
+| The bigger host | Terry, 2026-12-17: "Use the big host", `xl` (16 vCPU, 61 GB, about $0.78 an hour). A new lease makes the host at that size: create it with `--host architect --platform linux/arm64 --size xl --memory 64 --disk swimcoach-git-repo:32` and a stated TTL, never from a plan, and tell Terry first, since an `xl` lease restarts the host. Its disk is 40 GB. It holds 4 browser slots |
 | The architect | 2.0's architect (Opus/high since 2026-12-27, AGENTS.md "Roles"; started in the new folder; the earlier one is archived and no session on the host opens at the old path), which MUST NOT be sent 1.0's source, its diffs or `docs/qualification/code-review-1.0.md` ([vision-2.0.md](vision-2.0.md), section 3). The keeper answers its questions about 1.0 with behavior only, never names, schema or code (a slip on 2026-12-18 was corrected: Terry is told). 2.0 is built in `SixbucksSolutions/swimcoach-2`. Turn 4 (#0134 to #0137) is merged and in Ready For Review; #0137's real-address proof ran three times on `swimcoach-test`, the third passed, and `swimcoach-test` is back on 1.0. Turn 5 starts only on Terry's word |
 | Mandatory milestones | `scripts/milestones.json` lists `v2.0` and `v2.0-T10` (the swap's turn, over its 2 h cap since 9:23pm on 2026-12-18; the architect left it so the board shows the overrun). `v2.0-T01` to `v2.0-T09` are stopped. When the architect says the pull request removing `v2.0-T10` has merged: pull, confirm it is gone, wait about two minutes, then `bin\swimcoach.cmd stop --project swimcoach --milestone v2.0-T10`. **The reporter is stopped** (Terry stopped dev for the night on 2026-12-18, then asked for background tasks stopped); arm it again, with the board watcher, when work resumes ([docs/agents/swimcoach-reporting.md](agents/swimcoach-reporting.md)) |
 | The board watcher | Stopped on 2026-12-18; arm it again in "Start here" step 3 when work resumes |

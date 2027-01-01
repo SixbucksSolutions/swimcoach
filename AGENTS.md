@@ -64,7 +64,7 @@ once the architect runs; until then the laptop session is the lead, as before.
   [docs/handoff-keeper.md](docs/handoff-keeper.md).
 - **`swimcoach Architect (EC2)`**, on swimcoach's agentspace host `agentspace-host-swimcoach` in
   `/data/swimcoach-git-repo/swimcoach` (on its own data disk since 2026-12-27; every lease line carries
-  `--memory` and `--disk swimcoach-git-repo:32`), **is the lead** wherever the working agreements below say "the lead
+  `--host architect`, `--platform`, `--size`, `--memory` and `--disk swimcoach-git-repo:32`), **is the lead** wherever the working agreements below say "the lead
   agent": the design, the code, the cards, the reviews, the merges and the docs pushes. Its handoff
   is [docs/handoff-architect.md](docs/handoff-architect.md).
 - **Dev leads** run on the same host, started by the architect and named
