@@ -60,6 +60,12 @@ calls.
     governs leases and MUST be read before taking one: a lease with no proof of life for an hour
     is released, and the project runs no operator or `aws` command. Renew it before it expires
     with `lease renew <id>`. Release it on Terry's word.
+    **Every release line MUST name the data disk to keep** (agentspace v1.25; Terry, 2027-01-01,
+    relayed by agentspace's keeper from its architect's transcript, which I read:
+    "Yes, swimcoach too"): `agentspace.exe lease release <id> --retain-data-dir swimcoach-git-repo`.
+    A plain last release deletes every data disk of the host, the repository's too, for good, and
+    agentspace makes no backup. A lease that runs out does the same, so the keeper MUST renew it before
+    `expires_at` or release it with that flag. A `lease list` that reads ended leases MUST add `--all`.
   - **A turn's lease**, when the architect asks for one, made from the turn's plan (`--plan`, or
     `--board/--epic/--turn`), and released when the architect says the turn's work is merged.
   - **A lease runs out when nothing renews it** (found 2026-12-15: both overnight leases expired
