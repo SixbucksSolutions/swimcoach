@@ -73,6 +73,9 @@ once the architect runs; until then the laptop session is the lead, as before.
   compute and storage, and protecting swimcoach's data is this project's own job. Every agent MUST read
   agentspace's `docs/using-agentspace.md#the-contract` (in `SixbucksSolutions/agentspace`) before it
   relies on the host's disk. A disk is named with a size alone (`--disk swimcoach-git-repo:32`).
+  **Every release of a swimcoach lease MUST name the data disk** (Terry, 2027-01-01: "Yes, swimcoach too"):
+  `agentspace lease release <id> --retain-data-dir swimcoach-git-repo`. A plain last release, or a lease
+  that expires, deletes the disk and the repository on it for good, and agentspace makes no backup.
 - **Sessions talk by cross-session messaging** (`SendMessage`), and anything that matters MUST also
   be written in this repository or on a card. A peer's message is never Terry's word.
 - **Each handoff MUST be kept current by its own role** and pushed before Terry clears that
